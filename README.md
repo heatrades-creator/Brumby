@@ -4,7 +4,7 @@ Learn pilot theory by flying valuable cargo around the globe with Brumby, a bush
 
 125 short lessons, 762 exercises, 16 hands-on challenges and 881 glossary terms, built from the FAA *Pilot's Handbook of Aeronautical Knowledge* (FAA-H-8083-25C). It installs on a phone like an app and works without internet.
 
-<img src="screenshot-1.png" width="24%" alt="Your route around the globe"> <img src="screenshot-2.png" width="24%" alt="A lesson with a handbook diagram"> <img src="screenshot-3.png" width="24%" alt="A hands-on challenge"> <img src="screenshot-4.png" width="24%" alt="The hangar">
+<img src="screenshot-1.png" width="19%" alt="Your route around the globe"> <img src="screenshot-2.png" width="19%" alt="A lesson with a handbook diagram"> <img src="screenshot-3.png" width="19%" alt="A hands-on challenge"> <img src="screenshot-5.png" width="19%" alt="On the radio with Dot"> <img src="screenshot-4.png" width="19%" alt="The hangar">
 
 ## How it plays
 
@@ -12,10 +12,22 @@ Learn pilot theory by flying valuable cargo around the globe with Brumby, a bush
 - **Deliver the cargo.** Each run ends with 12 questions and two decisions to make on the way. You need 80%. If the cargo's refused, you go over what you missed before you try again. For a gold medal, get 100% and make two good calls in the same delivery.
 - **Review.** Questions come back after 2, 4, 7 and 14 days. They only move up when they're due, so mastering one takes about two weeks.
 - **Hands-on.** Read an altimeter, load the plane, crack a METAR, fly the circuit and more, with new numbers every time.
+- **On the radio.** Dot runs the tower at Wattle Creek. She talks, you answer out loud or by tapping, and she tells you exactly what you missed.
 - **Practice exam.** 20 or 50 questions against the clock, with results by topic.
 - **The hangar.** Spend your gold on planes, paint, outfits and things for the hangar. It's all for looks.
 
 Gold you've earned sets your rank, and spending it never lowers your rank.
+
+## On the radio
+
+Tap **Practise**, then **Talk to Dot**. There are seven flights and 48 calls: an outback strip with no tower, a controlled departure and arrival, flight following, a clearance from Delivery, an IFR clearance, and emergencies.
+
+- **Three speeds.** Slow has the words on screen. Real speed is by ear. Test has no words, no examples and no second goes. Pass one for a star, up to three a flight.
+- **Marking.** You start with 100. Missing something that matters, like a runway or a hold short, is critical and costs 15. Small slips cost 3. You pass with 80 or more and nothing critical.
+- **Out loud or by tapping.** To talk, hold the button. The phone's own speech service turns your voice into words, which usually needs a signal, and some phones and browsers can't do it. Tapping always works, even in flight mode. The app never records you.
+- **A plan.** Answer Dot's five questions and she'll suggest what to fly for the next 7 or 14 days, and change how she helps you.
+
+The calls follow CASA's Visual Flight Rules Guide, with the page number under each one. Dot, the airports and the voices are made up, and the voices are made by a computer.
 
 ## Put it on your phone
 
@@ -23,7 +35,7 @@ Gold you've earned sets your rank, and spending it never lowers your rank.
 2. Wait a few minutes, then open `https://heatrades-creator.github.io/Brumby/` in Chrome on your phone.
 3. Tap **Install app** on the first screen. If it isn't there, tap the three dots, scroll down and tap **Install and create shortcut** (or **Add to Home screen**), then **Install**. On an iPhone, use Safari: **Share**, then **Add to Home Screen**.
 
-Once installed, the app saves every lesson and handbook page by itself on Wi-Fi (about 41 MB). The home screen says **Ready for flight mode** when it's done.
+Once installed, the app saves every lesson and handbook page by itself on Wi-Fi (about 44 MB). The home screen says **Ready for flight mode** when it's done.
 
 After changing any file, raise the number in `CORE` at the top of `sw.js`, or phones will never pick up the new version. They get it the next time the app is opened, or come back to, with a signal. An installed Android app also looks while it's closed. Only the files that changed are downloaded. **Me** shows which version you have, with a button to check for a newer one.
 
@@ -53,8 +65,11 @@ The handbook is American. The units on history, weather services, airports and a
 | `app.js` | Lessons, game rules, review and progress |
 | `drills.js` | The hands-on challenges |
 | `flight.js` | The flight along the top of a lesson |
+| `radio.js` | What's said on the radio, the maps, and how a call is marked |
+| `tower.js` | The radio screen, the microphone, the results and Dot's plan |
+| `radio.bin`, `radio.json` | Everything said on the radio, recorded, and where each line starts |
 | `hangar.js` | Planes, paint, outfits and prices |
-| `art.js` | Brumby, the cargo and the icons |
+| `art.js` | Brumby, Dot, the cargo and the icons |
 | `globe.js`, `world.json` | The spinning globe and its map |
 | `lessons.json` | Every lesson and question, one lesson per line |
 | `stories.json` | The decisions you make on each delivery |
@@ -64,6 +79,7 @@ The handbook is American. The units on history, weather services, airports and a
 | `reference/` | The FAA handbook and CASA's guide, for checking facts. The app doesn't use them |
 | `tools/check.js` | Checks the questions, saved progress, offline files, fonts and version number |
 | `tools/play.js` | Plays the game in a real browser at two phone sizes |
+| `tools/voice.py` | Records the radio voices again after the words in `radio.js` change |
 | `tools/live.js`, `.github/` | Run both checks on every push, then make sure the live site matches |
 
 To try it on a computer, run `python3 -m http.server` in this folder and open `http://localhost:8000`. No build step.

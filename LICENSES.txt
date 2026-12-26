@@ -12,7 +12,17 @@ Authority Australia, used under the Creative Commons Attribution-NonCommercial 4
 https://creativecommons.org/licenses/by-nc/4.0/. The words were copied out of the PDF, without its photos and diagrams.
 
 Character, cargo and interface art
-Drawn for this app. Brumby is a made-up character.
+Drawn for this app. Brumby and Dot are made-up characters.
+
+Radio voices
+Made by a computer for this app. No real person was recorded for it, and Dot, Wattle Creek, Emu Flat and Banksia are made up.
+Dot is spoken by MeloTTS, English (Australian), Copyright (c) 2024 MyShell.ai, https://github.com/myshell-ai/MeloTTS, and
+Brumby and the other pilot by VITS, Copyright (c) 2021 Jaehyeon Kim, https://github.com/jaywalnut310/vits. Both use the MIT
+licence, with the same wording as the one below. VITS learnt from speakers p374 and p326 of the CSTR VCTK Corpus by Junichi
+Yamagishi, Christophe Veaux and Kirsten MacDonald, University of Edinburgh, https://doi.org/10.7488/ds/2645. The corpus is
+shared with credit: early versions under ODC-BY 1.0, https://opendatacommons.org/licenses/by/1-0/, and the newest under
+Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/. The computer's speech was joined up and made to
+sound like a radio.
 
 Map
 Land outlines from Natural Earth, 1:110m physical (public domain), naturalearthdata.com.

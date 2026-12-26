@@ -12,7 +12,7 @@ An offline pilot-theory game that installs on a phone. Plain HTML, CSS and JavaS
 ## Before merging
 
 1. Run `node tools/check.js`. It must say "All good."
-2. Run `node tools/play.js shots`. It plays the game at 390 and 320 wide and tries what has gone wrong before. It must say "All good." Then look at the pictures in `shots` and play what you changed yourself.
+2. Run `node tools/play.js shots`. (While you're working, `node tools/play.js shots radio` runs only the checks with "radio" in their name.) It plays the game at 390 and 320 wide and tries what has gone wrong before. It must say "All good." Then look at the pictures in `shots` and play what you changed yourself.
 3. If any file the app loads has changed, raise the number in `CORE` at the top of `sw.js`, or phones will keep the old version. Raise it once per merge. `check.js` tells you if you forgot.
 4. If you added a file the app loads, add it to `FILES` in `sw.js`. If it's a script, also add it to `index.html` before `app.js`.
 5. When you fix a fault, add a check for it to `tools/play.js` or `tools/check.js`, so it can't come back.
@@ -65,6 +65,17 @@ Check facts in these before writing or changing a question. Don't rely on memory
 - Teach something before testing it. Start each lesson with a teaching card.
 - Make wrong answers believable and about as long as the right one. Keep true and false about even.
 - The handbook is American. Where Australian rules differ, say so. Never suggest the app is approved by the FAA or CASA, or that the practice exam is an official one.
+
+## The radio
+
+`radio.js` has every call, `tower.js` is the screen, and `radio.bin` is the sound. Dot is the controller: silver bob, red glasses, tea. She's dry and kind, like Brumby, and she never shames anyone.
+
+- **Every spoken line needs a recording.** After changing what anyone says in `radio.js`, run `tools/voice.py` (the top of the file says how). It only records what's new. `check.js` says if one's missing.
+- **Nothing on the radio can be heard by Claude.** The tool checks each line with a speech recogniser, which can't judge how it sounds. Ask the owner to listen to anything new.
+- **Check calls in chapter 5 of the CASA guide** and put the page in `p`. It covers Australian calls. Don't copy American ones.
+- **Critical (`c:1`) is for what would matter in the air**, like runways, holding points, clearances, levels and codes. Everything else is a small slip.
+- **Tapping must always work.** Talking depends on the phone and usually a signal. Never ask for the microphone before explaining why, or without a tap, and never keep what's heard.
+- **Never rename a flight** (`strip`, `dep`, `arr`, `ff`, `del`, `ifr`, `sos`). People's stars are saved under those names.
 
 ## Style
 

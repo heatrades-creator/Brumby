@@ -50,6 +50,11 @@ These are the page numbers printed in the CASA guide.
 | Fuel reserves | 098 | Prohibited, restricted and danger areas | 225 |
 | Avgas weight | 105 | Transponder codes | 232 |
 | Charts | 117-118 | Circuits | 243 |
+| ATIS | 193-195 | Radio at places with no tower | 358-365 |
+| Phonetic alphabet, numbers, standard words | 351-356 | Radio at places with a tower | 372-383 |
+| What to read back | 378-379 | Taxi, take-off and landing calls | 402-413 |
+| Radio failure | 380-381 | Flight following | 414-415 |
+| Traffic information | 393 | Mayday and Pan-pan | 421-422 |
 | Forecasts and METARs | 123-144 | Light signals | 468 |
 
 ## What has been checked

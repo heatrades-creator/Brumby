@@ -2,8 +2,8 @@
    Lessons and pictures are saved when the app is installed. Handbook pages are saved by app.js once it's installed, or as they're opened.
    Raise the number in CORE when the app changes, or phones will never see it. A new version is saved whole, beside the old one, and only takes over
    once every file is there. So a weak signal can't leave a phone with half an update. */
-const CORE='brumby-core-9', BOOK='brumby-book-1', BELL='brumby-bell';
-const FILES=['./','index.html','app.js','art.js','globe.js','drills.js','hangar.js','flight.js','lessons.json','stories.json','glossary.json','packs.json','world.json','app.webmanifest',
+const CORE='brumby-core-10', BOOK='brumby-book-1', BELL='brumby-bell';
+const FILES=['./','index.html','app.js','art.js','globe.js','drills.js','hangar.js','flight.js','radio.js','tower.js','radio.json','radio.bin','lessons.json','stories.json','glossary.json','packs.json','world.json','app.webmanifest',
 'barlow-500.woff','barlow-700.woff','barlow-condensed-700.woff','saira-stencil.woff','icon-192.png','icon-512.png','badge.png',
 ...[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(n=>`pics-${n}.bin`)];
 self.addEventListener('install',e=>{self.skipWaiting();/* no-cache asks whether each file has changed, so only the changed ones are downloaded again */
