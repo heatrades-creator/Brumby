@@ -1,0 +1,23 @@
+{
+  "name": "Brumby's Run: pilot theory",
+  "short_name": "Brumby's Run",
+  "description": "Learn pilot theory by flying valuable cargo around the globe.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b0e29",
+  "theme_color": "#1b0e29",
+  "lang": "en-AU",
+  "categories": ["education"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "screenshots": [
+    {"src": "screenshot-1.png", "sizes": "780x1600", "type": "image/png", "form_factor": "narrow", "label": "Your route around the globe"},
+    {"src": "screenshot-2.png", "sizes": "780x1600", "type": "image/png", "form_factor": "narrow", "label": "Short lessons with real handbook diagrams"}
+  ]
+}
