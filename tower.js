@@ -95,7 +95,7 @@ function start(f,m){const r=rec(f);if(!tx()){wakeUp();H.pack('radio.bin').catch(
 /* the pieces of a call, right and wrong, mixed up */
 const bits=y=>[...y.r,...y.x].map(p=>p.t);
 function step(){const L=H.L,y=call();H.cur({k:'r',i:y.id,q:y.q||y.at,a:y.a});Object.assign(L,{ch:shuf((y.r?bits(y):[y.a,...y.w]).map((_,i)=>i)),pick:[],mk:0,tries:0,spoke:0,again:0,show:0,tap:L.tap||0,ex:0,ty:''});
-  L.log=L.log.slice(-2).map(b=>({...b,old:1}));for(const[w,t]of y.hear)L.log.push({w,t});paint();glance();if(loud()&&y.hear.length)setTimeout(()=>{if(H.L===L&&!L.mk&&call().id===y.id)play(y.hear,rate())},500)}
+  L.log=L.log.slice(-2).map(b=>({...b,old:1}));for(const[w,t]of y.hear)L.log.push({w,t});paint();glance();const me=seq;if(loud()&&y.hear.length)setTimeout(()=>{if(H.L===L&&!L.mk&&me===seq)play(y.hear,rate())},500)} /* seq moves on if you've pressed anything, so she never talks over you */
 const stay=()=>{const L=H.L;return L.show||L.mode===0||L.mode===1&&[0,4].includes(help())},words=()=>stay()||H.L.mk||(tx()?H.L.pk:!H.S.set.snd);
 /* text only, past Slow: Dot's words stay up about as long as she'd take to say them, then go. Otherwise you'd only be copying them out */
 let fade;function glance(){const L=H.L,y=call();if(!tx()||!y.hear.length)return;clearTimeout(fade);L.pk=1;talk();lamp('rxon',1);fade=setTimeout(()=>{if(H.L!==L||L.mk||L.over||call().id!==y.id)return;L.pk=0;lamp('rxon',0);if(!stay())talk()},Math.max(4e3,y.hear.map(h=>RADIO.spoken(h[1])).join(' ').split(' ').length*400))}
