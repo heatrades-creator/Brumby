@@ -9,7 +9,7 @@ Learn pilot theory by flying valuable cargo around the globe with Brumby, a bush
 ## How it plays
 
 - **Fly the legs.** There are 17 runs. Each leg teaches a few things, then checks them. Your plane flies along the top as you answer.
-- **Deliver the cargo.** Each run ends with 12 questions and two decisions to make on the way. You need 80%. If the cargo's refused, you go over what you missed before you try again. For a gold medal, get 100% and make two good calls.
+- **Deliver the cargo.** Each run ends with 12 questions and two decisions to make on the way. You need 80%. If the cargo's refused, you go over what you missed before you try again. For a gold medal, get 100% and make two good calls in the same delivery.
 - **Review.** Questions come back after 2, 4, 7 and 14 days. They only move up when they're due, so mastering one takes about two weeks.
 - **Hands-on.** Read an altimeter, load the plane, crack a METAR, fly the circuit and more, with new numbers every time.
 - **Practice exam.** 20 or 50 questions against the clock, with results by topic.
@@ -55,7 +55,7 @@ The handbook is American. The units on history, weather services, airports and a
 
 To try it on a computer, run `python3 -m http.server` in this folder and open `http://localhost:8000`. No build step.
 
-After changing questions, stories or challenges, run `node tools/check.js`. It finds missing pieces and questions that are easy to guess.
+After changing questions, stories or challenges, run `node tools/check.js`. It finds missing pieces, damaged quotes and questions that are easy to guess.
 
 To show a tip button under **Me**, put a web address in `SUPPORT` at the top of `app.js`.
 

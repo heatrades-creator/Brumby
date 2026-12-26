@@ -39,7 +39,7 @@ An offline pilot-theory game that installs on a phone. Plain HTML, CSS and JavaS
 | `o` | Put in order | `q`, `n` the steps in order |
 | `h` | Hands-on challenge | `g` its name in `drills.js` |
 
-- `i` is a unique 7 character id, using 0 to 9 and a to f. `p` is the handbook page and `f` is a handbook diagram.
+- `i` is a unique 7 character id, using 0 to 9 and a to f. `p` is the handbook page to read and `f` is a handbook diagram. The page a diagram is on is the third value beside its name in `packs.json`.
 - Explain every `q`, `f` and `b` question, with `n` (a plain explanation) or `s` (an exact handbook quote). On an `o` question, `n` is the list of steps instead.
 - Teach something before testing it. Start each lesson with a teaching card.
 - Make wrong answers believable and about as long as the right one. Keep true and false about even.
