@@ -62,7 +62,8 @@ function quiet(){seq++;if(au)au.pause();done?.();done=null;lamp('rxon',0);lamp('
 const rate=()=>H.L.mode?1.14:[0,4].includes(help())?.8:.92;
 /* plays one line after another, after a short wait if there is one. Returns 1 if it got to the end */
 async function play(list,r=1,wait=0){quiet();const me=seq;au??=new Audio();if(wait){lamp('txon',1);await new Promise(ok=>setTimeout(ok,wait));if(me!==seq)return 0;lamp('txon',0)}try{for(const[w,t]of list){const c=IX[RADIO.key(w,t)];if(!c)throw Error('No recording of: '+t);const b=await H.pack('radio.bin');if(me!==seq)return 0;
-    const u=URL.createObjectURL(b.slice(c[0],c[0]+c[1],'audio/mpeg')),k=w==='bru'?'txon':'rxon';lamp(k,1);await new Promise((ok,no)=>{done=ok;au.onended=ok;au.onerror=()=>no(Error('This phone can\'t play the sound'));au.src=u;au.defaultPlaybackRate=au.playbackRate=r;au.play().catch(e=>e?.name==='AbortError'?ok():no(e))}).finally(()=>URL.revokeObjectURL(u));if(me!==seq)return 0;lamp(k,0)}return 1}
+    const u=URL.createObjectURL(b.slice(c[0],c[0]+c[1],'audio/mpeg')),k=w==='bru'?'txon':'rxon';lamp(k,1);await new Promise((ok,no)=>{done=ok;au.onended=ok;au.onerror=()=>no(Error('This phone can\'t play the sound'));au.src=u;au.defaultPlaybackRate=au.playbackRate=r;au.play().catch(e=>e?.name==='AbortError'?ok():no(e))}).finally(()=>setTimeout(()=>URL.revokeObjectURL(u),3e4)); /* not straight away. If you've hurried on, the phone might still be loading it */
+    if(me!==seq)return 0;lamp(k,0)}return 1}
   catch(e){if(me!==seq)return 0;lamp('rxon',0);lamp('txon',0);const tap=e?.name==='NotAllowedError';if(!tap)note(e);if(H.L?.kind==='radio'&&!H.L.over){if(!tap){H.L.show=1;talk()}const s=$('#rsay');if(s){s.classList.add('ask');s.lastChild.textContent=tap?'Tap to listen':'No sound. Try again'}}return 0}}
 
 /* ---------- talking ----------

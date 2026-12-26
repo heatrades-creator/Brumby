@@ -14,6 +14,10 @@ https://creativecommons.org/licenses/by-nc/4.0/. The words were copied out of th
 Character, cargo and interface art
 Drawn for this app. Brumby and Dot are made-up characters.
 
+Aircraft
+The planes and rockets were drawn for this app. Their names belong to their makers, who haven't made, approved or endorsed it.
+Figures are from makers, air forces, NASA and flying magazines, and aren't for flight planning.
+
 Radio voices
 Made by a computer for this app. No real person was recorded for it, and Dot, Wattle Creek, Emu Flat and Banksia are made up.
 Dot is spoken by MeloTTS, English (Australian), Copyright (c) 2024 MyShell.ai, https://github.com/myshell-ai/MeloTTS, and

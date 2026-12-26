@@ -20,7 +20,7 @@ An offline pilot-theory game that installs on a phone. Plain HTML, CSS and JavaS
 ## Rules that are easy to break
 
 - **Saved progress.** Never rename the `gale-ground-school-1` key or change existing question `i` or lesson `id` values, because people's progress depends on them. If you add a saved field, add it to `fresh()`, `norm()` and `merge()` in `app.js`, so old saves and progress codes still load.
-- **Everything is free to play.** Never sell or limit crates, lessons or retries. Things in the hangar are only for looks.
+- **Everything is free to play.** Never sell or limit crates, lessons or retries. Paint, outfits and things for the hangar are only for looks. Planes and parts change side trips and nothing else, so they never touch a question, a lesson or a rank.
 - **Ranks use all the gold ever earned.** Spending gold must not lower a rank.
 - **Review.** A question only moves up when it's due. The one exception is putting a mistake right. Don't make it possible to master a question in a day.
 - **Fonts.** The font files only hold basic Latin letters and a few symbols. Arrows, ticks and emoji won't show properly, so draw them as icons in `art.js`.
@@ -82,10 +82,23 @@ Check facts in these before writing or changing a question. Don't rely on memory
 
 `capitals.json` has one capital per line: city, country, latitude, longitude and sometimes a note. The names people look for first are at the top, and win when two won't both fit.
 
+- **Never rename a city** once it's live. Passport stamps are saved under its name. `check.js` says if one's gone.
 - It covers the 193 countries in the UN, with Kosovo, Palestine, Taiwan and Vatican City. A country with more than one capital has them all, each with a note saying why.
 - **Capitals change, so look them up** before editing. Indonesia's stays Jakarta until its president signs the decree for Nusantara.
 - Where a capital's disputed, the note says so plainly and doesn't take a side.
 - Every name has to show once you zoom right in on it. `play.js` tries all of them.
+
+## Side trips and planes
+
+`fleet.js` has the planes and the sums, `planes.js` the drawings and `trips.js` the screens.
+
+- **Never rename a plane's id or a part's letter.** They're saved as `air:id` and `fit:id.letter`. You can add planes anywhere in the list, but the furthest one someone owns is the one they fly.
+- **Real planes, real figures.** Look up every figure, good point, bad point and fact before adding or changing one, and never guess. The top of `fleet.js` says what each number means. Say plainly in the app what's made up, which is what the parts add.
+- **Loot shows before you go.** People choose a trip for its part, so what a city has must never change by chance. It comes from the city's name and the plane's id.
+- **Gold is counted, never spent,** to fly. A plane takes about 5 trips and 5 or 6 legs of lessons to fit out. `check.js` fits out all of them and says if one's too quick or too slow.
+- **Landing teaches.** The globe never shows a name before they've found the city, a wrong go says which way to go, and nobody's ever stuck.
+- **A new plane needs a drawing** in `planes.js`, with the same id. Look at it in the hangar at both sizes.
+- Rockets are in `SPACE`. They're only to look at for now, and say so.
 
 ## Style
 

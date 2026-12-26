@@ -4,7 +4,7 @@ Learn pilot theory by flying valuable cargo around the globe with Brumby, a bush
 
 125 short lessons, 762 exercises, 16 hands-on challenges and 881 glossary terms, built from the FAA *Pilot's Handbook of Aeronautical Knowledge* (FAA-H-8083-25C). It installs on a phone like an app and works without internet.
 
-<img src="screenshot-1.png" width="19%" alt="Your route around the globe"> <img src="screenshot-2.png" width="19%" alt="A lesson with a handbook diagram"> <img src="screenshot-3.png" width="19%" alt="A hands-on challenge"> <img src="screenshot-5.png" width="19%" alt="On the radio with Dot"> <img src="screenshot-4.png" width="19%" alt="The hangar">
+<img src="screenshot-1.png" width="16%" alt="Your route around the globe"> <img src="screenshot-6.png" width="16%" alt="A side trip to a capital city, with the part you'll get"> <img src="screenshot-2.png" width="16%" alt="A lesson with a handbook diagram"> <img src="screenshot-3.png" width="16%" alt="A hands-on challenge"> <img src="screenshot-5.png" width="16%" alt="On the radio with Dot"> <img src="screenshot-4.png" width="16%" alt="The hangar">
 
 ## How it plays
 
@@ -12,12 +12,28 @@ Learn pilot theory by flying valuable cargo around the globe with Brumby, a bush
 - **Deliver the cargo.** Each run ends with 12 questions and two decisions to make on the way. You need 80%. If the cargo's refused, you go over what you missed before you try again. For a gold medal, get 100% and make two good calls in the same delivery.
 - **Review.** Questions come back after 2, 4, 7 and 14 days. They only move up when they're due, so mastering one takes about two weeks.
 - **The globe.** Spin it and find every capital city, 202 of them in 197 countries. Tap **Explore**, zoom in to see more names, and tap a city to see its country.
+- **Side trips.** Pick a capital and your lessons fly you there. You see the part waiting for your plane before you go, and you can search for the one you want.
+- **Real planes.** Start in a Cessna 152. Fit five parts, sell her, buy the next one, and work your way through 41 real aircraft to the SR-71.
 - **Hands-on.** Read an altimeter, load the plane, crack a METAR, fly the circuit and more, with new numbers every time.
 - **On the radio.** Dot runs the tower at Wattle Creek. She talks, you answer out loud, by tapping or by typing, and she tells you exactly what you missed.
 - **Practice exam.** 20 or 50 questions against the clock, with results by topic.
-- **The hangar.** Spend your gold on planes, paint, outfits and things for the hangar. It's all for looks.
+- **The hangar.** See your plane, the road ahead and your passport. Spend your gold on paint, outfits and things for the hangar, which are all for looks.
 
 Gold you've earned sets your rank, and spending it never lowers your rank.
+
+## Side trips
+
+They start once you've flown your first leg. Tap **Pick a side trip** on **Learn**, or any city on the globe.
+
+- **See the loot first.** Every capital has one of five parts for the plane you're flying: engine, propeller, tanks, turbo or floor. The names change with the plane. Tap a part at the top of the globe to light up every city that has one, or search by city, country or part.
+- **What parts do.** Each one lifts speed, range, load or ceiling. A faster plane gets there on less gold, more range means fewer fuel stops, a higher ceiling means less rough weather, and more load pays better.
+- **Getting there.** All the gold you earn moves you along, and you keep it. A short trip takes about a leg of lessons.
+- **Landing.** Find the city on a globe with no names. You get three goes, and a hint after each. Then you get the part, the pay for your load and a stamp in your passport. Find it first go and the stamp's gold.
+- **Trading up.** With all five parts fitted, she sells for enough to buy the next plane, with 100 gold left over. Then you start fitting that one out.
+
+There are 41 planes in 10 chapters, from trainers and bush planes to airliners and NASA's hangar. Each has its real figures, something she's good at, something she isn't, and a fact worth knowing. The rockets at the end of the road are there to look at, but you can't fly them yet.
+
+The figures come from makers, air forces and flying magazines, which don't always agree. How much a part adds is made up for the game. Nothing here is for real flight planning.
 
 ## On the radio
 
@@ -70,7 +86,10 @@ The handbook is American. The units on history, weather services, airports and a
 | `radio.js` | What's said on the radio, the maps, and how a call is marked |
 | `tower.js` | The radio screen, the microphone, the results and Dot's plan |
 | `radio.bin`, `radio.json` | Everything said on the radio, recorded, and where each line starts |
-| `hangar.js` | Planes, paint, outfits and prices |
+| `trips.js` | Side trips: the big globe, search, landing, selling up and the passport |
+| `fleet.js` | The real planes, what each part does, and the sums for a trip |
+| `planes.js` | The drawings of the planes |
+| `hangar.js` | Paint, outfits, things for the hangar and prices |
 | `art.js` | Brumby, Dot, the cargo and the icons |
 | `globe.js`, `world.json`, `capitals.json` | The spinning globe, its map and the capital cities |
 | `lessons.json` | Every lesson and question, one lesson per line |
