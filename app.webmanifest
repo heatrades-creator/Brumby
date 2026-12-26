@@ -18,6 +18,8 @@
   ],
   "screenshots": [
     {"src": "screenshot-1.png", "sizes": "780x1600", "type": "image/png", "form_factor": "narrow", "label": "Your route around the globe"},
-    {"src": "screenshot-2.png", "sizes": "780x1600", "type": "image/png", "form_factor": "narrow", "label": "Short lessons with real handbook diagrams"}
+    {"src": "screenshot-2.png", "sizes": "780x1600", "type": "image/png", "form_factor": "narrow", "label": "Short lessons with real handbook diagrams"},
+    {"src": "screenshot-3.png", "sizes": "780x1600", "type": "image/png", "form_factor": "narrow", "label": "Hands-on challenges"},
+    {"src": "screenshot-4.png", "sizes": "780x1600", "type": "image/png", "form_factor": "narrow", "label": "Spend your gold in the hangar"}
   ]
 }

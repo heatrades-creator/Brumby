@@ -2,9 +2,20 @@
 
 Learn pilot theory by flying valuable cargo around the globe with Brumby, a bush pilot with a mullet and a gum leaf.
 
-125 short lessons, 746 exercises and 881 glossary terms, built from the FAA *Pilot's Handbook of Aeronautical Knowledge* (FAA-H-8083-25C). It installs on a phone like an app and works without internet.
+125 short lessons, 762 exercises, 16 hands-on challenges and 881 glossary terms, built from the FAA *Pilot's Handbook of Aeronautical Knowledge* (FAA-H-8083-25C). It installs on a phone like an app and works without internet.
 
-![Your route around the globe](screenshot-1.png)
+<img src="screenshot-1.png" width="24%" alt="Your route around the globe"> <img src="screenshot-2.png" width="24%" alt="A lesson with a handbook diagram"> <img src="screenshot-3.png" width="24%" alt="A hands-on challenge"> <img src="screenshot-4.png" width="24%" alt="The hangar">
+
+## How it plays
+
+- **Fly the legs.** There are 17 runs. Each leg teaches a few things, then checks them. Your plane flies along the top as you answer.
+- **Deliver the cargo.** Each run ends with 12 questions and two decisions to make on the way. You need 80%. If the cargo's refused, you go over what you missed before you try again. For a gold medal, get 100% and make two good calls.
+- **Review.** Questions come back after 2, 4, 7 and 14 days. They only move up when they're due, so mastering one takes about two weeks.
+- **Hands-on.** Read an altimeter, load the plane, crack a METAR, fly the circuit and more, with new numbers every time.
+- **Practice exam.** 20 or 50 questions against the clock, with results by topic.
+- **The hangar.** Spend your gold on planes, paint, outfits and things for the hangar. It's all for looks.
+
+Gold you've earned sets your rank, and spending it never lowers your rank.
 
 ## Put it on your phone
 
@@ -30,14 +41,23 @@ The handbook is American. The units on history, weather services, airports and a
 | --- | --- |
 | `index.html` | The page and its styles |
 | `app.js` | Lessons, game rules, review and progress |
+| `drills.js` | The hands-on challenges |
+| `flight.js` | The flight along the top of a lesson |
+| `hangar.js` | Planes, paint, outfits and prices |
 | `art.js` | Brumby, the cargo and the icons |
 | `globe.js`, `world.json` | The spinning globe and its map |
 | `lessons.json` | Every lesson and question, one lesson per line |
+| `stories.json` | The decisions you make on each delivery |
 | `glossary.json` | Glossary terms |
 | `book-*.bin`, `pics-*.bin`, `packs.json` | Handbook pages and diagrams, one file per chapter |
 | `sw.js`, `app.webmanifest`, `icon-*.png` | Installing and offline use |
+| `tools/check.js` | Checks the questions, stories and challenges. The app doesn't use it |
 
 To try it on a computer, run `python3 -m http.server` in this folder and open `http://localhost:8000`. No build step.
+
+After changing questions, stories or challenges, run `node tools/check.js`. It finds missing pieces and questions that are easy to guess.
+
+To show a tip button under **Me**, put a web address in `SUPPORT` at the top of `app.js`.
 
 If you change a file, upload it again. Phones show the new version the second time the app is opened.
 
