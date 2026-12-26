@@ -51,6 +51,7 @@ The handbook is American. The units on history, weather services, airports and a
 | `glossary.json` | Glossary terms |
 | `book-*.bin`, `pics-*.bin`, `packs.json` | Handbook pages and diagrams, one file per chapter |
 | `sw.js`, `app.webmanifest`, `icon-*.png` | Installing and offline use |
+| `reference/` | The FAA handbook and CASA's guide, for checking facts. The app doesn't use them |
 | `tools/check.js` | Checks the questions, stories and challenges. The app doesn't use it |
 
 To try it on a computer, run `python3 -m http.server` in this folder and open `http://localhost:8000`. No build step.

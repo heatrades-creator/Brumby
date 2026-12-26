@@ -25,6 +25,20 @@ An offline pilot-theory game that installs on a phone. Plain HTML, CSS and JavaS
 - **Fonts.** The font files only hold basic Latin letters and a few symbols. Arrows, ticks and emoji won't show properly, so draw them as icons in `art.js`.
 - **Offline.** Don't load anything from another website.
 
+## Reference books
+
+Check facts in these before writing or changing a question. Don't rely on memory. `reference/README.md` lists which page covers what.
+
+| Book | Search this | Full pages |
+| --- | --- | --- |
+| FAA handbook (American, what the lessons are built from) | `reference/faa-handbook.txt` | `reference/faa-handbook.pdf` |
+| CASA Visual Flight Rules Guide 8.2 (Australian, for the `au` notes) | `reference/casa-vfr-guide.txt` | `casa-vfr-guide.pdf` in the private repository `heatrades-creator/Brumby---reference` |
+
+- Search the text for one or two words, then open that page of the PDF. Both books are far too long to read whole.
+- To open the CASA PDF, add the `heatrades-creator/Brumby---reference` repository to the chat first (three hyphens). The text is usually enough.
+- Never put the CASA PDF or its pictures in this repository. It's public, and CASA only licenses the words.
+- The app doesn't load this folder, so keep it out of `FILES` in `sw.js`.
+
 ## Writing questions
 
 `lessons.json` has one lesson per line, and `x` holds its cards and questions. The type is in `k`:
@@ -39,7 +53,7 @@ An offline pilot-theory game that installs on a phone. Plain HTML, CSS and JavaS
 | `o` | Put in order | `q`, `n` the steps in order |
 | `h` | Hands-on challenge | `g` its name in `drills.js` |
 
-- `i` is a unique 7 character id, using 0 to 9 and a to f. `p` is the handbook page to read and `f` is a handbook diagram. The page a diagram is on is the third value beside its name in `packs.json`.
+- `i` is a unique 7 character id, using 0 to 9 and a to f. `p` is the handbook page to read, `au` is an Australian note and `f` is a handbook diagram. The page a diagram is on is the third value beside its name in `packs.json`.
 - Explain every `q`, `f` and `b` question, with `n` (a plain explanation) or `s` (an exact handbook quote). On an `o` question, `n` is the list of steps instead.
 - Teach something before testing it. Start each lesson with a teaching card.
 - Make wrong answers believable and about as long as the right one. Keep true and false about even.

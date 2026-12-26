@@ -6,6 +6,11 @@ Text, diagrams, page images and glossary come from the Pilot's Handbook of Aeron
 U.S. Department of Transportation, Federal Aviation Administration (2023). The questions, plain-English cards and
 Australian notes were written for this app. The app is not made, approved or endorsed by the FAA or CASA.
 
+Australian reference text
+reference/casa-vfr-guide.txt is the words of the Visual Flight Rules Guide, version 8.2, (c) 2025 Civil Aviation Safety
+Authority Australia, used under the Creative Commons Attribution-NonCommercial 4.0 International Licence,
+https://creativecommons.org/licenses/by-nc/4.0/. The words were copied out of the PDF, without its photos and diagrams.
+
 Character, cargo and interface art
 Drawn for this app. Brumby is a made-up character.
 
