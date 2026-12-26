@@ -12,7 +12,7 @@ Learn pilot theory by flying valuable cargo around the globe with Brumby, a bush
 - **Deliver the cargo.** Each run ends with 12 questions and two decisions to make on the way. You need 80%. If the cargo's refused, you go over what you missed before you try again. For a gold medal, get 100% and make two good calls in the same delivery.
 - **Review.** Questions come back after 2, 4, 7 and 14 days. They only move up when they're due, so mastering one takes about two weeks.
 - **Hands-on.** Read an altimeter, load the plane, crack a METAR, fly the circuit and more, with new numbers every time.
-- **On the radio.** Dot runs the tower at Wattle Creek. She talks, you answer out loud or by tapping, and she tells you exactly what you missed.
+- **On the radio.** Dot runs the tower at Wattle Creek. She talks, you answer out loud, by tapping or by typing, and she tells you exactly what you missed.
 - **Practice exam.** 20 or 50 questions against the clock, with results by topic.
 - **The hangar.** Spend your gold on planes, paint, outfits and things for the hangar. It's all for looks.
 
@@ -25,6 +25,7 @@ Tap **Practise**, then **Talk to Dot**. There are seven flights and 48 calls: an
 - **Three speeds.** Slow has the words on screen. Real speed is by ear. Test has no words, no examples and no second goes. Pass one for a star, up to three a flight.
 - **Marking.** You start with 100. Missing something that matters, like a runway or a hold short, is critical and costs 15. Small slips cost 3. You pass with 80 or more and nothing critical.
 - **Out loud or by tapping.** To talk, hold the button. The phone's own speech service turns your voice into words, which usually needs a signal, and some phones and browsers can't do it. Tapping always works, even in flight mode. The app never records you.
+- **Text only.** For when you're out in public, or don't feel like talking. Turn it on from the radio page, or as you pick a speed. Nothing plays and the microphone is never used. You read what Dot says, then tap or type your reply. At real speed and in Test, her words show for a moment and then go. Typing takes pilot shorthand, like BRU for the callsign. It earns the same stars.
 - **A plan.** Answer Dot's five questions and she'll suggest what to fly for the next 7 or 14 days, and change how she helps you.
 
 The calls follow CASA's Visual Flight Rules Guide, with the page number under each one. Dot, the airports and the voices are made up, and the voices are made by a computer.

@@ -75,6 +75,7 @@ Check facts in these before writing or changing a question. Don't rely on memory
 - **Check calls in chapter 5 of the CASA guide** and put the page in `p`. It covers Australian calls. Don't copy American ones.
 - **Critical (`c:1`) is for what would matter in the air**, like runways, holding points, clearances, levels and codes. Everything else is a small slip.
 - **Tapping must always work.** Talking depends on the phone and usually a signal. Never ask for the microphone before explaining why, or without a tap, and never keep what's heard.
+- **Text only means silent.** With `set.txt` on, nothing plays and the microphone is never touched, so use `loud()` and the radio's own `snd()`. 1 is tapping and 2 is typing. Keep the words on screen making sense with and without sound.
 - **Never rename a flight** (`strip`, `dep`, `arr`, `ff`, `del`, `ifr`, `sos`). People's stars are saved under those names.
 
 ## Style

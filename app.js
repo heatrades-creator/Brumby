@@ -40,7 +40,7 @@ const labOf=n=>{let k='1';for(const c of CK)if(START[c]<=n)k=c;return k+'-'+(n-S
 
 /* ---------- state: one object, merged across devices ---------- */
 const KEY='gale-ground-school-1'; /* first name of the app; kept so saved progress still loads */
-const fresh=()=>({v:1,ep:0,days:{},les:{},srs:{},tests:{},fail:{},own:{},eq:{t:0},dr:{},rd:{},rp:{t:0},rest:{},earn:{},calls:{},gm:{},job:{d:'',p:{},paid:{}},ex:[],mc:0,hi:0,h:{n:G.HEARTS,t:now()},set:{t:0,goal:200,snd:1,hearts:1,open:0}});
+const fresh=()=>({v:1,ep:0,days:{},les:{},srs:{},tests:{},fail:{},own:{},eq:{t:0},dr:{},rd:{},rp:{t:0},rest:{},earn:{},calls:{},gm:{},job:{d:'',p:{},paid:{}},ex:[],mc:0,hi:0,h:{n:G.HEARTS,t:now()},set:{t:0,goal:200,snd:1,hearts:1,open:0,txt:0}});
 let S=fresh(), db=null, me=null, docRef=null, ready=false, remote='', busy=false, tmr=0;
 const norm=o=>{const f=fresh();if(!o||typeof o!=='object')return f;const r={...f,...o};for(const k of['days','les','srs','tests','fail','own','eq','dr','rd','rp','rest','earn','calls','gm','h','set'])r[k]={...f[k],...o[k]};
   if(!o.gm)for(const c in r.tests)if(r.tests[c]>=100&&r.calls[c]>=2)r.gm[c]=1; /* saves from before gold medals were kept on their own */

@@ -48,9 +48,9 @@ dep:{t:'Controlled departure',s:'Ground, then Tower',col:1,
   hi:'You\'re leaving Wattle Creek, and I\'m on every frequency. Budget cuts. Read back runways, holding points and anything about crossing. If I don\'t hear it, I\'ll ask again.',
   v:{inf:['Bravo','Echo','Kilo'],in2:['Delta','Bravo','Charlie'],rw:['29','11','29'],no:['11','29','11'],hp:['Alpha','Bravo','Delta'],nh:['Delta','Alpha','Alpha'],x:['22','04','22'],ap:['western apron','eastern apron','western apron'],as:['w','e','w'],wind:['270 degrees, 10 knots','100 degrees, 8 knots','310 degrees, 12 knots'],qnh:['1018','1009','1023'],qn2:['1008','1019','1032'],way:['west','east','west'],ac:['Cessna','Piper','Dash 8']},
   c:[
-  {t:'The ATIS',at:'Before you say anything, listen to the recorded airport information.',u:'ATIS',f:'120.9',m:'g:{as}ap',
+  {t:'The ATIS',at:'Before you say anything, get the recorded airport information.',u:'ATIS',f:'120.9',m:'g:{as}ap',
     d:'Wattle Creek terminal information {inf}. Runway {rw}. Wind {wind}. QNH {qnh}. On first contact with Ground, notify receipt of information {inf}.',
-    q:'What did you hear?',a:'Information {inf}, runway {rw}, QNH {qnh}',w:['Information {inf}, runway {no}, QNH {qnh}','Information {in2}, runway {rw}, QNH {qnh}','Information {inf}, runway {rw}, QNH {qn2}'],
+    q:'What did it say?',a:'Information {inf}, runway {rw}, QNH {qnh}',w:['Information {inf}, runway {no}, QNH {qnh}','Information {in2}, runway {rw}, QNH {qnh}','Information {inf}, runway {rw}, QNH {qn2}'],
     n:'The letter changes every time the information does. Tell Ground which one you have and she knows you\'re up to date.',p:195},
   {t:'Asking to taxi',at:'You\'re on the {ap} with Information {inf}. Two on board, off to Emu Flat.',u:'Ground',f:'121.7',m:'g:{as}ap',o:'start',
     r:['!station you\'re calling|Wattle Creek Ground',TYPE,'people on board|2 POB','!position|{ap}','ATIS letter|received information {inf}','destination|for Emu Flat','!request|request taxi clearance'],
@@ -317,6 +317,9 @@ function boil(t,two){let s=' '+t.toLowerCase().replace(/(\d),(?=\d{3})/g,'$1').r
     if(w==='hundred'&&n!=null){n=n.length>3?String(+n.slice(0,-1).replace(/000$/,'000')+ +n.slice(-1)*100):n+'00';continue}
     if(SAME[w]!=null)w=SAME[w];if(!w||/^(to|for)$/.test(w))continue;end();out.push(stem(w))}
   end();return out}
+/* what pilots write in shorthand, spelt out: BRU, rwy, "point A", "info B" */
+const ABC='Alpha Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliet Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu'.split(' ');
+const typed=t=>t.replace(/\bb[. ]?r[. ]?u\b/gi,'Bravo Romeo Uniform').replace(/\bc-?172\b/gi,'Cessna 172').replace(/\b(?:rwy|r\/w)(?=\d|\b)/gi,'runway ').replace(/\bhp\b/gi,'holding point').replace(/\btwr\b/gi,'tower').replace(/\bgnd\b/gi,'ground').replace(/\bhdg\b/gi,'heading').replace(/(\d)\s*ft\b/gi,'$1').replace(/\b(point|information|info|taxiway) ([a-z])\b/gi,(_,w,c)=>`${w} ${ABC[c.toLowerCase().charCodeAt()-97]}`);
 const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]};
 const near=(want,got)=>/^\d/.test(want)?got===want||/^\d/.test(got)&&got.length===want.length+1&&(got.endsWith(want)||want.length>2&&got.startsWith(want)):want===got||want.length>3&&!/^\d/.test(got)&&lev(want,got)<=(want.length>6?2:1);
 /* where these words are in what was heard, or -1. They have to be close together. Numbers and the words that matter must all be there; the rest can be a bit rough */
@@ -365,5 +368,5 @@ function map(at,other){const m=at.split(':')[0];return `<svg viewBox="0 0 320 18
 /* the short name a recording goes by in radio.json. New words get a new name, so an old recording can never be played for them */
 const key=(w,t)=>{let h=0x811c9dc5;for(const c of w+'|'+t)h=Math.imul(h^c.charCodeAt(0),0x01000193)>>>0;return h.toString(16).padStart(8,'0')};
 
-return{F,SAY,PASS,HEARD,call,lines,key,spoken,mark,hear,cost,total,map,spot,boil,near}})();
+return{F,SAY,PASS,HEARD,call,lines,key,spoken,mark,hear,typed,cost,total,map,spot,boil,near}})();
 if(typeof module!=='undefined')module.exports=RADIO;
