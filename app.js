@@ -219,7 +219,7 @@ return `<div class="pg"><h1>Hangar</h1>${HANGAR.scene(e,S.own,runner('happy','hb
 const vLib=()=>`<div class="pg" style="padding-bottom:0"><div class="seg"><button data-a="lib" data-k="book" aria-pressed="${lib==='book'}">Handbook</button><button data-a="lib" data-k="words" aria-pressed="${lib==='words'}">Words</button></div></div>`+(lib==='words'?vWords():vBook());
 
 function vWords(){const q=W.filter(w=>w.q),k=q.filter(w=>S.srs[w.i]?.[0]>=3).length;
-return `<div class="pg"><h1>Words</h1><button class="btn" data-a="vocab" >Practise 10 words</button><p style="color:var(--soft)">${k} of ${q.length} practice words learnt.</p><input type="search" id="wq" placeholder="Search ${W.length} terms" aria-label="Search the glossary" autocomplete="off"><div id="wl"></div></div>`}
+return `<div class="pg"><h1>Words</h1><button class="btn" data-a="vocab" >Practise 10 words</button><p style="color:var(--soft)">${k} of ${q.length} practice words learnt. These are the American handbook's words, so airspace, charts and weather services can be different in Australia.</p><input type="search" id="wq" placeholder="Search ${W.length} terms" aria-label="Search the glossary" autocomplete="off"><div id="wl"></div></div>`}
 /* the handbook is American, so a search for an Australian spelling finds the American one too. Spaces and hyphens don't matter */
 const US=[[/aeroplane/g,'airplane'],[/aerofoil/g,'airfoil'],[/manoeuv(r(e(?!d))?)?/g,'maneuver'],[/(cent|met|lit|fib)re/g,'$1er'],[/(col|vap)our/g,'$1or'],[/tyre/g,'tire'],[/carburett/g,'carburet'],[/is(?=e|ing|ation)/g,'iz'],[/(licen|defen)ce/g,'$1se'],[/aluminium/g,'aluminum'],[/analogue/g,'analog'],[/judgement/g,'judgment'],[/plough/g,'plow'],[/undercarriage/g,'landing gear']];
 function words(s){s=s.trim().toLowerCase();const fold=t=>t.toLowerCase().replace(/[\s\u2013\u2014-]+/g,''),us=fold(US.reduce((t,[a,b])=>t.replace(a,b),s)),at=t=>{const i=t.toLowerCase().indexOf(s);return i>=0||us.length<4?i:fold(t).indexOf(us)};
@@ -268,7 +268,7 @@ function handsOn(x){const d=DRILLS[x.g];return `<h2>${esc(x.q)}</h2>${x.sub?`<p>
   x.m==='slide'?`<div id="dgw">${d.draw(x,x.v)}</div><label class="sld"><output id="slo">${d.label(x.v)}</output><input id="sld" type="range" min="${x.min}" max="${x.max}" step="1" value="${x.v}" aria-label="Angle"></label>`:
   x.m==='load'?`<div id="dgw">${d.draw(x,x.w4.map(()=>-1))}</div><div class="ldr">${x.w4.map((w,i)=>`<div><b>${w} kg</b><div class="seg" role="group" aria-label="${w} kg crate">${d.bay.map((b,j)=>`<button data-l="${i}" data-b="${j}" aria-pressed="false">${b}</button>`).join('')}</div></div>`).join('')}</div>`:'')}
 function paint(){const x=cur;let b='';
-  if(x.k==='t')b=`<h2>${esc(x.t)}</h2>${fig(x)}<div class="say">${runner()}<div>${esc(x.b)}</div></div>`;
+  if(x.k==='t')b=`<h2>${esc(x.t)}</h2>${fig(x)}<div class="say">${runner()}<div>${esc(x.b)}</div></div>${oz(x)}`;
   else if(x.k==='q')b=`${fig(x)}<h2>${esc(x.q)}</h2>${x.sub?`<p>${esc(x.sub)}</p>`:''}<div class="ops">${x.o.map((o,i)=>`<button class="op" data-o="${i}"><i>${i+1}</i>${esc(o)}</button>`).join('')}</div>`;
   else if(x.k==='b')b=`<p class="k">True or false?</p><h2>${esc(x.q)}</h2><div class="tf"><button class="op" data-o="1">True</button><button class="op" data-o="0">False</button></div>`;
   else if(x.k==='f'){const[a,c]=x.q.split('___');b=`<p class="k">Fill the gap</p><h2 style="line-height:1.5">${esc(a)}<span class="blank" id="bl">&nbsp;</span>${esc(c)}</h2><div class="two">${x.o.map((o,i)=>`<button class="op" data-o="${i}">${esc(o)}</button>`).join('')}</div>`}
@@ -293,6 +293,7 @@ function isRight(x){if(x.k==='b')return !!pick===x.a;if(x.k==='o')return pick.ev
   return x.m==='num'?Math.abs(typed()-x.a)<=(x.tol||0):x.m==='tap'?[].concat(x.a).includes(pick):x.m==='slide'?pick>=x.lo&&pick<=x.hi:DRILLS[x.g].good(x,pick)}
 const answer=x=>x.k==='b'?(x.a?'True':'False'):x.k==='o'?x.n.join(', then '):x.k==='h'?x.as||(x.m==='num'?`${x.a.toLocaleString('en-AU')} ${x.u}`:x.a):x.a;
 const why=x=>x.n&&x.k!=='o'?`<p class="why">${esc(x.n)}</p>`:x.s?`<blockquote>${x.gl?'':'Handbook: '}“${esc(x.s)}”</blockquote>`:'';
+const oz=x=>x.au?`<p class="au"><b>Australian note.</b> ${esc(x.au)}</p>`:'';
 function check(){const x=cur;if(L.lock)return;if(x.m==='num'&&typed()===null)return;if(x.k==='d')return decide();const ok=isRight(x);
   if(L.kind==='exam')return examNext(ok);
   $$('.lb .op').forEach(e=>{e.disabled=true;if(e.dataset.o!=null){const v=+e.dataset.o,r=x.k==='b'?!!v===x.a:x.o[v]===x.a;e.classList.remove('sel');if(v===pick&&!ok)e.classList.add('no');else if(r)e.classList.add('ok');else e.classList.add('dim')}});
@@ -311,7 +312,7 @@ function grade(ok,pass){const x=cur,first=!L.seen[x.i];L.lock=1;L.last=ok||pass;
   L.seen[x.i]=1;save();
   const good=ok||pass;
   $('#lesson .lf').className='lf pop '+(good?'ok':'no');
-  $('#lesson .lf').innerHTML=`<h3>${ic(good?'tick':'x')}${ok?say('ok'):pass?'All matched':say('no')}</h3>${good?'':`<p><b>Answer:</b> ${esc(answer(x))}</p>`}${x.m==='load'?`<p>${esc(DRILLS.loading.report(x,pick))}</p>`:''}${why(x)}${x.p&&x.k!=='m'&&!x.gl?`<button class="pgl" data-a="page" data-p="${x.p}">See page ${x.p}</button>`:''}${x.au?`<p class="au"><b>Australian note.</b> ${esc(x.au)}</p>`:''}<button class="btn" data-a="cont" style="--c:var(--${good?'ok':'no'});--d:var(--${good?'okd':'nod'})">Continue</button>`;
+  $('#lesson .lf').innerHTML=`<h3>${ic(good?'tick':'x')}${ok?say('ok'):pass?'All matched':say('no')}</h3>${good?'':`<p><b>Answer:</b> ${esc(answer(x))}</p>`}${x.m==='load'?`<p>${esc(DRILLS.loading.report(x,pick))}</p>`:''}${why(x)}${x.p&&x.k!=='m'&&!x.gl?`<button class="pgl" data-a="page" data-p="${x.p}">See page ${x.p}</button>`:''}${oz(x)}<button class="btn" data-a="cont" style="--c:var(--${good?'ok':'no'});--d:var(--${good?'okd':'nod'})">Continue</button>`;
   $('#lesson .lf .btn').focus({preventScroll:true})}
 function cont(){const x=L.q.shift();const good=x.k==='t'||L.last;L.lock=0;if(good||L.kind==='test')L.done++;else{L.redo=1;L.q.push(prep(x))}step()}
 function combo(t){$$('.combo').forEach(e=>e.remove());const e=document.createElement('div');e.className='combo';e.textContent=t;$('#app').append(e);setTimeout(()=>e.remove(),1300)}
@@ -338,7 +339,7 @@ const EX=[[20,25],[50,60]],EXPASS=70;
 /* a spread across the chapters, with some hands-on sums and dials mixed in */
 function examSet(n,all){const us=U.filter(u=>all||u.l.some(l=>doneL(l.id))),by=us.map(u=>shuf(u.l.filter(l=>all||doneL(l.id)).flatMap(l=>l.x.filter(x=>'qbf'.includes(x.k)||x.k==='h'&&!['slide','load'].includes(DRILLS[x.g].make().m))))),out=[];
   while(out.length<n&&by.some(b=>b.length))for(const b of shuf(by))if(b.length&&out.length<n)out.push(b.pop());return shuf(out)}
-function examNext(ok){const x=cur;L.graded++;if(ok)L.right++;else L.miss.push(x.i);if(known(x.i))srs(x.i,ok);L.res.push([IXC.get(x.i),ok?1:0]);if(!ok)L.bad.push({q:x.q,a:answer(x),w:why(x),c:x.code});L.q.shift();L.done++;save();snd('tap');step()}
+function examNext(ok){const x=cur;L.graded++;if(ok)L.right++;else L.miss.push(x.i);if(known(x.i))srs(x.i,ok);L.res.push([IXC.get(x.i),ok?1:0]);if(!ok)L.bad.push({q:x.q,a:answer(x),w:why(x)+oz(x),c:x.code});L.q.shift();L.done++;save();snd('tap');step()}
 function examEnd(){if(L.over)return;L.over=1;clearInterval(clk);const n=L.n,p=Math.round(L.right/n*100),ok=p>=EXPASS,out=n-L.done,p0=patches(),r0=rank(),xp=L.right*5;S.ex.push({t:now(),n,s:p});S.ex=S.ex.slice(-30);addXP(xp);const notes=work({right:L.right});earnRest(notes);for(const q of patches().filter(q=>!p0.includes(q)))notes.push('New patch: '+q);const r1=rank();save();snd(ok?'win':'no');
   for(const x of L.q)L.res.push([IXC.get(x.i),0]);const by=U.map(u=>[u,L.res.filter(r=>r[0]===u.c)]).filter(r=>r[1].length).map(([u,r])=>[u,r.filter(x=>x[1]).length,r.length]).sort((a,b)=>a[1]/a[2]-b[1]/b[2]);
   $('#lesson').innerHTML=`<div class="lt"><canvas class="fly"></canvas></div><div class="lb pop"><div class="end" style="display:grid;justify-items:center;gap:8px">${runner(ok?'happy':'sad')}<h1>${p}%</h1><p>${L.right} of ${n} right. ${ok?`That's over the ${EXPASS}% mark.`:`You're aiming for ${EXPASS}% or more.`}${out?` The clock ran out with ${out} to go.`:''}</p><p><b>+${xp} gold</b></p>${r1>r0?`<p class="pro"><b>Promoted to ${RANK[r1][1]}</b></p>`:''}${notes.length?`<ul class="notes">${notes.map(m=>`<li>${ic('tick')}${esc(m)}</li>`).join('')}</ul>`:''}</div>
@@ -389,7 +390,7 @@ vocab(){const q=W.filter(w=>w.q),d=q.filter(w=>S.srs[w.i]&&S.srs[w.i][1]<=now())
 read(e){pz=1;page(START[e.dataset.c])},page(e){page(pdfOf(e.dataset.p))},fig(e){page(pdfOf(e.dataset.p))},
 pclose(){$('#page').classList.remove('on');$('#page').innerHTML=''},pprev(){page(pn-1)},pnext(){page(pn+1)},pzoom(){pz=pz===1?1.7:pz===1.7?2.500:1;const s=$('#pscr'),i=s.querySelector('span');const f=s.scrollTop/s.scrollHeight;i.style.width=pz*100+'%';s.scrollTop=f*s.scrollHeight},
 check(){check()},cont(){cont()},close(){close()},shut(){shut()},
-quit(){if(L&&!L.over&&L.done)sheet('<h2>Turn back now?</h2><p>Your answers are saved for review, but this one won\'t count.</p><button class="btn" data-a="shut">Keep going</button><button class="btn alt" data-a="leave">Leave</button>');else close()},leave(){shut();close()},
+quit(){if(L&&!L.over&&L.done)sheet('<h2>Turn back now?</h2><p>'+(/^(drill|duel|exam)$/.test(L.kind)?'This one':'Your answers are saved for review, but this one')+' won\'t count.</p><button class="btn" data-a="shut">Keep going</button><button class="btn alt" data-a="leave">Leave</button>');else close()},leave(){shut();close()},
 earn(){const r=reviewSet().slice(0,6);if(r.length)start('review',r);else close()},nohearts(){S.set.hearts=0;S.set.t=now();save();step()},
 set(e){const k=e.dataset.k;S.set[k]=S.set[k]?0:1;S.set.t=now();save();draw(true)},goal(e){S.set.goal=+e.dataset.g;S.set.t=now();save();draw(true)},
 reset(){sheet('<h2>Start over?</h2><p>This clears your legs, streak, gold, hangar and vault. It can\'t be undone.</p><button class="btn" data-a="shut">Keep my progress</button><button class="btn alt" data-a="wipe" style="color:var(--no)">Clear everything</button>')},install(){askInstall?.prompt();askInstall=null;draw(true)},noask(){noAsk=1;try{localStorage.setItem('brumby-noask','1')}catch{}draw(true)},
