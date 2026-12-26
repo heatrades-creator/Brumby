@@ -175,7 +175,7 @@ function offHTML(){if(!canSW||!PK)return'';const got=saved(),left=PK.size-got,al
 const offBox=st=>canSW?`<div data-off style="${st||''}">${offHTML()}</div>`:'';
 const offPaint=()=>{for(const d of $$('[data-off]'))d.innerHTML=offHTML()};
 async function offScan(){if(!canSW)return;try{const k=(await(await caches.open(BOOKS)).keys()).map(r=>new URL(r.url)).filter(u=>!u.search).map(u=>u.pathname.split('/').pop());O.have=CK.filter(c=>k.includes(`book-${c}.bin`))}catch{}offPaint()}
-function coreOn(){return navigator.serviceWorker.register('sw.js').then(r=>{reg=r;navigator.serviceWorker.ready.then(()=>{if(!O.core){O.core=1;offPaint()}})}).catch(e=>console.warn('offline off',e))}
+function coreOn(){return navigator.serviceWorker.register('sw.js').then(r=>{reg=r;navigator.serviceWorker.ready.then(()=>{if(!O.core){O.core=1;offPaint()}if(ALONE&&r.periodicSync)waking().then(hush,e=>{asleep=1;note(e)})})}).catch(e=>console.warn('offline off',e))}
 async function offSave(){if(!canSW||!PK||O.run)return;O.run=1;O.err='';O.part=0;offPaint();
   try{navigator.storage?.persist?.().catch(()=>{})}catch{}
   if(!O.core)coreOn();
@@ -199,10 +199,10 @@ const offAuto=()=>{if(canSW&&PK&&ALONE&&navigator.onLine&&!meter()&&!O.run&&!(O.
 /* ---------- new versions ----------
    A phone can keep the app alive for days, so look for a new version each time someone comes back to it, not just when it starts.
    One that lands as the app opens is shown straight away. After that you're asked, because you might be halfway through something. */
-let reg=null,ver='',looked=now();const opened=now();
+let reg=null,ver='',newer=0,looked=now();const opened=now();
 const look=()=>{if(!reg||!navigator.onLine||now()-looked<6e4)return;looked=now();reg.update().catch(()=>{})};
 const strip=on=>{$('#new').innerHTML=on?`<button data-a="restart">New version ready. <u>Restart</u></button><button data-a="later" aria-label="Later">${ic('x')}</button>`:'';$('#new').classList.toggle('on',!!on)};
-function landed(){if(now()-opened<15e3&&!L&&!$('#sheet').classList.contains('on')&&!$('#page').classList.contains('on'))location.reload();else strip(1)}
+function landed(){newer=1;if(now()-opened<15e3&&!L&&!$('#sheet').classList.contains('on')&&!$('#page').classList.contains('on'))location.reload();else strip(1)}
 async function version(){try{ver=(await caches.keys()).map(k=>+/^brumby-core-(\d+)$/.exec(k)?.[1]).filter(Boolean).sort((a,b)=>a-b)[0]||''}catch{}}
 
 /* ---------- backups ----------
@@ -218,14 +218,26 @@ async function give(name,type,text){const f=new File([text],name,{type});try{if(
 const saveBox=()=>noSave&&!docRef?`<div class="box warn"><h2>Your progress isn't saving</h2><p>This phone won't let the app save. It may be out of space, or this may be a private window. Copy your progress code before you close the app, or you'll lose it.</p><button class="btn" data-a="copy">Copy my progress code</button></div>`:'';
 const backBox=()=>!IN_CLAUDE&&!noSave&&legs()-(get(BK)?.n||0)>=NUDGE?`<div class="box" style="margin:12px 14px 0"><h2>Back up your progress</h2><p>${get(BK)?.d?`You've flown ${plural(legs()-get(BK).n,'leg')} since your last backup.`:`You've flown ${plural(legs(),'leg')}, and they're only on this phone.`} Save a file somewhere else, in case you lose it.</p><button class="btn alt" data-a="backup">Save a backup</button><button class="lnk" data-a="nobackup">Not now</button></div>`:'';
 
-/* ---------- a daily reminder, kept by the phone's own calendar ---------- */
+/* ---------- reminders ----------
+   sw.js sends them, when the phone wakes it. This side asks permission, keeps the settings and leaves it a note. They're about this phone, so they aren't part of the save. */
+const BELL='brumby-bell',bell=()=>({on:0,from:'21:00',to:'07:00',...get(BELL)});let asleep=0; /* the phone won't wake the app */
+const waking=()=>reg.periodicSync.register('day',{minInterval:432e5});
+const bellState=()=>!canSW||asleep||!('Notification'in window&&'PeriodicSyncManager'in window)?'no':!ALONE?'install':Notification.permission==='denied'?'blocked':Notification.permission==='granted'&&bell().on?'on':'ask';
+async function jot(){if(!canSW||!D.length||!get(BELL))return;try{const t=today();await(await caches.open(BELL)).put('note',new Response(JSON.stringify({...bell(),seen:dk(),day:t?dk():'',run:streak(),upto:t?dk():back(1),rest:restLeft(),all:here().u?0:1,due:Object.keys(S.srs).filter(item).map(i=>S.srs[i][1])})))}catch(e){note(e)}}
+const hush=()=>{reg?.getNotifications?.().then(l=>l.forEach(n=>n.close())).catch(note)}; /* they're here now, so take the reminder down */
+const bellBox=()=>{const s=bellState(),b=bell();return `<div class="box"><h2>Daily reminder</h2>${s==='on'||s==='ask'?`<button class="sw" role="switch" aria-checked="${s==='on'}" data-a="bell"><span>Remind me to fly</span><i></i></button><p>On a day you haven't flown, you'll get one nudge at most. Your phone picks when, and might skip a day.${s==='on'?' It stays quiet during these hours.':''}</p>${s==='on'?`<label class="tm"><span>Quiet from</span><input type="time" data-q="from" value="${b.from}" required></label><label class="tm"><span>Until</span><input type="time" data-q="to" value="${b.to}" required></label><button class="btn alt" data-a="ding">Send me a test</button>`:''}`:
+  `<p>${{install:'Put the game on your phone first. Then it can remind you by itself.',blocked:'Notifications are turned off for the game. In your phone\'s Settings, find Brumby\'s Run under Apps, open Notifications and turn them on.',no:'This phone or browser won\'t let the game remind you by itself, but your calendar can.'}[s]}</p>`}
+<p><b>Want it at a set time?</b> Put a repeating reminder in your calendar.</p><label class="tm"><span>Remind me at</span><input type="time" id="rt" value="19:00" required></label><button class="btn alt" data-a="gcal">Add to Google Calendar</button><button class="btn alt" data-a="ics">Use another calendar</button></div>`};
+const bellAsk=()=>bellState()==='ask'&&!get(BELL)&&streak()>1?`<div class="box" style="margin:12px 14px 0"><h2>Keep your streak going</h2><p>Want a nudge on days you haven't flown?</p><button class="btn alt" data-a="bell">Turn on reminders</button><button class="lnk" data-a="nobell">No thanks</button></div>`:'';
+
+/* the other way: a reminder kept by the phone's own calendar */
 function daily(at){const[h,m]=at.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(+d<=now())d.setDate(d.getDate()+1);const p=n=>String(n).padStart(2,'0'),f=x=>`${dk(x).replace(/-/g,'')}T${p(x.getHours())}${p(x.getMinutes())}00`;
   return{from:f(d),to:f(new Date(+d+6e5)),url:location.origin+location.pathname,t:"Fly a leg with Brumby"}}
 
 function vLearn(){const g=S.set.goal,t=today(),{n,k,u,dl}=here(),at=k,r=u&&RUN[u.c],fr=u&&from(k),ready=ALONE?O.core&&O.have.length===CK.length:noAsk||IN_CLAUDE,flew=D.some(l=>doneL(l.id)),pre=`<div class="pre">${ALONE?offBox():installBox()}</div>`; /* installing comes first until you've flown a leg, then it moves down */
 return `<div class="hero"><canvas id="globe" aria-label="Globe showing your route"></canvas><h1 class="wm">Brumby's<br>Run</h1>${runner(u?'idle':'happy','bust')}</div>${saveBox()&&`<div class="pre">${saveBox()}</div>`}${ready||flew?'':pre}
 <div class="mis">${u?`<div class="mt">${asset(r[3])}<div><small>Run ${k+1} of ${U.length}: ${esc(fr[0])} to ${esc(r[0])}</small><h2>${esc(r[4])}</h2></div></div><p>"${esc(r[5])}"</p>${dl?`<button class="btn" data-a="test" data-c="${u.c}">${ic(owes(u.c).length?'loop':'crate')}${owes(u.c).length?'Get ready for another try':'Deliver the cargo'}</button>`:`<button class="btn" data-a="node" data-l="${n.id}">${ic('plane')}${flown(u)||k?'Fly the next leg':'Fly the first leg'}</button>`}`:`<h2>Every run delivered</h2><p>"Right round the world. Not bad for a rookie." ${U.every(u=>medal(u.c)===3)?'And a vault full of gold medals.':`You have ${U.filter(u=>medal(u.c)===3).length} of ${U.length} gold medals. Deliver a cargo again to win the rest.`}</p><button class="btn" data-a="exam">${ic('clock')}Take a practice exam</button>`}${due().length>=5?`<button class="btn alt" data-a="due">${ic('loop')}Review ${Math.min(12,due().length)} questions</button>`:''}
-<div class="day"><span>${t>=g?'Daily goal done':`Today: ${t} of ${g} gold`}</span><div class="bar"><i style="width:${Math.min(100,t/g*100)}%"></i></div></div></div>${jobBox()}${backBox()}${!ready&&flew?pre:''}${ready&&ALONE?offBox('margin:12px 14px 0'):''}
+<div class="day"><span>${t>=g?'Daily goal done':`Today: ${t} of ${g} gold`}</span><div class="bar"><i style="width:${Math.min(100,t/g*100)}%"></i></div></div></div>${jobBox()}${backBox()||bellAsk()}${!ready&&flew?pre:''}${ready&&ALONE?offBox('margin:12px 14px 0'):''}
 ${U.map((u,k)=>{const[c,d]=COL[k%5],r=RUN[u.c],nx=n,got=S.tests[u.c];
 return `<section class="unit" id="u${u.c}" style="--uc:${c};--ud:${d}"><div class="uh"><div><h2>${k+1}. ${esc(u.u)}</h2><p>${esc(r[4])} to ${esc(r[0])}. ${flown(u)} of ${u.l.length} legs flown</p>${u.us?'<span class="us">American rules, with Australian notes</span>':''}</div><button data-a="read" data-c="${u.c}" aria-label="Read handbook chapter ${u.c}">${ic('book')}</button></div>
 <div class="path"><svg aria-hidden="true"></svg>${u.l.map((l,i)=>{const o=openL(u,i),dn=doneL(l.id),cur=nx&&nx.id===l.id;
@@ -280,10 +292,11 @@ ${installBox(1)}${offBox()}<div class="box"><h2>The vault</h2><p>${Object.keys(S
 <div class="box"><h2>This week</h2><div class="bars">${d.map(k=>`<div><span>${S.days[k]||''}</span><i style="height:${(S.days[k]||0)/mx*78}px"></i><span>${wd(k)}</span></div>`).join('')}</div></div>
 <div class="box"><h2>Last four weeks</h2><div class="cal">${'<span></span>'.repeat(first)}${Array.from({length:28},(_,i)=>back(27-i)).map(k=>`<i class="${S.days[k]?'on':S.rest[k]?'rs':''} ${k===dk()?'td':''}">${+k.slice(8)}</i>`).join('')}</div></div>
 <div class="box"><h2>Daily goal</h2><div class="seg">${[100,200,400].map(g=>`<button data-a="goal" data-g="${g}" aria-pressed="${S.set.goal===g}">${g}</button>`).join('')}</div><p>A clean leg is worth about 80 gold.</p></div>
-${IN_CLAUDE?'':`<div class="box"><h2>Daily reminder</h2><p>Put a repeating reminder in your calendar, so your streak doesn't slip your mind.</p><label class="tm"><span>Remind me at</span><input type="time" id="rt" value="19:00" required></label><button class="btn alt" data-a="gcal">Add to Google Calendar</button><button class="btn alt" data-a="ics">Use another calendar</button></div>`}
+${IN_CLAUDE?'':bellBox()}
 <div class="box"><h2>Settings</h2>${sw('snd','Sounds')}${sw('hearts','Cargo damage (mistakes cost you)')}${sw('open','Unlock every leg')}</div>
 <div class="box"><h2>Back up or move your progress</h2><p>${IN_CLAUDE?'Copy a code here, then load it in the app on your phone.':`Your progress is only on this phone. Save a backup now and then, or to move to a new phone. <b>${get(BK)?.d?`Last backup: ${ago(get(BK).d)}.`:'Not backed up yet.'}</b>`}</p>${IN_CLAUDE?'':'<button class="btn alt" data-a="backup">Save a backup file</button>'}<button class="btn alt" data-a="copy">Copy my progress code</button><button class="btn alt" data-a="load">Load a backup or code</button></div>
-<div class="box"><h2>Something not right?</h2><p>If a question looks wrong or the app plays up, let us know.${ver?` You have version ${ver}.`:''}</p><button class="btn alt" data-a="report">Report a problem</button></div>
+<div class="box"><h2>Something not right?</h2><p>If a question looks wrong or the app plays up, let us know.</p><button class="btn alt" data-a="report">Report a problem</button></div>
+${ver?`<div class="box"><h2>App updates</h2><p>You have version ${ver}. New versions arrive by themselves when there's a signal, and your progress stays put.</p><button class="btn alt" data-a="update">Check for an update</button></div>`:''}
 ${SUPPORT?`<a class="btn alt" href="${esc(SUPPORT)}" target="_blank" rel="noopener">Shout Brumby a cold drink</a>`:''}${before()?`<div class="box"><h2>Your old progress</h2><p>You started over on ${onDay(before().t)}. What you had before is kept until ${onDay(before().t+KEEP*DAY)}.</p><button class="btn alt" data-a="unwipe">Bring it back</button></div>`:''}<button class="btn alt" data-a="reset" style="color:var(--no)">Start over</button></div>`}
 async function squash(t){const s=new Blob([t]).stream().pipeThrough(new CompressionStream('deflate-raw'));const b=new Uint8Array(await new Response(s).arrayBuffer());let o='';for(const c of b)o+=String.fromCharCode(c);return 'BR1.'+btoa(o)}
 async function unsquash(c){c=c.trim();if(!c.startsWith('BR1.'))throw Error('code');const b=Uint8Array.from(atob(c.slice(4).replace(/\s/g,'')),x=>x.charCodeAt(0));return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}
@@ -389,7 +402,7 @@ function examEnd(){if(L.over)return;L.over=1;clearInterval(clk);const n=L.n,p=Ma
   ${L.bad.length?`<div class="box"><h2>What you missed</h2>${L.bad.map(m=>`<div class="ms"><b>${esc(m.q)}</b>${m.c?`<p class="code">${esc(m.c)}</p>`:''}<p class="an">${esc(m.a)}</p>${m.w}</div>`).join('')}</div>`:''}<p style="color:var(--soft);font-size:14.5px">These questions come from an American handbook. It's good practice, but it isn't a CASA or FAA exam, and passing here doesn't mean you'd pass one.</p></div>
   <div class="lf">${L.miss.length?'<button class="btn" data-a="missed">Go over the ones I missed</button>':''}<button class="btn ${L.miss.length?'alt':''}" data-a="close">Done</button></div>`;Flight.mount($('#lesson .fly'));if(ok)Flight.go(1)}
 function noHearts(){$('#lesson').innerHTML=top()+`<div class="lb end pop">${runner('sad')}<h1>Cargo's wrecked</h1><p>One crate gets patched up every 10 minutes. A short review fixes one now.</p></div><div class="lf"><button class="btn" data-a="earn">Review to fix a crate</button><button class="btn alt" data-a="nohearts">Turn damage off and keep going</button><button class="btn alt" data-a="close">Stop for now</button></div>`;lift()}
-function close(){clearInterval(clk);Flight.close();L=null;cur=null;$('#lesson').classList.remove('on');$('#lesson').innerHTML='';draw(true);if(wait){wait=0;hello()}else if(noSave&&!docRef&&!told){told=1;sheet(saveBox()+'<button class="btn alt" data-a="shut">OK</button>')}}
+function close(){clearInterval(clk);Flight.close();L=null;cur=null;jot();$('#lesson').classList.remove('on');$('#lesson').innerHTML='';draw(true);if(wait){wait=0;hello()}else if(noSave&&!docRef&&!told){told=1;sheet(saveBox()+'<button class="btn alt" data-a="shut">OK</button>')}}
 const reviewSet=()=>{const d=due();const a=d.length?d:shuf(Object.keys(S.srs).filter(item));return a.slice(0,12).map(item)};
 
 /* ---------- sheets and handbook pages ---------- */
@@ -445,6 +458,13 @@ nobackup(){put(BK,{...get(BK),n:legs()});draw(true)},
 gcal(){const r=daily($('#rt').value||'19:00'),q=new URLSearchParams({action:'TEMPLATE',text:r.t,dates:`${r.from}/${r.to}`,details:r.url,recur:'RRULE:FREQ=DAILY',ctz:Intl.DateTimeFormat().resolvedOptions().timeZone});window.open('https://calendar.google.com/calendar/render?'+q,'_blank','noopener')},
 /* the same UID every time, so picking a new time moves the reminder instead of adding a second one */
 async ics(){const r=daily($('#rt').value||'19:00'),z=new Date().toISOString().replace(/[-:]|\.\d+/g,'');await give('brumby-reminder.ics','text/calendar',['BEGIN:VCALENDAR','VERSION:2.0',"PRODID:-//Brumby's Run//Reminder//EN",'BEGIN:VEVENT','UID:daily@brumbys-run','DTSTAMP:'+z,'DTSTART:'+r.from,'DTEND:'+r.to,'RRULE:FREQ=DAILY','SUMMARY:'+r.t,'DESCRIPTION:'+r.url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+r.t,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].map(l=>l.replace(/(.{70})(?=.)/g,'$1\r\n ')).join('\r\n')+'\r\n')},
+async bell(){if(bellState()==='on'){put(BELL,{...bell(),on:0});await jot();return draw(true)}
+  if(await Notification.requestPermission()!=='granted')return draw(true);if(!put(BELL,{...bell(),on:1}))throw Error('The phone wouldn\'t save the reminder setting');
+  try{await waking()}catch(e){note(e);asleep=1;put(BELL,{...bell(),on:0})}await jot();draw(true);
+  sheet(asleep?'<h2>Your phone said no</h2><p>It won\'t let the game remind you by itself. You can still put a reminder in your calendar, under Me.</p><button class="btn" data-a="shut">OK</button>':'<h2>Reminders are on</h2><p>You\'ll get one nudge at most on a day you haven\'t flown, and none on a day you have. The quiet hours are under Me.</p><button class="btn" data-a="shut">Good on you</button>')},
+nobell(){put(BELL,{on:0});draw(true)},
+async ding(b){await jot();await new Promise((ok,no)=>{const c=new MessageChannel;c.port1.onmessage=e=>e.data?no(Error(e.data)):ok();reg.active.postMessage('test',[c.port2]);setTimeout(no,5e3,Error('The test reminder never answered'))});b.textContent='Sent. Swipe down to see it'},
+async update(b){if(newer)return strip(1);if(!navigator.onLine)return b.textContent='No signal. Try again later';b.textContent='Checking';try{const r=await reg.update();b.textContent=r.installing||r.waiting?'Found one. Getting it now':'You have the latest version'}catch(e){note(e);b.textContent='Couldn\'t check. Try again later'}},
 again(){draw()},restart(){location.reload()},later(){strip(0)},
 report(){const x=L&&!L.over?cur:null;let q='';try{if(x)q=[x.q,x.sub,x.code,x.k==='t'?x.t:x.k==='m'?'Matching pairs: '+x.m.map(m=>m[0]).join(', '):x.k==='d'?x.b:`Marked right: ${answer(x)}`].filter(Boolean).join(' | ')}catch{}
   rep=[x?`Question ${x.i}${x.g?` (${x.g})`:''}: ${q}`:`Screen: ${tab}`,`Version ${ver||'not known'}, ${ALONE?'installed':'in a browser'}`,UA.slice(0,200),...BUGS];
@@ -458,13 +478,13 @@ let rep=[];const repText=()=>[($('#rp')?.value||'').trim()||'(nothing typed)',''
 document.addEventListener('click',safe(e=>{const z=e.target.closest('[data-z]');if(z)return tapZone(z);const b=e.target.closest('button');if(e.target.id==='sheet')return shut();if(!b||b.disabled)return;
   if(b.dataset.l!=null&&b.dataset.b!=null)return putCrate(b);
   if(b.dataset.go){tab=b.dataset.go;return draw()}if(b.dataset.a)return void A[b.dataset.a](b)?.catch?.(oops);if(b.classList.contains('op'))choose(b)}));
-document.addEventListener('change',e=>{const f=e.target.id==='pfile'&&e.target.files[0];if(f)f.text().then(t=>{$('#pcode').value=t.trim();return A.doload()}).catch(oops)});
+document.addEventListener('change',e=>{const q=e.target.dataset.q;if(q&&e.target.value){put(BELL,{...bell(),[q]:e.target.value});return void jot()}const f=e.target.id==='pfile'&&e.target.files[0];if(f)f.text().then(t=>{$('#pcode').value=t.trim();return A.doload()}).catch(oops)});
 document.addEventListener('input',safe(e=>{const t=e.target;if(t.id==='wq')words(t.value);if(t.id==='num')$('#chk').disabled=typed()===null;if(t.id==='sld'&&!L.lock){pick=+t.value;const d=DRILLS[cur.g];$('#dgw').innerHTML=d.draw(cur,pick);$('#slo').textContent=d.label(pick)}}));
 document.addEventListener('keydown',safe(e=>{const z=e.target.closest?.('[data-z]');if(z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return tapZone(z)}if(e.key==='Escape'){if($('#sheet').classList.contains('on'))shut();else if($('#page').classList.contains('on'))A.pclose()}
   if($('#page').classList.contains('on')){if(e.key==='ArrowRight')page(pn+1);if(e.key==='ArrowLeft')page(pn-1);return}
   if(L&&!$('#sheet').classList.contains('on')&&/^[1-6]$/.test(e.key)&&e.target.tagName!=='INPUT')$$('.lb .op')[e.key-1]?.click();if(L&&e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!$('#sheet').classList.contains('on')){e.preventDefault();$('#lesson .lf .btn:not(:disabled)')?.click()}}));
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tab==='learn'){tracks();Globe.resize()}},150)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)push();else wake()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){push();jot()}else{hush();wake()}});
 /* a new day changes the goal, the jobs and what's due. The library has none of those, so leave a search alone */
 function wake(){if(L||!D.length)return;const other=sync();if(useRest()||other&&tab!=='lib'||drawn!==dk()&&tab!=='lib')draw(true);else hud()}
 setInterval(wake,60e3);
@@ -486,7 +506,7 @@ async function boot(h){try{const[a,g,pk,st]=await Promise.all(['lessons.json','g
   PK=pk;D=a;ST=st;W=g.sort((x,y)=>x.t.localeCompare(y.t,'en',{sensitivity:'base'}));for(const l of D){let u=uOf(l.c);if(!u)U.push(u={c:l.c,u:l.u,d:l.d,us:l.us,l:[]});u.l.push(l);LX.set(l.id,l);for(const x of l.x)if(x.k!=='t'){IX.set(x.i,x);IXC.set(x.i,l.c);IXL.set(x.i,l.id)}}
   if(!before())put(OLD);if(canSW){O.core=navigator.serviceWorker.controller?1:O.core;await version();await Promise.race([offScan(),new Promise(r=>setTimeout(r,500))])}
   if(h?.tab)tab=h.tab;draw();if(h?.L){L=h.L;L.lock=0;$('#lesson').classList.add('on');fly();if(L.kind==='exam')tick();L.over?finishBack():step()}else hello();
-  offScan().then(offAuto);connect()}
+  offScan().then(offAuto);connect();jot()}
   catch(e){if(U.length)return oops(e);note(e);console.error(e);$('#view').innerHTML='<div class="pg"><h1>Couldn\'t load the lessons</h1><p>Check your connection, then try again.</p><button class="btn" id="again">Try again</button></div>';$('#again').onclick=()=>boot()}}
 const finishBack=()=>close();
 /* installing, offline use and the phone's back button: only on its own site */

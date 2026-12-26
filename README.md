@@ -25,13 +25,17 @@ Gold you've earned sets your rank, and spending it never lowers your rank.
 
 Once installed, the app saves every lesson and handbook page by itself on Wi-Fi (about 41 MB). The home screen says **Ready for flight mode** when it's done.
 
-After changing any file, raise the number in `CORE` at the top of `sw.js`, or phones will never pick up the new version. They get it the next time the app is opened, or come back to, with a signal. Only the files that changed are downloaded.
+After changing any file, raise the number in `CORE` at the top of `sw.js`, or phones will never pick up the new version. They get it the next time the app is opened, or come back to, with a signal. An installed Android app also looks while it's closed. Only the files that changed are downloaded. **Me** shows which version you have, with a button to check for a newer one.
 
 ## Your progress
 
 Progress is stored on the phone, not on GitHub. Under **Me**, **Save a backup file** or **Copy my progress code** makes a backup you can load on another phone. The app reminds you every 15 legs. Clearing Chrome's data for the site clears your progress. If you **Start over**, you can bring your old progress back for 30 days.
 
-**Me** can also put a daily reminder in your phone's calendar.
+## Reminders
+
+Turn on **Remind me to fly** under **Me**. On a day you haven't flown, you'll get one nudge at most, saying how your streak is going or how many questions are ready to review. The phone picks when, and might skip a day. It stays quiet from 9pm to 7am unless you change that. If you stop playing, it drops to once a week after three days, and stops after a month.
+
+This works on Android, once the game is installed. iPhones don't let a game do it without a server, so use the calendar reminder in the same place. That one also suits anyone who wants a set time.
 
 ## Something wrong?
 
@@ -56,7 +60,7 @@ The handbook is American. The units on history, weather services, airports and a
 | `stories.json` | The decisions you make on each delivery |
 | `glossary.json` | Glossary terms |
 | `book-*.bin`, `pics-*.bin`, `packs.json` | Handbook pages and diagrams, one file per chapter |
-| `sw.js`, `app.webmanifest`, `icon-*.png` | Installing and offline use |
+| `sw.js`, `app.webmanifest`, `icon-*.png`, `badge.png` | Installing, offline use, updates and reminders |
 | `reference/` | The FAA handbook and CASA's guide, for checking facts. The app doesn't use them |
 | `tools/check.js` | Checks the questions, saved progress, offline files, fonts and version number |
 | `tools/play.js` | Plays the game in a real browser at two phone sizes |
