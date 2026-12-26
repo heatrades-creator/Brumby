@@ -2,13 +2,15 @@
    Lessons and pictures are saved when the app is installed. Handbook pages are saved by app.js once it's installed, or as they're opened.
    Raise the number in CORE when the app changes, or phones will never see it. A new version is saved whole, beside the old one, and only takes over
    once every file is there. So a weak signal can't leave a phone with half an update. */
-const CORE='brumby-core-12', BOOK='brumby-book-1', BELL='brumby-bell';
+const CORE='brumby-core-13', BOOK='brumby-book-1', BELL='brumby-bell';
 const FILES=['./','index.html','app.js','art.js','globe.js','drills.js','hangar.js','flight.js','radio.js','tower.js','radio.json','radio.bin','lessons.json','stories.json','glossary.json','packs.json','world.json','app.webmanifest',
 'barlow-500.woff','barlow-700.woff','barlow-condensed-700.woff','saira-stencil.woff','icon-192.png','icon-512.png','badge.png',
 ...[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(n=>`pics-${n}.bin`)];
 self.addEventListener('install',e=>{self.skipWaiting();/* no-cache asks whether each file has changed, so only the changed ones are downloaded again */
   e.waitUntil(caches.open(CORE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'no-cache'})))))});
-self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('brumby-')&&![CORE,BOOK,BELL].includes(k))await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{const l=await caches.keys();for(const k of l)if(k.startsWith('brumby-')&&![CORE,BOOK,BELL].includes(k))await caches.delete(k);await self.clients.claim();
+  /* versions 1 to 7 could leave a page running with half its files, so open it again with all of them. Don't wait for it here: it's waiting for this to finish */
+  if(l.some(k=>/^brumby-core-[1-7]$/.test(k)))for(const w of await self.clients.matchAll({type:'window'}))w.navigate(w.url).catch(()=>{/* it'll be right next time it's opened */})})()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
   const f=u.pathname.split('/').pop();
   if(u.search==='?save')return; /* app.js is saving this one itself */

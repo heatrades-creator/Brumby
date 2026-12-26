@@ -25,7 +25,7 @@ An offline pilot-theory game that installs on a phone. Plain HTML, CSS and JavaS
 - **Review.** A question only moves up when it's due. The one exception is putting a mistake right. Don't make it possible to master a question in a day.
 - **Fonts.** The font files only hold basic Latin letters and a few symbols. Arrows, ticks and emoji won't show properly, so draw them as icons in `art.js`.
 - **Offline.** Don't load anything from another website.
-- **Updates arrive whole.** `sw.js` never swaps one saved file for a newer one. The files only work as a set, and half an update stops the game opening in flight mode.
+- **Updates arrive whole.** `sw.js` never swaps one saved file for a newer one. The files only work as a set, and half an update stops the game opening in flight mode. Versions 1 to 7 did swap them, and phones still on one can end up with an old page running new code. `MEND` at the top of `app.js` and the reload in `sw.js`'s `activate` repair those, so leave both in, and keep `MEND` free of anything from the page or the other files.
 - **Reminders stay kind and stay on the phone.** One a day at most, never in quiet hours, never on a day they've flown, and they fade out if someone stops playing. There's no server. `app.js` leaves a note in the `brumby-bell` cache and `sw.js` reads it, so never delete that cache in an update.
 - **Say what a phone really does.** Android picks when a reminder comes, and iPhones can't do them at all. Don't promise a time.
 - **Two windows share one save.** The installed app and a browser tab can both be open. Save with `save()`, never straight to `localStorage`, or one wipes out the other.

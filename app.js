@@ -1,5 +1,21 @@
 /* Brumby's Run: learn pilot theory by flying cargo around the globe. Plain script, no build step.
    Hearts (here: cargo), combo, streak, Leitner review and sound cues are adapted from LearnPlay (MIT, see LICENSES.txt). */
+
+/* ---------- half an old version ----------
+   Versions 1 to 7 swapped saved files for newer ones, one at a time. A phone that still has one can end up with an old page running this code, and nothing opens.
+   If anything breaks while one of those is about, this fetches the whole new version and starts again. It can't count on the page, the styles or any other file. Progress isn't touched. */
+const MEND=(()=>{let on=0;const old=async()=>(await caches.keys()).filter(k=>/^brumby-core-[1-7]$/.test(k));
+const show=(t,b,btn)=>{let d=document.getElementById('mend');if(!d){d=document.createElement('div');d.id='mend';d.setAttribute('role','status');d.style.cssText='position:fixed;inset:0;z-index:99;background:#1b0f2b;color:#fbeedd;font:500 18px/1.45 Barlow,system-ui,sans-serif;padding:24px;display:grid;align-content:center;justify-items:center;text-align:center';document.body.append(d)}
+  d.innerHTML=`<div style="max-width:340px"><h2 style="font-size:28px;line-height:1.15;margin:0 0 10px">${t}</h2><p style="margin:0 0 22px">${b} Your progress is safe.</p>${btn?'<button style="min-height:54px;width:100%;border:0;border-radius:12px;background:#f0a02c;color:#2a1230;font:700 20px Barlow,system-ui,sans-serif">Try again</button>':''}</div>`;const x=d.querySelector('button');if(x)x.onclick=()=>location.reload()};
+const count=n=>{try{const c=n??(+sessionStorage.mend||0)+1;sessionStorage.mend=c;return c}catch{return 1}};
+async function go(){if(on||!window.caches||!navigator.serviceWorker)return;on=1;try{if(!(await old()).length)return void(on=0)}catch{return void(on=0)}
+  const sw=navigator.serviceWorker,again=()=>location.reload(),stuck=()=>navigator.onLine?show('The update didn\'t finish','Check your connection, then try again.',1):show('I need a signal','Your phone\'s halfway through an update. Connect to the internet and it\'ll finish.',1);show('Nearly there','Your phone\'s halfway through an update, so I\'m getting the rest. That can take a minute. Keep the app open and it\'ll start by itself.');
+  sw.addEventListener('controllerchange',again);addEventListener('online',again);let r;
+  try{r=await sw.register('sw.js');await r.update()}catch(e){console.warn('mend',e);return stuck()}
+  const w=r.installing||r.waiting,drop=async()=>{if(count()>1)for(const k of await old())await caches.delete(k)}; /* twice means it's not the signal. It may be short on space, so let go of the old one and run from the internet */
+  if(w)w.addEventListener('statechange',()=>{if(w.state==='activated')again();if(w.state==='redundant')drop().then(stuck)});else drop().then(again)}
+addEventListener('error',go);return go})();
+
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -146,7 +162,7 @@ const rank=()=>{const t=total();let i=0;const n=Object.keys(S.tests).length;whil
 function hud(){const s=streak(),h=hearts();$('#hud').innerHTML=`<button data-go="me" aria-label="${s} day streak">${ic('flame')}${s}</button><button data-go="hangar" aria-label="${gold()} gold to spend">${ic('gold')}${gold().toLocaleString()}</button><span class="sp"></span>${S.set.hearts?`<button data-a="hearts" aria-label="${h} cargo left">${ic('crate')}${h}</button>`:''}<button data-a="units" aria-label="All runs">${ic('list')}Runs</button>`;
   const n=due().length;$('#nav').innerHTML=TABS.map(([k,t,i])=>`<button data-go="${k}" ${tab===k||tab==='radio'&&k==='review'?'aria-current="page"':''}>${ic(i)}${t}${k==='review'&&n?`<b>${n>99?'99+':n}</b>`:''}</button>`).join('')}
 let drawn='';
-function draw(keep){try{show(keep)}catch(e){note(e);console.error(e);$('#view').innerHTML='<div class="pg"><h1>This page won\'t open</h1><p>That\'s our fault, not yours. The rest of the app should still work.</p><button class="btn" data-a="again">Try again</button><button class="btn alt" data-a="report">Tell us what happened</button></div>'}}
+function draw(keep){try{show(keep)}catch(e){note(e);MEND();console.error(e);$('#view').innerHTML='<div class="pg"><h1>This page won\'t open</h1><p>That\'s our fault, not yours. The rest of the app should still work.</p><button class="btn" data-a="again">Try again</button><button class="btn alt" data-a="report">Tell us what happened</button></div>'}}
 function show(keep){drawn=dk();dress();hud();const v=$('#view'),y=v.scrollTop;v.innerHTML=({learn:vLearn,review:vReview,radio:T.view,hangar:vHangar,lib:vLib,me:vMe})[tab]();if(tab==='lib'&&lib==='words')words('');if(tab==='learn'){tracks();globe()}v.scrollTop=keep?y:0}
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
@@ -204,7 +220,7 @@ let reg=null,ver='',newer=0,looked=now();const opened=now();
 const look=()=>{if(!reg||!navigator.onLine||now()-looked<6e4)return;looked=now();reg.update().catch(()=>{})};
 const strip=on=>{$('#new').innerHTML=on?`<button data-a="restart">New version ready. <u>Restart</u></button><button data-a="later" aria-label="Later">${ic('x')}</button>`:'';$('#new').classList.toggle('on',!!on)};
 function landed(){newer=1;if(now()-opened<15e3&&!L&&!$('#sheet').classList.contains('on')&&!$('#page').classList.contains('on'))location.reload();else strip(1)}
-async function version(){try{ver=(await caches.keys()).map(k=>+/^brumby-core-(\d+)$/.exec(k)?.[1]).filter(Boolean).sort((a,b)=>a-b)[0]||''}catch{}}
+let coming=[];async function version(){try{[ver='',...coming]=(await caches.keys()).map(k=>+/^brumby-core-(\d+)$/.exec(k)?.[1]).filter(Boolean).sort((a,b)=>a-b)}catch{}}
 
 /* ---------- backups ----------
    Progress lives on one phone. BK remembers the last backup, OLD keeps what "Start over" cleared for 30 days. */
@@ -466,9 +482,9 @@ async bell(){if(bellState()==='on'){put(BELL,{...bell(),on:0});await jot();retur
 nobell(){put(BELL,{on:0});draw(true)},
 async ding(b){await jot();await new Promise((ok,no)=>{const c=new MessageChannel;c.port1.onmessage=e=>e.data?no(Error(e.data)):ok();reg.active.postMessage('test',[c.port2]);setTimeout(no,5e3,Error('The test reminder never answered'))});b.textContent='Sent. Swipe down to see it'},
 async update(b){if(newer)return strip(1);if(!navigator.onLine)return b.textContent='No signal. Try again later';b.textContent='Checking';try{const r=await reg.update();b.textContent=r.installing||r.waiting?'Found one. Getting it now':'You have the latest version'}catch(e){note(e);b.textContent='Couldn\'t check. Try again later'}},
-again(){draw()},restart(){location.reload()},later(){strip(0)},
+again(){draw();if($('#view [data-a=again]'))location.reload()},restart(){location.reload()},later(){strip(0)},
 report(){const x=L&&!L.over?cur:null;let q='';try{if(x)q=[x.q,x.sub,x.code,x.k==='t'?x.t:x.k==='m'?'Matching pairs: '+x.m.map(m=>m[0]).join(', '):x.k==='d'?x.b:`Marked right: ${answer(x)}`].filter(Boolean).join(' | ')}catch{}
-  rep=[x?`Question ${x.i}${x.g?` (${x.g})`:''}: ${q}`:`Screen: ${tab}`,`Version ${ver||'not known'}, ${ALONE?'installed':'in a browser'}`,UA.slice(0,200),...BUGS];
+  rep=[x?`Question ${x.i}${x.g?` (${x.g})`:''}: ${q}`:`Screen: ${tab}`,`Version ${ver||'not known'}${coming.length?`, with ${coming.join(' and ')} on the way`:''}, ${ALONE?'installed':'in a browser'}`,UA.slice(0,200),...BUGS];
   sheet(`<h2>${x?'Report this question':'Report a problem'}</h2>${x?.q?`<p>"${esc(x.q)}"</p>`:''}<textarea id="rp" rows="4" aria-label="What's wrong?" placeholder="What's wrong?"></textarea><p>Send it to whoever shared the app with you, or post it on GitHub, where anyone can see it. Your app version, type of phone and any errors go with it. Nothing about your progress does.</p><button class="btn" data-a="sendrep">Send it</button><button class="btn alt" data-a="gitrep">Post it on GitHub</button><button class="btn alt" data-a="shut">Not now</button>`)},
 async sendrep(b){const text=repText();try{if(navigator.share)await navigator.share({title:"Brumby's Run: a problem",text});else{await navigator.clipboard.writeText(text);b.textContent='Copied. Paste it in a message';return}shut()}catch(e){if(e?.name!=='AbortError')sheet(`<h2>Your report</h2><textarea rows="8" readonly aria-label="Your report">${esc(text)}</textarea><p>Press and hold the text to copy it.</p><button class="btn" data-a="shut">Done</button>`)}},
 gitrep(){const text=repText();window.open(`${REPO}/issues/new?`+new URLSearchParams({title:(($('#rp')?.value||'').trim().split('\n')[0]||'Something isn\'t right').slice(0,80),body:text.slice(0,3000)}),'_blank','noopener');shut()},
@@ -511,7 +527,7 @@ async function boot(h){try{const[a,g,pk,st]=await Promise.all(['lessons.json','g
   if(!before())put(OLD);if(canSW){O.core=navigator.serviceWorker.controller?1:O.core;await version();await Promise.race([offScan(),new Promise(r=>setTimeout(r,500))])}
   if(h?.tab)tab=h.tab;draw();if(h?.L){L=h.L;L.lock=0;$('#lesson').classList.add('on');fly();if(L.kind==='exam')tick();L.over?finishBack():step()}else hello();
   offScan().then(offAuto);connect();jot()}
-  catch(e){if(U.length)return oops(e);note(e);console.error(e);$('#view').innerHTML='<div class="pg"><h1>Couldn\'t load the lessons</h1><p>Check your connection, then try again.</p><button class="btn" id="again">Try again</button></div>';$('#again').onclick=()=>boot()}}
+  catch(e){MEND();if(U.length)return oops(e);note(e);console.error(e);$('#view').innerHTML='<div class="pg"><h1>Couldn\'t load the lessons</h1><p>Check your connection, then try again.</p><button class="btn" id="again">Try again</button></div>';$('#again').onclick=()=>boot()}}
 const finishBack=()=>close();
 /* installing, offline use and the phone's back button: only on its own site */
 const canSW=!IN_CLAUDE&&'serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost');
