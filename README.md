@@ -10,9 +10,11 @@ Learn pilot theory by flying valuable cargo around the globe with Brumby, a bush
 
 1. In this repository, open **Settings**, then **Pages**. Under **Branch** choose `main` and `/ (root)`, then **Save**. This only needs doing once.
 2. Wait a few minutes, then open `https://heatrades-creator.github.io/Brumby/` in Chrome on your phone.
-3. Tap **Install app** on the first screen. If it isn't there, tap the three dots, then **Install app** or **Add to Home screen**. On an iPhone, use Safari: **Share**, then **Add to Home Screen**.
+3. Tap **Install app** on the first screen. If it isn't there, tap the three dots, scroll down and tap **Install and create shortcut** (or **Add to Home screen**), then **Install**. On an iPhone, use Safari: **Share**, then **Add to Home Screen**.
 
-Lessons work offline straight after the first visit. To keep the handbook pages offline too, open **Handbook** and tap **Save all pages for offline**.
+Once installed, the app saves every lesson and handbook page by itself on Wi-Fi (about 41 MB). The home screen says **Ready for flight mode** when it's done.
+
+After changing any file, raise the number in `CORE` at the top of `sw.js` so phones pick up the new version.
 
 ## Your progress
 

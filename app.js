@@ -101,11 +101,53 @@ const from=k=>k?RUN[U[k-1].c]:HOME;
 function here(){const n=nextLesson(),k=n?U.findIndex(u=>u.c===n.c):U.length;return{n,k,u:U[k]}}
 function globe(){const{k,u}=here();Globe.mount($('#globe'),{stops:[HOME,...U.map(x=>RUN[x.c])],done:U.map(x=>flown(x)===x.l.length),at:k,f:u?flown(u)/u.l.length:1})}
 let askInstall=null,noAsk=0;try{noAsk=+localStorage.getItem('brumby-noask')||0}catch{}
-const installBox=()=>IN_CLAUDE||ALONE||noAsk?'':`<div class="box" style="margin:12px 14px 0"><h2>Put it on your phone</h2><p>${askInstall?'Install it like any other app. It works without internet too.':/iphone|ipad/i.test(navigator.userAgent)?'In Safari, tap Share, then Add to Home Screen.':'In Chrome, tap the three dots, then Install app or Add to Home screen.'}</p>${askInstall?`<button class="btn" data-a="install">${ic('down')}Install app</button>`:''}<button class="lnk" data-a="noask">Not now</button></div>`;
-function vLearn(){const g=S.set.goal,t=today(),{n,k,u}=here(),r=u&&RUN[u.c],fr=u&&from(k);
-return `<div class="hero"><canvas id="globe" aria-label="Globe showing your route"></canvas><h1 class="wm">Brumby's<br>Run</h1>${runner(u?'idle':'happy','bust')}</div>
+const UA=navigator.userAgent,ANDROID=/android/i.test(UA),SAMSUNG=/samsungbrowser/i.test(UA),INAPP=/; wv\)/.test(UA)||document.referrer.startsWith('android-app://');
+const CHROME=`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+const installBox=me=>{if(IN_CLAUDE||ALONE||noAsk&&!me)return'';
+  const wrong=ANDROID&&!askInstall&&(SAMSUNG||INAPP);
+  return `<div class="box"><h2>Put it on your phone</h2>${askInstall?`<p>Then it works in flight mode, like any other app.</p><button class="btn" data-a="install">${ic('down')}Install app</button>`:
+  /iphone|ipad/i.test(UA)?'<p>In Safari, tap Share, then Add to Home Screen.</p>':
+  wrong?`<p>${SAMSUNG?'You\'re in Samsung\'s browser':'You\'re inside another app'}. Open this page in Chrome to install it.</p><a class="btn" href="${CHROME}">Open in Chrome</a><button class="btn alt" data-a="addr">Copy the address</button>`:
+  `<p>In Chrome, tap the three dots and scroll down. Tap <b>Install and create shortcut</b> or <b>Add to Home screen</b>, then <b>Install</b>.</p>`}${me?'':'<button class="lnk" data-a="noask">Not now</button>'}</div>`};
+
+/* ---------- saving everything for flight mode ----------
+   sw.js saves the lessons and pictures. The handbook pages are saved from here, one chapter at a time, and carry on where they stopped. */
+const BOOKS='brumby-book-1',O={core:0,have:[],run:0,err:'',part:0};
+const bsize=c=>PK.book[c].reduce((s,x)=>s+x[1],0);
+const saved=()=>O.have.reduce((s,c)=>s+bsize(c),0);
+const meter=()=>{const n=navigator.connection;return !!n&&(n.type==='cellular'||n.saveData)};
+function offHTML(){if(!canSW||!PK)return'';const got=saved(),left=PK.size-got,all=O.have.length===CK.length;
+  if(O.core&&all)return `<div class="offl ok">${ic('tick')}<div><b>Ready for flight mode</b><small>Every leg and handbook page is saved on this phone.</small></div></div>`;
+  if(O.run){const p=Math.min(99,Math.round((got+O.part)/PK.size*100));return `<div class="offl"><div><b>Saving for flight mode: ${p}%</b><div class="bar"><i style="width:${p}%"></i></div><small>Keep the app open until this says it's ready. You can fly legs while it saves.</small></div></div>`}
+  return `<div class="offl"><div><b>${O.err||(O.core?'Lessons are saved. The handbook isn\'t yet.':'Not saved for flight mode yet')}</b><small>${O.err?'What\'s already saved is kept.':'Save the rest before you fly.'}</small><button class="btn alt" data-a="offline">${ic('down')}Save ${all?'the lessons':`the rest (${mb(left)}${meter()?' of mobile data':''})`}</button></div></div>`}
+const offBox=st=>canSW?`<div data-off style="${st||''}">${offHTML()}</div>`:'';
+const offPaint=()=>{for(const d of $$('[data-off]'))d.innerHTML=offHTML()};
+async function offScan(){if(!canSW)return;try{const k=(await(await caches.open(BOOKS)).keys()).map(r=>new URL(r.url)).filter(u=>!u.search).map(u=>u.pathname.split('/').pop());O.have=CK.filter(c=>k.includes(`book-${c}.bin`))}catch{}offPaint()}
+function coreOn(){return navigator.serviceWorker.register('sw.js').then(()=>{navigator.serviceWorker.ready.then(()=>{if(!O.core){O.core=1;offPaint()}})}).catch(e=>console.warn('offline off',e))}
+async function offSave(){if(!canSW||!PK||O.run)return;O.run=1;O.err='';O.part=0;offPaint();
+  try{navigator.storage?.persist?.().catch(()=>{})}catch{}
+  if(!O.core)coreOn();
+  let tries=0,last=0;
+  while(1){try{const box=await caches.open(BOOKS);
+      for(const c of CK){if(O.have.includes(c))continue;O.part=0;
+        const r=await fetch(`book-${c}.bin?save`,{cache:'no-store'});if(!r.ok)throw Error('http '+r.status);
+        const count=new TransformStream({transform(x,k){O.part+=x.length;if(now()-last>250){last=now();offPaint()}k.enqueue(x)}});
+        await box.put(`book-${c}.bin`,new Response(r.body.pipeThrough(count),{headers:{'Content-Type':'application/octet-stream'}}));
+        if(O.part!==bsize(c)){await box.delete(`book-${c}.bin`);throw Error('short file')}
+        O.have.push(c);O.part=0;tries=0;offPaint()}
+      for(let i=0;!O.core&&i<60;i++)await new Promise(r=>setTimeout(r,1000));
+      if(!O.core)O.err='The lessons didn\'t finish saving';break}
+    catch(e){O.part=0;if(e?.name==='QuotaExceededError'){O.err='Your phone is short on space. Free up '+mb(PK.size-saved()+2e7);break}
+      if(++tries>3||!navigator.onLine){O.err='Saving stopped. Check your connection';break}
+      await new Promise(r=>setTimeout(r,tries*2500))}}
+  O.run=0;offPaint()}
+/* an installed app saves itself, except on mobile data, where it asks first */
+const offAuto=()=>{if(canSW&&PK&&ALONE&&navigator.onLine&&!meter()&&!O.run&&!(O.core&&O.have.length===CK.length))offSave()};
+
+function vLearn(){const g=S.set.goal,t=today(),{n,k,u}=here(),r=u&&RUN[u.c],fr=u&&from(k),ready=ALONE?O.core&&O.have.length===CK.length:noAsk||IN_CLAUDE;
+return `<div class="hero"><canvas id="globe" aria-label="Globe showing your route"></canvas><h1 class="wm">Brumby's<br>Run</h1>${runner(u?'idle':'happy','bust')}</div>${ready?'':`<div class="pre">${ALONE?offBox():installBox()}</div>`}
 <div class="mis">${u?`<div class="mt">${asset(r[3])}<div><small>Run ${k+1} of ${U.length}: ${esc(fr[0])} to ${esc(r[0])}</small><h2>${esc(r[4])}</h2></div></div><p>"${esc(r[5])}"</p><button class="btn" data-a="node" data-l="${n.id}">${ic('plane')}${flown(u)||k?'Fly the next leg':'Fly the first leg'}</button>`:`<h2>Every run delivered</h2><p>"Right round the world. Not bad for a rookie." Keep your reviews going so it all sticks.</p>`}
-<div class="day"><span>${t>=g?'Daily goal done':`Today: ${t} of ${g} gold`}</span><div class="bar"><i style="width:${Math.min(100,t/g*100)}%"></i></div></div></div>${installBox()}
+<div class="day"><span>${t>=g?'Daily goal done':`Today: ${t} of ${g} gold`}</span><div class="bar"><i style="width:${Math.min(100,t/g*100)}%"></i></div></div></div>${ready&&ALONE?offBox('margin:12px 14px 0'):''}
 ${U.map((u,k)=>{const[c,d]=COL[k%5],r=RUN[u.c],nx=n,dl=S.tests[u.c];
 return `<section class="unit" id="u${u.c}" style="--uc:${c};--ud:${d}"><div class="uh"><div><h2>${k+1}. ${esc(u.u)}</h2><p>${esc(r[4])} to ${esc(r[0])}. ${flown(u)} of ${u.l.length} legs flown</p>${u.us?'<span class="us">American rules, with Australian notes</span>':''}</div><button data-a="read" data-c="${u.c}" aria-label="Read handbook chapter ${u.c}">${ic('book')}</button></div>
 <div class="path"><svg aria-hidden="true"></svg>${u.l.map((l,i)=>{const o=openL(u,i),dn=doneL(l.id),cur=nx&&nx.id===l.id;
@@ -128,7 +170,7 @@ return `<div class="pg"><h1>Words</h1><button class="btn" data-a="vocab" >Practi
 function words(s){s=s.trim().toLowerCase();const r=(s?W.filter(w=>w.t.toLowerCase().includes(s)).sort((a,b)=>a.t.toLowerCase().indexOf(s)-b.t.toLowerCase().indexOf(s)).concat(s.length>3?W.filter(w=>!w.t.toLowerCase().includes(s)&&w.d.toLowerCase().includes(s)):[]):W);
   $('#wl').innerHTML=r.slice(0,s?60:40).map(w=>`<div class="gl"><b>${esc(w.t)}</b><p>${esc(w.d)}</p></div>`).join('')+(r.length>(s?60:40)?`<p style="padding:14px 0;color:var(--soft)">Search to find the other ${r.length-(s?60:40)}.</p>`:r.length?'':'<p style="padding:14px 0">No match. Try one word, or the American spelling, such as "airfoil".</p>')}
 
-function vBook(){return `<div class="pg"><h1>Handbook</h1><p style="color:var(--soft)">The real pages, to read alongside your lessons.</p>${canSW?`<button class="btn alt" data-a="offline" id="off">${ic('down')}Save all pages for offline (${mb(PK.size)})</button>`:''}${CK.map((c,i)=>`<button class="row" data-a="read" data-c="${c}" style="--uc:${COL[i%5][0]}"><i>${c}</i><div><b>${CH[c]}</b><small>${plural(START[CK[i+1]||'end']-START[c],'page')}${[1,13,14,15].includes(+c)?', American rules':''}</small></div>${ic('r')}</button>`).join('')}
+function vBook(){return `<div class="pg"><h1>Handbook</h1><p style="color:var(--soft)">The real pages, to read alongside your lessons.</p>${offBox()}${CK.map((c,i)=>`<button class="row" data-a="read" data-c="${c}" style="--uc:${COL[i%5][0]}"><i>${c}</i><div><b>${CH[c]}</b><small>${plural(START[CK[i+1]||'end']-START[c],'page')}${[1,13,14,15].includes(+c)?', American rules':''}</small></div>${ic('r')}</button>`).join('')}
 <p style="color:var(--soft);font-size:14px">Pilot's Handbook of Aeronautical Knowledge, FAA-H-8083-25C, from the US Federal Aviation Administration. Brumby is made up. This app isn't made by the FAA or CASA.</p></div>`}
 
 function vMe(){const s=streak(),d=Array.from({length:7},(_,i)=>back(6-i)),mx=Math.max(S.set.goal,...d.map(k=>S.days[k]||0)),tot=total(),nl=D.filter(l=>doneL(l.id)).length,r=rank(),nr=RANK[r+1];
@@ -136,7 +178,7 @@ const wd=k=>'SMTWTFS'[new Date(k+'T12:00').getDay()],first=new Date(back(27)+'T1
 const sw=(k,t)=>`<button class="sw" role="switch" aria-checked="${!!S.set[k]}" data-a="set" data-k="${k}"><span>${t}</span><i></i></button>`;
 return `<div class="pg"><div class="rk">${runner('idle')}<div><small>Rank</small><h1>${RANK[r][1]}</h1>${nr?`<div class="bar"><i style="width:${(tot-RANK[r][0])/(nr[0]-RANK[r][0])*100}%"></i></div><p>${(nr[0]-tot).toLocaleString()} gold to ${nr[1]}</p>`:'<p>Top of the tree.</p>'}</div></div>
 <div class="big"><div><b>${s}</b><small>day streak</small></div><div><b>${best()}</b><small>best streak</small></div><div><b>${nl}</b><small>of ${D.length} legs</small></div></div>
-<div class="box"><h2>The vault</h2><p>${Object.keys(S.tests).length} of ${U.length} cargoes delivered.</p><div class="vault">${U.map(u=>{const k=RUN[u.c],on=S.tests[u.c];return `<div class="${on?'on':''}">${asset(k[3],!on)}<span>${esc(k[4])}</span></div>`}).join('')}</div></div>
+${installBox(1)}${offBox()}<div class="box"><h2>The vault</h2><p>${Object.keys(S.tests).length} of ${U.length} cargoes delivered.</p><div class="vault">${U.map(u=>{const k=RUN[u.c],on=S.tests[u.c];return `<div class="${on?'on':''}">${asset(k[3],!on)}<span>${esc(k[4])}</span></div>`}).join('')}</div></div>
 <div class="box"><h2>This week</h2><div class="bars">${d.map(k=>`<div><span>${S.days[k]||''}</span><i style="height:${(S.days[k]||0)/mx*78}px"></i><span>${wd(k)}</span></div>`).join('')}</div></div>
 <div class="box"><h2>Last four weeks</h2><div class="cal">${'<span></span>'.repeat(first)}${Array.from({length:28},(_,i)=>back(27-i)).map(k=>`<i class="${S.days[k]?'on':''} ${k===dk()?'td':''}">${+k.slice(8)}</i>`).join('')}</div></div>
 <div class="box"><h2>Daily goal</h2><div class="seg">${[100,200,400].map(g=>`<button data-a="goal" data-g="${g}" aria-pressed="${S.set.goal===g}">${g}</button>`).join('')}</div><p>One leg is worth roughly 100 gold.</p></div>
@@ -231,7 +273,8 @@ reset(){sheet('<h2>Start over?</h2><p>This clears your legs, streak, gold and va
 async copy(b){try{const c=await squash(JSON.stringify(S));await navigator.clipboard.writeText(c);b.textContent='Copied. Paste it somewhere safe'}catch{try{const c=await squash(JSON.stringify(S));sheet(`<h2>Your progress code</h2><textarea id="pcode" rows="6" readonly aria-label="Progress code">${esc(c)}</textarea><p>Press and hold the text to copy it.</p><button class="btn" data-a="shut">Done</button>`);$('#pcode').select()}catch{b.textContent='Couldn\'t make a code on this phone'}}},
 load(){sheet('<h2>Load a progress code</h2><p>This adds to what you already have. Nothing is lost.</p><textarea id="pcode" rows="6" placeholder="Paste your code here" aria-label="Progress code"></textarea><p id="perr" role="status"></p><button class="btn" data-a="doload">Load it</button><button class="btn alt" data-a="shut">Cancel</button>')},
 async doload(){try{const o=norm(await unsquash($('#pcode').value));o.ep=S.ep;S=merge(S,o);save();shut();draw()}catch{$('#perr').textContent='That code doesn\'t look right. Copy the whole thing, starting with BR1.'}},
-async offline(b){b.disabled=true;let got=0;try{for(const c of CK){const n=PK.book[c].reduce((a,x)=>a+x[1],0);b.textContent=`Saving ${Math.round(got/PK.size*100)}%`;const r=await fetch(`book-${c}.bin`);if(!r.ok)throw 0;await r.arrayBuffer();got+=n}b.textContent='All pages saved on this phone'}catch{b.disabled=false;b.textContent='Stopped. Tap to carry on'}},
+offline(){offSave()},
+async addr(b){const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);b.textContent='Copied. Now paste it in Chrome'}catch{sheet(`<h2>The address</h2><p style="user-select:all;-webkit-user-select:all">${esc(u)}</p><p>Press and hold it to copy.</p><button class="btn" data-a="shut">Done</button>`)}},
 wipe(){const set=S.set;S=fresh();S.ep=now();S.set=set;save();shut();draw()}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.id==='sheet')return shut();if(!b||b.disabled)return;
   if(b.dataset.go){tab=b.dataset.go;return draw()}if(b.dataset.a)return A[b.dataset.a](b);if(b.classList.contains('op'))choose(b)});
@@ -246,15 +289,19 @@ setInterval(()=>{if(!L&&D.length)hud()},60e3);
 /* ---------- boot ---------- */
 async function boot(h){try{const[a,g,pk]=await Promise.all(['lessons.json','glossary.json','packs.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()})));
   PK=pk;D=a;W=g.sort((x,y)=>x.t.localeCompare(y.t,'en',{sensitivity:'base'}));for(const l of D){let u=uOf(l.c);if(!u)U.push(u={c:l.c,u:l.u,d:l.d,us:l.us,l:[]});u.l.push(l);LX.set(l.id,l);for(const x of l.x)if(x.k!=='t')IX.set(x.i,x)}
+  if(canSW){O.core=navigator.serviceWorker.controller?1:O.core;await Promise.race([offScan(),new Promise(r=>setTimeout(r,500))])}
   if(h?.tab)tab=h.tab;draw();if(h?.L){L=h.L;L.lock=0;$('#lesson').classList.add('on');L.over?finishBack():step()}
-  connect()}
+  offScan().then(offAuto);connect()}
   catch(e){console.error(e);$('#view').innerHTML='<div class="pg"><h1>Couldn\'t load the lessons</h1><p>Check your connection, then try again.</p><button class="btn" id="again">Try again</button></div>';$('#again').onclick=()=>boot()}}
 const finishBack=()=>close();
 /* installing, offline use and the phone's back button: only on its own site */
 const canSW=!IN_CLAUDE&&'serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost');
-if(canSW)navigator.serviceWorker.register('sw.js').catch(e=>console.warn('offline off',e));
+if(canSW){const had=!!navigator.serviceWorker.controller;coreOn();
+  addEventListener('online',offAuto);document.addEventListener('visibilitychange',()=>{if(!document.hidden)offAuto()});
+  /* a new version has arrived: show it straight away, unless a leg, page or message is open */
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!L&&!$('#sheet').classList.contains('on')&&!$('#page').classList.contains('on'))location.reload()})}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e;if(!L&&D.length&&tab==='learn')draw(true)});
-addEventListener('appinstalled',()=>{askInstall=null;A.noask()});
+addEventListener('appinstalled',()=>{askInstall=null;A.noask();offSave();sheet('<h2>Installing</h2><p>Brumby\'s Run will show up with your other apps. That can take a minute. Open it from there.</p><button class="btn" data-a="shut">Got it</button>')});
 if(!IN_CLAUDE){history.replaceState({b:0},'');history.pushState({b:1},'');addEventListener('popstate',()=>{let stay=1;
   if($('#sheet').classList.contains('on'))shut();else if($('#page').classList.contains('on'))A.pclose();else if(L)A.quit();else if(tab!=='learn'){tab='learn';draw()}else stay=0;
   if(stay)history.pushState({b:1},'');else history.back()})}
