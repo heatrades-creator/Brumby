@@ -1,11 +1,17 @@
-/* A hand-drawn spinning globe on canvas. Land outlines: Natural Earth 1:110m (public domain). */
+/* A hand-drawn spinning globe on canvas. Land outlines and most capitals: Natural Earth (public domain).
+   It's drawn in one place at a time: behind Brumby, or filling the screen, where it zooms.
+   capitals.json is [city, country, latitude, longitude, note], with the names people look for first at the top. Where two won't both fit, the higher one shows. */
 const Globe=(()=>{
 const R=Math.PI/180, V=(lo,la)=>[Math.cos(la*R)*Math.sin(lo*R),Math.sin(la*R),Math.cos(la*R)*Math.cos(lo*R)];
-let land=null,cv,cx,W=0,H=0,D=1,raf=0,run=null,lon=134,lat=-20,tl=134,tt=-20,drag=null,free=0,last=0,stars=[],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let land=null,caps=[],cv,cx,W=0,H=0,D=1,raf=0,run=null,lon=134,lat=-20,tl=134,tt=-20,drag=null,free=0,last=0,stars=[],big=0,zm=1,tz=1,to=null,sel=null,tap=null,tell=null,told='',keep=[],push=[0,0],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const slerp=(a,b,t)=>{const d=Math.min(1,Math.max(-1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])),o=Math.acos(d);if(o<1e-4)return a;const s=Math.sin(o),x=Math.sin((1-t)*o)/s,y=Math.sin(t*o)/s;return[a[0]*x+b[0]*y,a[1]*x+b[1]*y,a[2]*x+b[2]*y]};
-async function load(){if(!land){const r=await fetch('world.json');land=(await r.json()).map(p=>({oz:p[0][0]>112&&p[0][0]<155&&p[0][1]<-9&&p[0][1]>-45,v:p.map(q=>V(q[0],q[1]))}))}}
-function size(){const b=cv.getBoundingClientRect();D=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;cv.width=W*D;cv.height=H*D;stars=Array.from({length:70},(_,i)=>[(i*97.3%1)*W||((i*61)%100)/100*W,((i*37)%100)/100*H,.4+((i*13)%10)/9])}
-function draw(t){const r=Math.min(H*.47,W*.4),X=W*.58,Y=H*.5,cl=Math.cos(lon*R),sl=Math.sin(lon*R),cp=Math.cos(lat*R),sp=Math.sin(lat*R);
+const get=f=>fetch(f).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()}),wide=new Map(),wired=new WeakSet();
+async function load(){if(!land){const[w,c]=await Promise.all([get('world.json'),get('capitals.json')]);caps=c.map(([n,c,la,lo,note],i)=>({n,c,la,lo,note,i,v:V(lo,la),s:0,a:0}));land=w.map(p=>({oz:p[0][0]>112&&p[0][0]<155&&p[0][1]<-9&&p[0][1]>-45,v:p.map(q=>V(q[0],q[1]))}))}}
+const least=()=>big?Math.min(W,H)*.46:Math.min(H*.47,W*.4),most=()=>Math.max(1,1500/least()),rad=()=>least()*(big?zm:1),mid=()=>[big?W/2:W*.58,H/2],lim=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=d=>((d%360)+540)%360-180;
+function size(){const b=cv.getBoundingClientRect();D=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;cv.width=W*D;cv.height=H*D;stars=Array.from({length:70},(_,i)=>[(i*97.3%1)*W||((i*61)%100)/100*W,((i*37)%100)/100*H,.4+((i*13)%10)/9]);around()}
+/* names stay clear of whatever's in front of the globe: the title and Brumby, or the buttons and the card */
+function around(){const b=cv.getBoundingClientRect();keep=[...cv.parentElement.querySelectorAll('.wm,.bust,.xp,.az,#ac')].map(e=>{const o=e.getBoundingClientRect();return[o.left-b.left,o.top-b.top,o.right-b.left,o.bottom-b.top]})}
+function draw(t){const r=rad(),[X,Y]=mid(),cl=Math.cos(lon*R),sl=Math.sin(lon*R),cp=Math.cos(lat*R),sp=Math.sin(lat*R);
   const P=(v,k=1)=>{const x=v[0]*cl-v[2]*sl,z0=v[0]*sl+v[2]*cl,y=v[1]*cp-z0*sp,z=v[1]*sp+z0*cp;return[X+x*r*k,Y-y*r*k,z,x,y]};
   cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,H);
   cx.fillStyle='#ffe9c9';for(const s of stars){cx.globalAlpha=.25+.45*s[2]*(still?1:.6+.4*Math.sin(t/900+s[0]));cx.fillRect(s[0],s[1],s[2]*1.6,s[2]*1.6)}cx.globalAlpha=1;
@@ -25,28 +31,70 @@ function draw(t){const r=Math.min(H*.47,W*.4),X=W*.58,Y=H*.5,cl=Math.cos(lon*R),
     if(!all&&q[(s0+n-1)%n][2]<=0&&out!==null){const d=((first-out+3*Math.PI)%(2*Math.PI))-Math.PI;cx.arc(X,Y,r,out,first,d<0)}
     cx.closePath();cx.fillStyle=l.oz?'#e06a35':'#d9a65a';cx.fill();cx.strokeStyle=l.oz?'#ffb071':'#f3cf8e';cx.lineWidth=.8;cx.stroke()}
   g=cx.createLinearGradient(X-r*.6,Y-r*.6,X+r*.8,Y+r*.8);g.addColorStop(0,'rgba(255,232,190,.2)');g.addColorStop(.45,'rgba(20,8,40,0)');g.addColorStop(1,'rgba(20,8,40,.72)');cx.fillStyle=g;cx.fillRect(X-r,Y-r,2*r,2*r);cx.restore();
-  if(!run)return;
-  const S=run.stops.map(s=>V(s[2],s[1]));
+  const S=run.stops.map(s=>V(s[2],s[1])),now=run.at<S.length-1,tags=[];let ship=null;
   const arc=(a,b,f)=>{const n=40,lift=.1+.12*Math.acos(Math.min(1,Math.max(-1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])))/Math.PI*2;let on=0;cx.beginPath();for(let i=0;i<=n*f;i++){const q=i/n,p=P(slerp(a,b,q),1+lift*Math.sin(Math.PI*q));if(p[2]>-.05){on?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);on=1}else on=0}cx.stroke();return lift};
   cx.lineCap='round';
-  for(let i=0;i<S.length-1;i++){const done=run.done[i],now=i===run.at;if(now)continue;cx.setLineDash(done?[]:[1,7]);cx.strokeStyle=done?'rgba(255,194,90,.85)':'rgba(255,255,255,.3)';cx.lineWidth=done?2:1.6;arc(S[i],S[i+1],1)}
+  for(let i=0;i<S.length-1;i++){const done=run.done[i];if(i===run.at)continue;cx.setLineDash(done?[]:[1,7]);cx.strokeStyle=done?'rgba(255,194,90,.85)':'rgba(255,255,255,.3)';cx.lineWidth=done?2:1.6;arc(S[i],S[i+1],1)}
   for(let i=0;i<S.length;i++){const p=P(S[i]);if(p[2]<.02)continue;const hot=i===run.at||i===run.at+1;cx.setLineDash([]);cx.fillStyle=hot?'#fff':i<=run.at?'#ffc25a':'rgba(255,255,255,.5)';cx.beginPath();cx.arc(p[0],p[1],hot?3.6:2.3,0,7);cx.fill()}
-  if(run.at<S.length-1){const a=S[run.at],b=S[run.at+1];cx.strokeStyle='#fff';cx.lineWidth=2.4;cx.setLineDash([7,7]);cx.lineDashOffset=still?0:-t/40;const lift=arc(a,b,1);cx.setLineDash([]);
-    const f=Math.max(.02,Math.min(.98,run.f)),k=q=>P(slerp(a,b,q),1+lift*Math.sin(Math.PI*q)),p=k(f),q=k(Math.min(1,f+.03)),o=k(Math.max(0,f-.03));
-    if(p[2]>-.02){cx.save();cx.translate(p[0],p[1]);cx.rotate(Math.atan2(q[1]-o[1],q[0]-o[0])+Math.PI/2);cx.scale(1.35,1.35);cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=6;cx.shadowOffsetY=5;cx.fillStyle=run.paint||'#fff';cx.beginPath();cx.moveTo(0,-13);cx.bezierCurveTo(3,-10,2.6,-6,2.6,-4);cx.lineTo(15,0);cx.lineTo(15,3.500);cx.lineTo(2.400,3);cx.lineTo(1.600,10);cx.lineTo(6,12.500);cx.lineTo(6,14.500);cx.lineTo(-6,14.500);cx.lineTo(-6,12.500);cx.lineTo(-1.600,10);cx.lineTo(-2.400,3);cx.lineTo(-15,3.500);cx.lineTo(-15,0);cx.lineTo(-2.600,-4);cx.bezierCurveTo(-2.600,-6,-3,-10,0,-13);cx.fill();cx.shadowColor='transparent';cx.fillStyle='#d8432f';cx.fillRect(9,.2,2.600,3);cx.fillRect(-11.600,.2,2.600,3);cx.fillRect(-1,5,2,8);cx.restore()}
-    cx.font='700 13px "Barlow Condensed",sans-serif';cx.textBaseline='middle';
-    const lab=(s,v,side)=>{const p=P(v);if(p[2]<.12)return;const w=cx.measureText(s).width+12;let x=side<0?p[0]-w-9:p[0]+9;const y=p[1]+(side<0?11:-11);x=Math.max(y>H*.4?W*.42:4,Math.min(W-w-4,x));cx.fillStyle='rgba(32,16,44,.86)';cx.beginPath();cx.roundRect?cx.roundRect(x,y-10,w,20,5):cx.rect(x,y-10,w,20);cx.fill();cx.fillStyle='#fff';cx.fillText(s,x+6,y+1)};
-    const A=P(a),B=P(b);lab(run.stops[run.at][0],a,A[0]<=B[0]?-1:1);lab(run.stops[run.at+1][0],b,A[0]<=B[0]?1:-1)}
+  if(now){const a=S[run.at],b=S[run.at+1];cx.strokeStyle='#fff';cx.lineWidth=2.4;cx.setLineDash([7,7]);cx.lineDashOffset=still?0:-t/40;const lift=arc(a,b,1);cx.setLineDash([]);
+    const f=Math.max(.02,Math.min(.98,run.f)),k=q=>P(slerp(a,b,q),1+lift*Math.sin(Math.PI*q)),p=k(f),q=k(Math.min(1,f+.03)),o=k(Math.max(0,f-.03));if(p[2]>-.02)ship=[p[0],p[1],Math.atan2(q[1]-o[1],q[0]-o[0])+Math.PI/2];
+    cx.font='700 13px "Barlow Condensed",sans-serif';
+    const tag=(s,v,side)=>{const p=P(v);if(p[2]<.12||big&&(p[0]<0||p[0]>W||p[1]<0||p[1]>H))return;const w=cx.measureText(s).width+12;let x=side<0?p[0]-w-9:p[0]+9;const y=p[1]+(side<0?11:-11);x=Math.max(!big&&y>H*.4?W*.42:4,Math.min(W-w-4,x));tags.push([x,y-10,x+w,y+10,s])};
+    const A=P(a),B=P(b);tag(run.stops[run.at][0],a,A[0]<=B[0]?-1:1);tag(run.stops[run.at+1][0],b,A[0]<=B[0]?1:-1)}
+  names(P,tags,ship);
+  if(ship){cx.save();cx.translate(ship[0],ship[1]);cx.rotate(ship[2]);cx.scale(1.35,1.35);cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=6;cx.shadowOffsetY=5;cx.fillStyle=run.paint||'#fff';cx.beginPath();cx.moveTo(0,-13);cx.bezierCurveTo(3,-10,2.6,-6,2.6,-4);cx.lineTo(15,0);cx.lineTo(15,3.500);cx.lineTo(2.400,3);cx.lineTo(1.600,10);cx.lineTo(6,12.500);cx.lineTo(6,14.500);cx.lineTo(-6,14.500);cx.lineTo(-6,12.500);cx.lineTo(-1.600,10);cx.lineTo(-2.400,3);cx.lineTo(-15,3.500);cx.lineTo(-15,0);cx.lineTo(-2.600,-4);cx.bezierCurveTo(-2.600,-6,-3,-10,0,-13);cx.fill();cx.shadowColor='transparent';cx.fillStyle='#d8432f';cx.fillRect(9,.2,2.600,3);cx.fillRect(-11.600,.2,2.600,3);cx.fillRect(-1,5,2,8);cx.restore()}
+  cx.font='700 13px "Barlow Condensed",sans-serif';cx.textBaseline='middle';for(const g of tags)pill(g,g[4],'#fff')
 }
+function pill(b,s,ink){cx.fillStyle='rgba(32,16,44,.86)';cx.beginPath();cx.roundRect?cx.roundRect(b[0],b[1],b[2]-b[0],b[3]-b[1],5):cx.rect(b[0],b[1],b[2]-b[0],b[3]-b[1]);cx.fill();cx.fillStyle=ink;cx.fillText(s,b[0]+6,(b[1]+b[3])/2+1)}
+/* a dot for every capital on this side, and as many names as fit. A name that's up holds its place and its side of the dot, so they don't flicker as it spins */
+function names(P,tags,ship){if(big)around();const size=big?15:12.5,h=size+2,gap=big?1:4,see=[],up=[],took=[...keep,...tags],W2=W-3,H2=H-(big?3:18);
+  if(ship)took.push([ship[0]-19,ship[1]-19,ship[0]+19,ship[1]+19]);
+  cx.font=`700 ${size}px "Barlow Condensed",sans-serif`;cx.textBaseline='middle';cx.lineJoin='round';
+  for(const c of caps){const p=c.p=P(c.v);if(p[2]>.1&&p[0]>-3&&p[0]<W+3&&p[1]>-3&&p[1]<H+3)see.push(c);else c.up=c.a=0}
+  const dots=see.map(c=>[c.p[0]-3,c.p[1]-3,c.p[0]+3,c.p[1]+3]),hits=(b,l)=>l.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]),off=c=>Math.hypot(c.p[0]-W/2,c.p[1]-H/2),hub=big&&[...see].sort((a,b)=>off(a)-off(b))[0],rank=c=>c===sel?-99:c===hub&&off(c)<60?-98:c.i-(c.up?40:0); /* whatever's in the middle of the screen always gets its name */
+  const box=(c,s,g=0)=>{const k=size+c.n;let w=wide.get(k);if(!w)wide.set(k,w=cx.measureText(c.n).width);if(c===sel){w+=12;g+=2}const x=s===0?c.p[0]+6:s===1?c.p[0]-6-w:c.p[0]-w/2,y=s<2?c.p[1]-h/2:s===2?c.p[1]-6-h:c.p[1]+6;return[x-g,y-g,x+w+g,y+h+g]};
+  const fits=(c,s,l)=>{const b=box(c,s,gap);return b[0]>0&&b[2]<W2+gap&&b[1]>0&&b[3]<H2+gap&&!hits(b,took)&&!(l&&hits(box(c,s),l))};
+  for(const c of [...see].sort((a,b)=>rank(a)-rank(b))){const was=c.up;c.up=0;if(tags.some(g=>g[4]===c.n)&&c!==sel)continue;
+    /* on the full screen no name may cover another city's dot, or there'd be no way to find it */
+    const s=was&&fits(c,c.s,big&&dots)?c.s:[0,1,2,3].find(s=>fits(c,s,dots))??(big?null:[0,1,2,3].find(s=>fits(c,s)));if(s==null&&c!==sel)continue;if(s!=null)c.s=s;c.up=1;const b=box(c,c.s);took.push(b);up.push(b)}
+  for(const c of see){if(!c.up&&up.some(b=>c.p[0]>b[0]-3&&c.p[0]<b[2]+3&&c.p[1]>b[1]-3&&c.p[1]<b[3]+3))continue;cx.fillStyle='rgba(27,14,41,.8)';cx.beginPath();cx.arc(c.p[0],c.p[1],c===sel?6:big?3.6:2.7,0,7);cx.fill();cx.fillStyle=c===sel?'#ffc25a':'#fdf1e0';cx.beginPath();cx.arc(c.p[0],c.p[1],c===sel?4:big?2.2:1.5,0,7);cx.fill()}
+  for(const c of see){c.a+=((c.up?Math.min(1,(c.p[2]-.1)*4):0)-c.a)*(still?1:.25);if(c.a<.04||c===sel)continue;const b=box(c,c.s),y=(b[1]+b[3])/2+1;cx.globalAlpha=c.a;cx.strokeStyle='rgba(27,14,41,.75)';cx.lineWidth=3;cx.strokeText(c.n,b[0],y);cx.fillStyle='#fdf1e0';cx.fillText(c.n,b[0],y)}
+  cx.globalAlpha=1;if(sel?.up)pill(box(sel,sel.s),sel.n,'#ffc25a')}
+/* the city under a finger: its name if it's showing, or the nearest dot */
+function city(x,y){const up=caps.filter(c=>c.up),d=c=>Math.hypot(c.p[0]-x,c.p[1]-y),near=caps.filter(c=>c.p?.[2]>.1&&d(c)<26).sort((a,b)=>d(a)-d(b))[0];if(near&&d(near)<10)return near;
+  const on=up.find(c=>{const w=wide.get((big?15:12.5)+c.n),l=c.s===0?c.p[0]:c.s===1?c.p[0]-6-w:c.p[0]-w/2,t=c.s<2?c.p[1]-11:c.s===2?c.p[1]-26:c.p[1];return x>=l&&x<=l+w+6&&y>=t&&y<=t+26});return on||near||null}
+/* the place under a finger, or null if that's out in space */
+function spot(x,y){const r=rad(),[X,Y]=mid(),a=(x-X)/r,b=(Y-y)/r,q=1-a*a-b*b;if(q<0)return null;const z=Math.sqrt(q),cp=Math.cos(lat*R),sp=Math.sin(lat*R),v=b*cp+z*sp,w=z*cp-b*sp;return[wrap(lon+Math.atan2(a,w)/R),Math.asin(lim(v,-1,1))/R]}
+/* moves the globe by this many pixels, so whatever's under your finger stays there */
+function turn(dx,dy){const g=1/(rad()*R);lon=wrap(lon-dx*g/Math.max(.35,Math.cos(lat*R)));lat=lim(lat+dy*g,-84,84)}
+function pinch(k,x,y){const r0=rad(),[X,Y]=mid();zm=tz=lim(zm*k,1,most());const q=1/r0-1/rad();turn(-(x-X)*q*rad(),-(y-Y)*q*rad())}
 function aim(){if(!run)return;const S=run.stops,i=Math.min(run.at,S.length-2),m=slerp(V(S[i][2],S[i][1]),V(S[i+1][2],S[i+1][1]),.5);tl=Math.atan2(m[0],m[2])/R;tt=Math.max(-55,Math.min(55,Math.asin(m[1])/R))*.85}
 function loop(t){raf=0;if(!cv?.isConnected||document.hidden)return;const vis=cv.getBoundingClientRect();if(vis.bottom<0){raf=requestAnimationFrame(loop);return}
-  if(t-last>30||still){last=t;if(!drag){if(t<free){}else{const w=still?0:Math.sin(t/4200)*7;let d=((tl+w-lon+540)%360)-180;lon+=d*(still?1:.06);lat+=(tt-lat)*(still?1:.06)}}draw(t)}
+  if(t-last>30||still){const was=last;last=t;const dt=Math.min(60,t-was);
+    if(!drag){if(Math.hypot(...push)>.02){turn(push[0]*dt,push[1]*dt);push=push.map(v=>v*Math.exp(-dt/380));free=t+2200}
+      else if(to){const e=still?1:.16,d=wrap(to[0]-lon);lon=wrap(lon+d*e);lat+=(to[1]-lat)*e;if(Math.abs(d)+Math.abs(to[1]-lat)<.02)to=null}
+      else if(!big&&t>=free){const w=still?0:Math.sin(t/4200)*7;lon=wrap(lon+wrap(tl+w-lon)*(still?1:.06));lat+=(tt-lat)*(still?1:.06)}}
+    if(big&&zm!==tz)zm=still||Math.abs(tz-zm)<.004?tz:zm+(tz-zm)*.2;if(tell){const z=[tz>1.01,tz<most()-.01];if(told!==(told=z.join()))tell(...z)}draw(t)}
   if(!still||drag||t<free)raf=requestAnimationFrame(loop)}
 const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
 document.addEventListener('visibilitychange',()=>document.hidden||kick());
-return{async mount(el,r){cv=el;cx=el.getContext('2d');run=r;const first=!land;size();aim();if(first||still){lon=tl-(still?0:70);lat=tt}
-  el.onpointerdown=e=>{drag=[e.clientX,e.clientY,lon,lat];el.setPointerCapture(e.pointerId);kick()};el.onpointermove=e=>{if(!drag)return;lon=drag[2]-(e.clientX-drag[0])*.45;lat=Math.max(-80,Math.min(80,drag[3]+(e.clientY-drag[1])*.35));kick()};el.onpointerup=el.onpointercancel=()=>{drag=null;free=performance.now()+2200;kick()};
+return{
+/* tap(city, place) hears about each tap. The rest of o is for the full screen: at is [longitude, latitude] to start from, city is one to start on, and zoomed(out, in) says which way it can still go */
+async mount(el,r,o={}){cv=el;cx=el.getContext('2d');run=r;big=o.big?1:0;tap=o.tap;tell=o.zoomed;told='';sel=o.city||null;to=null;drag=null;push=[0,0];zm=1;const first=!land;size();aim();if((first||still)&&!big){lon=tl-(still?0:70);lat=tt}
+  if(o.at){to=o.at;tz=Math.min(3,most())}else tz=1;
+  const F=new Map(),xy=e=>{const b=el.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  el.onpointerdown=e=>{const p=xy(e);F.set(e.pointerId,p);drag={p,t:e.timeStamp,far:F.size>1};to=null;push=[0,0];el.setPointerCapture(e.pointerId);kick()};
+  el.onpointermove=e=>{const was=F.get(e.pointerId);if(!was)return;const p=xy(e),dx=(p[0]-was[0])/F.size,dy=(p[1]-was[1])/F.size,dt=Math.max(1,e.timeStamp-drag.t);
+    if(big&&F.size===2){const q=[...F].find(f=>f[0]!==e.pointerId)[1],a=Math.hypot(was[0]-q[0],was[1]-q[1]);if(a>12)pinch(Math.hypot(p[0]-q[0],p[1]-q[1])/a,(p[0]+q[0])/2,(p[1]+q[1])/2)}
+    F.set(e.pointerId,p);if(Math.hypot(p[0]-drag.p[0],p[1]-drag.p[1])>8)drag.far=1;turn(dx,dy);push=F.size>1?[0,0]:[push[0]*.6+dx/dt*.4,push[1]*.6+dy/dt*.4];drag.t=e.timeStamp;kick()};
+  el.onpointerup=el.onpointercancel=e=>{if(!F.delete(e.pointerId))return;if(F.size){drag.far=1;return}const d=drag;drag=null;free=performance.now()+2200;if(still||!d.far||e.timeStamp-d.t>90)push=[0,0];
+    if(!d.far&&e.type==='pointerup'&&tap){const c=city(...d.p),at=c?[c.lo,c.la]:spot(...d.p);if(big){sel=c;if(c)to=at}if(at||big)tap(c,at)}kick()};
+  el.onwheel=big?e=>{e.preventDefault();pinch(Math.exp(-e.deltaY*.0015),...xy(e));kick()}:null;
   /* an iPhone hands any up-and-down wobble to the page and drops the drag, unless a sideways drag claims the touch in its first few points */
-  let ax='',p0=[0,0];el.addEventListener('touchstart',e=>{ax=e.touches.length>1?'y':'';p0=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
-  el.addEventListener('touchmove',e=>{const x=Math.abs(e.touches[0].clientX-p0[0]),y=Math.abs(e.touches[0].clientY-p0[1]);if(!ax&&Math.max(x,y)>=5)ax=x>y?'x':'y';if(ax==='x'&&e.cancelable)e.preventDefault()},{passive:false});
-  kick();try{await load();await document.fonts?.ready;kick()}catch(e){console.warn('map',e)}},resize(){if(cv?.isConnected){size();kick()}}}})();
+  if(!wired.has(el)){wired.add(el);let ax='',p0=[0,0];el.addEventListener('touchstart',e=>{ax=e.touches.length>1?'y':'';p0=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
+  el.addEventListener('touchmove',e=>{const x=Math.abs(e.touches[0].clientX-p0[0]),y=Math.abs(e.touches[0].clientY-p0[1]);if(!ax&&Math.max(x,y)>=5)ax=x>y?'x':'y';if(ax==='x'&&e.cancelable)e.preventDefault()},{passive:false})}
+  kick();await load();await document.fonts?.ready;wide.clear();kick()},
+resize(){if(cv?.isConnected){size();zm=tz=Math.min(tz,most());kick()}},
+zoom(k){tz=lim(tz*k,1,most());kick()},turn(x,y){to=null;push=[0,0];turn(x,y);kick()},
+/* what's showing, for tools/play.js */
+look(n){const c=caps.find(c=>c.n===n);to=[c.lo,c.la];tz=most();kick()},see:()=>({zoom:zm,all:caps.length,up:caps.filter(c=>c.up).map(c=>({n:c.n,x:c.p[0],y:c.p[1]}))})}})();

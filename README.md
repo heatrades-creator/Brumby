@@ -11,6 +11,7 @@ Learn pilot theory by flying valuable cargo around the globe with Brumby, a bush
 - **Fly the legs.** There are 17 runs. Each leg teaches a few things, then checks them. Your plane flies along the top as you answer.
 - **Deliver the cargo.** Each run ends with 12 questions and two decisions to make on the way. You need 80%. If the cargo's refused, you go over what you missed before you try again. For a gold medal, get 100% and make two good calls in the same delivery.
 - **Review.** Questions come back after 2, 4, 7 and 14 days. They only move up when they're due, so mastering one takes about two weeks.
+- **The globe.** Spin it and find every capital city, 202 of them in 197 countries. Tap **Explore**, zoom in to see more names, and tap a city to see its country.
 - **Hands-on.** Read an altimeter, load the plane, crack a METAR, fly the circuit and more, with new numbers every time.
 - **On the radio.** Dot runs the tower at Wattle Creek. She talks, you answer out loud, by tapping or by typing, and she tells you exactly what you missed.
 - **Practice exam.** 20 or 50 questions against the clock, with results by topic.
@@ -71,7 +72,7 @@ The handbook is American. The units on history, weather services, airports and a
 | `radio.bin`, `radio.json` | Everything said on the radio, recorded, and where each line starts |
 | `hangar.js` | Planes, paint, outfits and prices |
 | `art.js` | Brumby, Dot, the cargo and the icons |
-| `globe.js`, `world.json` | The spinning globe and its map |
+| `globe.js`, `world.json`, `capitals.json` | The spinning globe, its map and the capital cities |
 | `lessons.json` | Every lesson and question, one lesson per line |
 | `stories.json` | The decisions you make on each delivery |
 | `glossary.json` | Glossary terms |

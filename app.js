@@ -168,7 +168,12 @@ const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
 const flown=u=>u.l.filter(l=>doneL(l.id)).length;
 const from=k=>k?RUN[U[k-1].c]:HOME;
-function globe(){const{k,u}=here();Globe.mount($('#globe'),{stops:[HOME,...U.map(x=>RUN[x.c])],done:U.map(x=>!!S.tests[x.c]),at:k,f:u?flown(u)/u.l.length:1,paint:HANGAR.PAINT[eq().paint].a})}
+const trip=()=>{const{k,u}=here();return{stops:[HOME,...U.map(x=>RUN[x.c])],done:U.map(x=>!!S.tests[x.c]),at:k,f:u?flown(u)/u.l.length:1,paint:HANGAR.PAINT[eq().paint].a}};
+function globe(){if(!$('#atlas'))Globe.mount($('#globe'),trip(),{tap:atlas}).catch(note)}
+/* the globe on its own, with every capital. It opens where the handbook pages do, so Back and Escape close it the same way */
+const where=c=>{$('#ac').innerHTML=c?`<h2>${esc(c.n)}</h2><p><b>${esc(c.c)}</b></p>${c.note?`<p>${esc(c.note)}</p>`:''}`:'<p>Spin it with a finger. Zoom in to see more names, and tap a city to see its country.</p>'};
+function atlas(c,at){const g=$('#page');g.setAttribute('aria-label','Capital cities');g.classList.add('on');g.innerHTML=`<div class="pt"><button data-a="pclose" aria-label="Close globe">${ic('x')}</button><b>Capital cities</b></div><div class="at"><canvas id="atlas" aria-label="Globe with every capital city. The arrow keys spin it, and plus and minus zoom."></canvas><div class="az"><button data-a="zin" aria-label="Zoom in">${ic('plus')}</button><button data-a="zout" aria-label="Zoom out">${ic('minus')}</button></div><div id="ac" role="status"></div></div>`;
+  where(c);Globe.mount($('#atlas'),trip(),{big:1,tap:where,city:c,at,zoomed(out,more){$('[data-a=zout]').disabled=!out;$('[data-a=zin]').disabled=!more}}).catch(e=>{note(e);if($('#ac'))$('#ac').innerHTML='<p>The map didn\'t load. Check your connection, then open it again.</p>'});g.querySelector('button').focus({preventScroll:true})}
 let askInstall=null,noAsk=0;try{noAsk=+localStorage.getItem('brumby-noask')||0}catch{}
 const UA=navigator.userAgent,ANDROID=/android/i.test(UA),SAMSUNG=/samsungbrowser/i.test(UA),INAPP=/; wv\)/.test(UA)||document.referrer.startsWith('android-app://');
 const CHROME=`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
@@ -252,7 +257,7 @@ function daily(at){const[h,m]=at.split(':').map(Number),d=new Date();d.setHours(
   return{from:f(d),to:f(new Date(+d+6e5)),url:location.origin+location.pathname,t:"Fly a leg with Brumby"}}
 
 function vLearn(){const g=S.set.goal,t=today(),{n,k,u,dl}=here(),at=k,r=u&&RUN[u.c],fr=u&&from(k),ready=ALONE?O.core&&O.have.length===CK.length:noAsk||IN_CLAUDE,flew=D.some(l=>doneL(l.id)),pre=`<div class="pre">${ALONE?offBox():installBox()}</div>`; /* installing comes first until you've flown a leg, then it moves down */
-return `<div class="hero"><canvas id="globe" aria-label="Globe showing your route"></canvas><h1 class="wm">Brumby's<br>Run</h1>${runner(u?'idle':'happy','bust')}</div>${saveBox()&&`<div class="pre">${saveBox()}</div>`}${ready||flew?'':pre}
+return `<div class="hero"><canvas id="globe" aria-label="Globe showing your route and the world's capital cities"></canvas><h1 class="wm">Brumby's<br>Run</h1>${runner(u?'idle':'happy','bust')}<button class="xp" data-a="atlas">${ic('zoom')}Explore</button></div>${saveBox()&&`<div class="pre">${saveBox()}</div>`}${ready||flew?'':pre}
 <div class="mis">${u?`<div class="mt">${asset(r[3])}<div><small>Run ${k+1} of ${U.length}: ${esc(fr[0])} to ${esc(r[0])}</small><h2>${esc(r[4])}</h2></div></div><p>"${esc(r[5])}"</p>${dl?`<button class="btn" data-a="test" data-c="${u.c}">${ic(owes(u.c).length?'loop':'crate')}${owes(u.c).length?'Get ready for another try':'Deliver the cargo'}</button>`:`<button class="btn" data-a="node" data-l="${n.id}">${ic('plane')}${flown(u)||k?'Fly the next leg':'Fly the first leg'}</button>`}`:`<h2>Every run delivered</h2><p>"Right round the world. Not bad for a rookie." ${U.every(u=>medal(u.c)===3)?'And a vault full of gold medals.':`You have ${U.filter(u=>medal(u.c)===3).length} of ${U.length} gold medals. Deliver a cargo again to win the rest.`}</p><button class="btn" data-a="exam">${ic('clock')}Take a practice exam</button>`}${due().length>=5?`<button class="btn alt" data-a="due">${ic('loop')}Review ${Math.min(12,due().length)} questions</button>`:''}
 <div class="day"><span>${t>=g?'Daily goal done':`Today: ${t} of ${g} gold`}</span><div class="bar"><i style="width:${Math.min(100,t/g*100)}%"></i></div></div></div>${jobBox()}<div style="margin:12px 14px 0">${T.row()}</div>${backBox()||bellAsk()}${!ready&&flew?pre:''}${ready&&ALONE?offBox('margin:12px 14px 0'):''}
 ${U.map((u,k)=>{const[c,d]=COL[k%5],r=RUN[u.c],nx=n,got=S.tests[u.c];
@@ -426,7 +431,7 @@ const reviewSet=()=>{const d=due();const a=d.length?d:shuf(Object.keys(S.srs).fi
 function sheet(h){$('#sheet').innerHTML='<div class="pop">'+h+'</div>';$('#sheet').classList.add('on');$('#sheet button')?.focus({preventScroll:true})}
 const shut=()=>{$('#sheet').classList.remove('on');if(broke){broke=0;try{L?close():draw(true)}catch{location.reload()}}}; /* after an error, go back to somewhere that works */
 let pn=16,pz=1;
-function page(n){pn=Math.max(16,Math.min(476,n));const l=labOf(pn),c=l.split('-')[0],me=pn;$('#page').classList.add('on');
+function page(n){pn=Math.max(16,Math.min(476,n));const l=labOf(pn),c=l.split('-')[0],me=pn;$('#page').setAttribute('aria-label','Handbook page');$('#page').classList.add('on');
   $('#page').innerHTML=`<div class="pt"><button data-a="pclose" aria-label="Close page">${ic('x')}</button><b>${/\d/.test(c)?'':'Appendix '}${l}: ${CH[c]}</b><button data-a="pzoom" aria-label="Zoom">${ic('zoom')}</button></div><div id="pscr"><p id="pw">Getting ${/\d/.test(c)?'chapter':'appendix'} ${c} (${mb(PK.book[c].reduce((a,b)=>a+b[1],0))})</p><span style="width:${pz*100}%"><img alt="Handbook page ${l}"></span></div><div class="pb"><button class="btn alt" data-a="pprev" ${pn<=16?'disabled':''}>${ic('l')}Back</button><button class="btn" data-a="pnext" ${pn>=476?'disabled':''}>Next${ic('r')}</button></div>`;
   leaf(l).then(u=>{if(pn===me&&$('#pscr img')){$('#pscr img').src=u;$('#pw').remove()}}).catch(()=>{if(pn===me&&$('#pw'))$('#pw').textContent='This chapter isn\'t saved on your phone yet. Connect to the internet and try again.'})}
 
@@ -460,7 +465,7 @@ due(){start('review',reviewSet())},weak(){start('review',shuf(Object.keys(S.srs)
 vocab(){const q=W.filter(w=>w.q),d=q.filter(w=>S.srs[w.i]&&S.srs[w.i][1]<=now()),cs=new Set(D.filter(l=>doneL(l.id)).map(l=>l.c)),nw=q.filter(w=>!S.srs[w.i]),near=shuf(nw.filter(w=>cs.has(w.c)));
   start('vocab',[...d.slice(0,5),...near,...shuf(nw),...shuf(q)].filter((w,i,a)=>a.indexOf(w)===i).slice(0,10).map(w=>vocab(w.i)))},
 read(e){pz=1;page(START[e.dataset.c])},page(e){page(pdfOf(e.dataset.p))},fig(e){page(pdfOf(e.dataset.p))},
-pclose(){$('#page').classList.remove('on');$('#page').innerHTML=''},pprev(){page(pn-1)},pnext(){page(pn+1)},pzoom(){pz=pz===1?1.7:pz===1.7?2.500:1;const s=$('#pscr'),i=s.querySelector('span');const f=s.scrollTop/s.scrollHeight;i.style.width=pz*100+'%';s.scrollTop=f*s.scrollHeight},
+pclose(){const a=$('#atlas');$('#page').classList.remove('on');$('#page').innerHTML='';if(a&&tab==='learn')globe()},atlas(){atlas()},zin(){Globe.zoom(1.8)},zout(){Globe.zoom(1/1.8)},pprev(){page(pn-1)},pnext(){page(pn+1)},pzoom(){pz=pz===1?1.7:pz===1.7?2.500:1;const s=$('#pscr'),i=s.querySelector('span');const f=s.scrollTop/s.scrollHeight;i.style.width=pz*100+'%';s.scrollTop=f*s.scrollHeight},
 check(){check()},cont(){cont()},close(){close()},shut(){shut()},
 quit(){if(L&&!L.over&&L.done)sheet('<h2>Turn back now?</h2><p>'+(/^(drill|duel|exam|radio)$/.test(L.kind)?'This one':'Your answers are saved for review, but this one')+' won\'t count.</p><button class="btn" data-a="shut">Keep going</button><button class="btn alt" data-a="leave">Leave</button>');else close()},leave(){shut();close()},
 earn(){const r=reviewSet().slice(0,6);if(r.length)start('review',r);else close()},nohearts(){S.set.hearts=0;S.set.t=now();save();step()},
@@ -501,6 +506,7 @@ document.addEventListener('click',safe(e=>{const z=e.target.closest('[data-z]');
 document.addEventListener('change',e=>{const q=e.target.dataset.q;if(q&&e.target.value){put(BELL,{...bell(),[q]:e.target.value});return void jot()}const f=e.target.id==='pfile'&&e.target.files[0];if(f)f.text().then(t=>{$('#pcode').value=t.trim();return A.doload()}).catch(oops)});
 document.addEventListener('input',safe(e=>{const t=e.target;if(t.id==='wq')words(t.value);if(t.id==='num')$('#chk').disabled=typed()===null;if(t.id==='sld'&&!L.lock){pick=+t.value;const d=DRILLS[cur.g];$('#dgw').innerHTML=d.draw(cur,pick);$('#slo').textContent=d.label(pick)}}));
 document.addEventListener('keydown',safe(e=>{const z=e.target.closest?.('[data-z]');if(z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return tapZone(z)}if(e.key==='Escape'){if($('#sheet').classList.contains('on'))shut();else if($('#page').classList.contains('on'))A.pclose()}
+  if($('#atlas')){const t={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]}[e.key];if(t){e.preventDefault();Globe.turn(...t)}if(e.key==='+'||e.key==='=')A.zin();if(e.key==='-')A.zout();return}
   if($('#page').classList.contains('on')){if(e.key==='ArrowRight')page(pn+1);if(e.key==='ArrowLeft')page(pn-1);return}
   if(L&&!$('#sheet').classList.contains('on')&&/^[1-6]$/.test(e.key)&&e.target.tagName!=='INPUT')$$('.lb .op')[e.key-1]?.click();if(L&&e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!$('#sheet').classList.contains('on')){e.preventDefault();$('#lesson .lf .btn:not(:disabled)')?.click()}}));
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tab==='learn'){tracks();Globe.resize()}},150)});

@@ -25,7 +25,8 @@ Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/. 
 sound like a radio.
 
 Map
-Land outlines from Natural Earth, 1:110m physical (public domain), naturalearthdata.com.
+Land outlines from Natural Earth, 1:110m physical, and most capital cities from its 1:10m populated places (public domain),
+naturalearthdata.com. A few capitals were added or moved by hand.
 
 Game rules
 The hearts, combo, daily streak, spaced review and sound cue logic in app.js is adapted from LearnPlay,

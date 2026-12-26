@@ -56,6 +56,11 @@ for(const k in D){const seen=new Set(),er=m=>seen.add(`Challenge "${k}": ${m}`);
   if(x.m==='slide'&&(x.lo<x.min||x.hi>x.max||x.v>=x.lo&&x.v<=x.hi))er('the slider starts on the answer or can\'t reach it');
   if(/undefined|NaN/.test(JSON.stringify(x)+(D[k].draw?D[k].draw(x,x.m==='load'?[-1,0,1,2]:5):'')))er('something is missing')}bad.push(...seen)}
 
+/* capital cities: [city, country, latitude, longitude, note]. The 193 countries in the UN, with Kosovo, Palestine, Taiwan and Vatican City. A few have more than one */
+const CAPS=read('capitals.json');{const on=new Set(CAPS.map(c=>c[1]));no(new Set(CAPS.map(c=>c[0])).size===CAPS.length,'capitals.json names a city twice');no(on.size===197,`capitals.json has ${on.size} countries, not 197`);
+  for(const[n,c,la,lo,note]of CAPS)no(n&&c&&Math.abs(la)<=90&&Math.abs(lo)<=180&&(la||lo)&&(!note||/\.$/.test(note)),`capitals.json: something's wrong with ${n}`);
+  for(const c of on)no(CAPS.filter(x=>x[1]===c).length===1||CAPS.filter(x=>x[1]===c).every(x=>x[4]),`${c} has more than one capital, so each needs a note saying why`)}
+
 /* ---------- the app's own files ---------- */
 const text=f=>fs.readFileSync(at(f),'utf8'),html=text('index.html'),app=text('app.js'),scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]),filesOf=sw=>new Function(sw.match(/const FILES=[\s\S]*?\];/)[0]+'return FILES')().filter(f=>f!=='./'),FILES=filesOf(text('sw.js'));
 for(const f of FILES)no(fs.existsSync(at(f)),`sw.js saves ${f}, but there's no such file, so no phone could install the app`);
@@ -93,7 +98,7 @@ for(const f of['index.html','app.webmanifest','sw.js',...scripts])no(!/(?:src|hr
 /* the fonts only hold some letters. Anything else shows in the phone's own font, or as a box */
 {const zlib=require('zlib'),has=f=>{const b=fs.readFileSync(at(f)),n=b.readUInt16BE(12);for(let i=0;i<n;i++){const e=44+i*20;if(b.toString('latin1',e,e+4)!=='cmap')continue;const o=b.readUInt32BE(e+4),z=b.readUInt32BE(e+8),len=b.readUInt32BE(e+12),raw=b.subarray(o,o+z),c=z<len?zlib.inflateSync(raw):raw,S=new Set();
     for(let j=0;j<c.readUInt16BE(2);j++){const s=c.readUInt32BE(8+j*8);if(c.readUInt16BE(s)===4){const x=c.readUInt16BE(s+6);for(let k=0;k<x;k+=2){const hi=c.readUInt16BE(s+14+k),lo=c.readUInt16BE(s+16+x+k);for(let q=lo;q<=hi&&q<65535;q++)S.add(q)}}}return S}};
-  const fonts=['barlow-500.woff','barlow-700.woff','barlow-condensed-700.woff'].map(has),where={'lessons.json':L,'glossary.json':G,'stories.json':S};
+  const fonts=['barlow-500.woff','barlow-700.woff','barlow-condensed-700.woff'].map(has),where={'lessons.json':L,'glossary.json':G,'stories.json':S,'capitals.json':CAPS};
   const strings=o=>typeof o==='string'?o:o&&typeof o==='object'?Object.values(o).map(strings).join(' '):'';for(const f of scripts)where[f]=text(f).replace(/\/\*[\s\S]*?\*\//g,'').replace(/\\u([0-9a-f]{4})/gi,'');
   for(const f in where){const odd=[...new Set(strings(where[f]))].filter(c=>c>' '&&!fonts.every(s=>s.has(c.codePointAt(0))));no(!odd.length,`${f}: the fonts don't have ${odd.slice(0,8).join(' ')}. Draw it as an icon in art.js or use words`)}}
 

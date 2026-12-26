@@ -78,6 +78,15 @@ Check facts in these before writing or changing a question. Don't rely on memory
 - **Text only means silent.** With `set.txt` on, nothing plays and the microphone is never touched, so use `loud()` and the radio's own `snd()`. 1 is tapping and 2 is typing. Keep the words on screen making sense with and without sound.
 - **Never rename a flight** (`strip`, `dep`, `arr`, `ff`, `del`, `ifr`, `sos`). People's stars are saved under those names.
 
+## The capitals
+
+`capitals.json` has one capital per line: city, country, latitude, longitude and sometimes a note. The names people look for first are at the top, and win when two won't both fit.
+
+- It covers the 193 countries in the UN, with Kosovo, Palestine, Taiwan and Vatican City. A country with more than one capital has them all, each with a note saying why.
+- **Capitals change, so look them up** before editing. Indonesia's stays Jakarta until its president signs the decree for Nusantara.
+- Where a capital's disputed, the note says so plainly and doesn't take a side.
+- Every name has to show once you zoom right in on it. `play.js` tries all of them.
+
 ## Style
 
 - Australian spelling and plain, friendly words. Brumby is dry, kind and never talks down to anyone.
