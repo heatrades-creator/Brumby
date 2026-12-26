@@ -25,11 +25,17 @@ Gold you've earned sets your rank, and spending it never lowers your rank.
 
 Once installed, the app saves every lesson and handbook page by itself on Wi-Fi (about 41 MB). The home screen says **Ready for flight mode** when it's done.
 
-After changing any file, raise the number in `CORE` at the top of `sw.js` so phones pick up the new version.
+After changing any file, raise the number in `CORE` at the top of `sw.js`, or phones will never pick up the new version. They get it the next time the app is opened, or come back to, with a signal. Only the files that changed are downloaded.
 
 ## Your progress
 
-Progress is stored on the phone, not on GitHub. Under **Me**, **Copy my progress code** makes a backup you can load on another phone. Clearing Chrome's data for the site clears your progress.
+Progress is stored on the phone, not on GitHub. Under **Me**, **Save a backup file** or **Copy my progress code** makes a backup you can load on another phone. The app reminds you every 15 legs. Clearing Chrome's data for the site clears your progress. If you **Start over**, you can bring your old progress back for 30 days.
+
+**Me** can also put a daily reminder in your phone's calendar.
+
+## Something wrong?
+
+Tap **Report this** under any answer, or **Report a problem** under **Me**. It fills in the question and app version for you. Nothing about your progress goes with it. Reports posted on GitHub show up under **Issues** in this repository.
 
 ## Study notes
 
@@ -52,15 +58,17 @@ The handbook is American. The units on history, weather services, airports and a
 | `book-*.bin`, `pics-*.bin`, `packs.json` | Handbook pages and diagrams, one file per chapter |
 | `sw.js`, `app.webmanifest`, `icon-*.png` | Installing and offline use |
 | `reference/` | The FAA handbook and CASA's guide, for checking facts. The app doesn't use them |
-| `tools/check.js` | Checks the questions, stories and challenges. The app doesn't use it |
+| `tools/check.js` | Checks the questions, saved progress, offline files, fonts and version number |
+| `tools/play.js` | Plays the game in a real browser at two phone sizes |
+| `tools/live.js`, `.github/` | Run both checks on every push, then make sure the live site matches |
 
 To try it on a computer, run `python3 -m http.server` in this folder and open `http://localhost:8000`. No build step.
 
-After changing questions, stories or challenges, run `node tools/check.js`. It finds missing pieces, damaged quotes and questions that are easy to guess.
+After changing anything, run `node tools/check.js`. It finds missing pieces, damaged quotes, questions that are easy to guess and anything that would lose people's progress. `node tools/play.js` plays the game for you, but needs Playwright (the top of the file says how).
 
 To show a tip button under **Me**, put a web address in `SUPPORT` at the top of `app.js`.
 
-If you change a file, upload it again. Phones show the new version the second time the app is opened.
+GitHub runs the checks after every push too. A red cross beside a change means something needs fixing.
 
 ## Credits
 

@@ -201,7 +201,7 @@
 {"t":"Decision altitude (DA)","d":"A specified altitude in the precision approach, charted in feet MSL, at which a missed approach must be initiated if the required visual reference to continue the approach has not been established.","c":0,"i":"g03cc6d6","q":1},
 {"t":"Decision height (DH)","d":"A specified altitude in the precision approach, charted in height above threshold elevation, at which a decision must be made either to continue the approach or to execute a missed approach.","c":17,"i":"gaac4ad0","q":1},
 {"t":"Deice","d":"The act of removing ice accumulation from an aircraft structure.","c":7,"i":"g895eec9","q":1},
-{"t":"Delta","d":"A Greek letter expressed by the symbol Δ to indicate a change of values. As an example, ΔCG indicates a change (or movement) of the CG.","c":14,"i":"gdb1f4ab","q":1},
+{"t":"Delta","d":"A Greek letter, written as a small triangle, that shows a change of values. As an example, delta CG means a change (or movement) of the CG.","c":14,"i":"gdb1f4ab","q":1},
 {"t":"Density altitude","d":"Pressure altitude corrected for nonstandard temperature. Density altitude is used in computing the performance of an aircraft and its engines.","c":11,"i":"g9d2a05d","q":1},
 {"t":"Departure procedure (DP)","d":"Preplanned IFR ATC departure, published for pilot use, in textual and graphic format.","c":1,"i":"g46473ca","q":1},
 {"t":"Deposition","d":"The direct transformation of a gas to a solid state, in which the liquid state is bypassed. Some sources use sublimation to describe this process instead of deposition.","c":12,"i":"gbf776b2","q":1},

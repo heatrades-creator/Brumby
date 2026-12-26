@@ -1,5 +1,6 @@
-/* Run this after changing questions, stories or challenges:  node tools/check.js
-   It checks the files are complete, that quotes and words aren't damaged, that nobody can pass by guessing, and that every hands-on challenge makes sense. No installs needed. */
+/* Run this after changing anything:  node tools/check.js
+   It checks the files are complete, that quotes and words aren't damaged, that nobody can pass by guessing, that every hands-on challenge makes sense, and that the
+   rules in CLAUDE.md about saved progress, offline use, fonts and versions haven't been broken. No installs needed. tools/play.js plays the game itself. */
 const fs=require('fs'),path=require('path'),at=f=>path.join(__dirname,'..',f),read=f=>JSON.parse(fs.readFileSync(at(f),'utf8'));
 const L=read('lessons.json'),G=read('glossary.json'),S=read('stories.json'),PK=read('packs.json'),D=new Function(fs.readFileSync(at('drills.js'),'utf8')+';return DRILLS')();
 const page=p=>{const[c,n]=String(p).split('-');return!!PK.book[c]?.[n-1]};
@@ -54,6 +55,34 @@ for(const k in D){const seen=new Set(),er=m=>seen.add(`Challenge "${k}": ${m}`);
   if(x.m==='num'&&(!Number.isInteger(x.a)||x.a<0))er('the answer should be a whole number, zero or more');
   if(x.m==='slide'&&(x.lo<x.min||x.hi>x.max||x.v>=x.lo&&x.v<=x.hi))er('the slider starts on the answer or can\'t reach it');
   if(/undefined|NaN/.test(JSON.stringify(x)+(D[k].draw?D[k].draw(x,x.m==='load'?[-1,0,1,2]:5):'')))er('something is missing')}bad.push(...seen)}
+
+/* ---------- the app's own files ---------- */
+const text=f=>fs.readFileSync(at(f),'utf8'),html=text('index.html'),app=text('app.js'),scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]),filesOf=sw=>new Function(sw.match(/const FILES=[\s\S]*?\];/)[0]+'return FILES')().filter(f=>f!=='./'),FILES=filesOf(text('sw.js'));
+for(const f of FILES)no(fs.existsSync(at(f)),`sw.js saves ${f}, but there's no such file, so no phone could install the app`);
+for(const f of new Set([...scripts,...[...html.matchAll(/url\(([^)]+)\)|rel="manifest" href="([^"]+)"/g)].map(m=>m[1]||m[2]),...scripts.flatMap(s=>[...text(s).matchAll(/'([\w-]+\.json)'/g)].map(m=>m[1]))]))no(FILES.includes(f),`${f} isn't in FILES in sw.js, so it would be missing in flight mode`);
+no(!FILES.some(f=>f.startsWith('reference')||f.startsWith('tools')),'reference and tools don\'t belong in FILES in sw.js');no(scripts.at(-1)==='app.js','app.js should be the last script in index.html');no(!fs.readdirSync(at('reference')).some(f=>/casa.*\.pdf$/i.test(f)),'the CASA PDF can\'t go in this repository');
+for(const f of['index.html','app.webmanifest','sw.js',...scripts])no(!/(?:src|href)="?https?:|url\(["']?https?:|(?:fetch|import|importScripts)\(["'`]https?:|@import/.test(text(f)),`${f} loads something from another website`);
+
+/* saved progress: every field in fresh() has to survive norm() and merge(), whichever phone it was on. A new field needs an example here */
+{const eg={v:1,ep:0,days:{'2026-01-02':90},les:{d329257:{n:2,b:80}},srs:{'1f96141':[3,9e12,5]},tests:{3:90},fail:{3:{q:['1f96141'],t:5,ok:0}},own:{'hat:akubra':1},eq:{t:5,hat:'akubra'},dr:{asi:{n:1,b:2}},rest:{'2026-01-03':1},earn:{'2026-01-04':1},calls:{3:2},gm:{3:1},job:{d:'2099-01-01',p:{leg:1},paid:{leg:1}},ex:[{t:5,n:20,s:75}],mc:9,hi:1,h:{n:3,t:9e12},set:{t:5,goal:400,snd:0,hearts:0,open:1}};
+  no(app.includes("KEY='gale-ground-school-1'"),'KEY in app.js has changed, so everyone would lose their progress');
+  const code=app.slice(app.indexOf('const fresh='),app.indexOf('let seen=')),{fresh,norm,merge}=new Function('G','now',code+';return{fresh,norm,merge}')({HEARTS:5},()=>1),holds=(got,want)=>want&&typeof want==='object'?Object.keys(want).every(k=>holds(got?.[k],want[k])):got===want;
+  for(const k in fresh()){if(!(k in eg)){no(0,`Saved field "${k}" is new: add an example of it to eg in tools/check.js`);continue}for(const[how,o]of[['loading an old save',norm({[k]:eg[k]})],['merging in from another phone',merge(fresh(),{...fresh(),[k]:eg[k]})],['merging with another phone',merge({...fresh(),[k]:eg[k]},fresh())]])no(holds(o[k],eg[k]),`Saved field "${k}" is lost when ${how}: see norm() and merge() in app.js`)}
+  try{merge({},{});norm(null)}catch{no(0,'An empty save breaks norm() or merge()')}}
+
+/* the fonts only hold some letters. Anything else shows in the phone's own font, or as a box */
+{const zlib=require('zlib'),has=f=>{const b=fs.readFileSync(at(f)),n=b.readUInt16BE(12);for(let i=0;i<n;i++){const e=44+i*20;if(b.toString('latin1',e,e+4)!=='cmap')continue;const o=b.readUInt32BE(e+4),z=b.readUInt32BE(e+8),len=b.readUInt32BE(e+12),raw=b.subarray(o,o+z),c=z<len?zlib.inflateSync(raw):raw,S=new Set();
+    for(let j=0;j<c.readUInt16BE(2);j++){const s=c.readUInt32BE(8+j*8);if(c.readUInt16BE(s)===4){const x=c.readUInt16BE(s+6);for(let k=0;k<x;k+=2){const hi=c.readUInt16BE(s+14+k),lo=c.readUInt16BE(s+16+x+k);for(let q=lo;q<=hi&&q<65535;q++)S.add(q)}}}return S}};
+  const fonts=['barlow-500.woff','barlow-700.woff','barlow-condensed-700.woff'].map(has),where={'lessons.json':L,'glossary.json':G,'stories.json':S};
+  const strings=o=>typeof o==='string'?o:o&&typeof o==='object'?Object.values(o).map(strings).join(' '):'';for(const f of scripts)where[f]=text(f).replace(/\/\*[\s\S]*?\*\//g,'').replace(/\\u([0-9a-f]{4})/gi,'');
+  for(const f in where){const odd=[...new Set(strings(where[f]))].filter(c=>c>' '&&!fonts.every(s=>s.has(c.codePointAt(0))));no(!odd.length,`${f}: the fonts don't have ${odd.slice(0,8).join(' ')}. Draw it as an icon in art.js or use words`)}}
+
+/* what's changed since the live version. Set BASE to compare with something other than main */
+{const git=(...a)=>require('child_process').execFileSync('git',a,{cwd:at('.'),maxBuffer:1e8,stdio:['ignore','pipe','ignore']}),base=process.env.BASE||'origin/main';let was=null;try{git('rev-parse','--verify',base+'^{commit}');was=f=>{try{return git('show',`${base}:${f}`)}catch{return null}}}catch{console.log(`(Couldn't compare with ${base}, so the version number and question ids weren't checked.)`)}
+  if(was){const num=s=>+/brumby-core-(\d+)/.exec(s)?.[1],a=num(was('sw.js')),b=num(text('sw.js')),moved=FILES.filter(f=>{const o=was(f);return!o||!o.equals(fs.readFileSync(at(f)))});
+    no(b>=a,`CORE in sw.js went down from ${a} to ${b}`);if(b===a)no(!moved.length&&was('sw.js').equals(fs.readFileSync(at('sw.js'))),`${moved.join(', ')||'sw.js'} changed, so raise CORE in sw.js to brumby-core-${a+1}, or phones will never get it`);
+    const old=JSON.parse(was('lessons.json')),nowL=new Set(L.map(l=>l.id)),key=x=>x.k+(x.q||x.t||JSON.stringify(x.m)),byQ=new Map(L.flatMap(l=>l.x.map(x=>[key(x),x.i])));
+    for(const l of old){no(nowL.has(l.id)||!L.some(x=>x.t===l.t),`"${l.t}": its lesson id changed from ${l.id}, so people would lose it`);for(const x of l.x)if(x.k!=='t'&&!ids.has(x.i)&&byQ.has(key(x)))no(0,`"${l.t}": question id ${x.i} changed to ${byQ.get(key(x))}, so people would lose their reviews of it`)}}}
 
 console.log(`${L.length} lessons, ${ex} exercises, ${G.length??Object.keys(G).length} glossary terms, ${Object.keys(D).length} challenges, ${Object.values(S).flat().length} story scenes`);
 if(bad.length){console.log(`\n${bad.length} to fix:\n- ${bad.join('\n- ')}`);process.exitCode=1}else console.log('All good.');

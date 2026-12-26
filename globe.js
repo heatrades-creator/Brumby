@@ -46,4 +46,7 @@ const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
 document.addEventListener('visibilitychange',()=>document.hidden||kick());
 return{async mount(el,r){cv=el;cx=el.getContext('2d');run=r;const first=!land;size();aim();if(first||still){lon=tl-(still?0:70);lat=tt}
   el.onpointerdown=e=>{drag=[e.clientX,e.clientY,lon,lat];el.setPointerCapture(e.pointerId);kick()};el.onpointermove=e=>{if(!drag)return;lon=drag[2]-(e.clientX-drag[0])*.45;lat=Math.max(-80,Math.min(80,drag[3]+(e.clientY-drag[1])*.35));kick()};el.onpointerup=el.onpointercancel=()=>{drag=null;free=performance.now()+2200;kick()};
+  /* an iPhone hands any up-and-down wobble to the page and drops the drag, unless a sideways drag claims the touch in its first few points */
+  let ax='',p0=[0,0];el.addEventListener('touchstart',e=>{ax=e.touches.length>1?'y':'';p0=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
+  el.addEventListener('touchmove',e=>{const x=Math.abs(e.touches[0].clientX-p0[0]),y=Math.abs(e.touches[0].clientY-p0[1]);if(!ax&&Math.max(x,y)>=5)ax=x>y?'x':'y';if(ax==='x'&&e.cancelable)e.preventDefault()},{passive:false});
   kick();try{await load();await document.fonts?.ready;kick()}catch(e){console.warn('map',e)}},resize(){if(cv?.isConnected){size();kick()}}}})();

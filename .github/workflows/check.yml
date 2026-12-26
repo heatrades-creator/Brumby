@@ -1,0 +1,33 @@
+# Runs the checks on every push, and on main waits for the live site and makes sure it arrived whole. Free, because the repository is public.
+name: Check the game
+on: {push: {}, workflow_dispatch: {}}
+permissions: {contents: read}
+concurrency: {group: "check-${{ github.ref }}", cancel-in-progress: true}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Questions, saved progress, offline files and version
+        env:
+          BASE: "${{ github.ref == 'refs/heads/main' && github.event.before || 'origin/main' }}"
+        run: node tools/check.js
+      - name: Play it in a browser
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium-headless-shell
+          node tools/play.js
+  live:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Wait for the live site, then check every file
+        run: node tools/live.js

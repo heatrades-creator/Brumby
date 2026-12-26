@@ -12,6 +12,15 @@ const IN_CLAUDE=!!window.claude; /* inside claude.ai progress syncs to the accou
 const ALONE=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 const {runner,asset,ic}=ART;
 const SUPPORT=''; /* a tip-jar address. While this is empty, no tip button shows anywhere. */
+const REPO='https://github.com/heatrades-creator/Brumby';
+
+/* ---------- when something breaks ----------
+   Nobody gets left on a dead screen, and the last few errors go with a report. Only the message and the place in our own files are kept, never an address or an answer. */
+const BUGS=[];let broke=0;
+function note(e){const m=(e instanceof Error?`${e.name}: ${e.message} ${(e.stack?.match(/[\w-]+\.js:\d+:\d+/g)||[]).slice(0,3).join(' < ')}`:String(e)).replace(/\w+:\/\/\S+/g,'(link)').trim().slice(0,260);if(BUGS.at(-1)!==m)BUGS.push(m);if(BUGS.length>5)BUGS.shift()}
+function oops(e){note(e);console.error(e);broke=1;sheet(`<h2>Something went wrong</h2><p>That's our fault, not yours.${noSave?'':' Every answer so far is saved.'}</p><button class="btn" data-a="shut">Carry on</button><button class="btn alt" data-a="report">Tell us what happened</button>`)}
+const safe=f=>e=>{try{f(e)}catch(x){oops(x)}};
+addEventListener('error',e=>note(e.error||e.message));addEventListener('unhandledrejection',e=>note(e.reason));
 
 /* ---------- game rules ---------- */
 const G={HEARTS:5,REGEN:10*60e3,FIRST:10,RETRY:5,COMBO_SHOW:3,COMBO_X2:5,BOX:{1:1,2:2,3:4,4:7,5:14}};
@@ -50,8 +59,12 @@ function merge(a,b){a=norm(a);b=norm(b);if(a.ep!==b.ep)return a.ep>b.ep?a:b;
   if(b.job.d===r.job.d){for(const k in b.job.p)r.job.p[k]=Math.max(r.job.p[k]||0,b.job.p[k]);Object.assign(r.job.paid,b.job.paid)}else if(b.job.d>r.job.d)r.job=b.job;
   r.ex=[...r.ex,...b.ex.filter(e=>!r.ex.some(x=>x.t===e.t))].sort((x,y)=>x.t-y.t).slice(-30);
   if(b.h.t>r.h.t)r.h=b.h;if(b.set.t>r.set.t)r.set=b.set;return r}
-try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch{}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}clearTimeout(tmr);tmr=setTimeout(push,1200)}
+let seen=null,noSave=0,told=0; /* seen: the save as this window last knew it. noSave: the phone won't let us save */
+try{seen=localStorage.getItem(KEY);S=norm(JSON.parse(seen))}catch{}
+/* the installed app and a browser tab share one save. If the other has saved since we last looked, add the two together, so neither wipes the other out */
+function sync(){let j=null;try{j=localStorage.getItem(KEY)}catch{}if(!j||j===seen)return 0;seen=j;try{S=merge(S,JSON.parse(j));return 1}catch{return 0}}
+function store(){sync();const j=JSON.stringify(S);try{localStorage.setItem(KEY,j);seen=j;noSave=0}catch(e){noSave=1;note(e)}}
+function save(){store();clearTimeout(tmr);tmr=setTimeout(push,1200)}
 const canon=o=>o&&typeof o==='object'?Array.isArray(o)?'['+o.map(canon)+']':'{'+Object.keys(o).sort().map(k=>k+':'+canon(o[k]))+'}':JSON.stringify(o);
 async function push(){if(!docRef||!ready||busy)return;const j=canon(S);if(j===remote)return;busy=true;
   try{await docRef.set(JSON.parse(JSON.stringify(S)));remote=j}catch(e){console.warn('save failed',e)}
@@ -59,7 +72,7 @@ async function push(){if(!docRef||!ready||busy)return;const j=canon(S);if(j===re
 async function connect(){try{const c=window.claude;if(!c?.use)return;const[d,u]=await Promise.all([c.use('db'),c.use('user')]);if(!d||!u)return;
   me=await u.id();if(!me)return;db=d;docRef=db.doc('data/users/'+me+'/progress');
   docRef.onSnapshot(s=>{if(s.metadata?.fromCache)return;ready=true;const r=s.exists?s.data():null;
-    if(r){const m=merge(S,r);remote=canon(norm(r));if(canon(m)!==canon(S)){S=m;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}if(!L)draw(true)}}
+    if(r){const m=merge(S,r);remote=canon(norm(r));if(canon(m)!==canon(S)){S=m;store();if(!L)draw(true)}}
     push()},e=>console.warn('sync',e))}catch(e){console.warn('sync off',e)}}
 
 const today=()=>S.days[dk()]||0;
@@ -132,7 +145,8 @@ const rank=()=>{const t=total();let i=0;const n=Object.keys(S.tests).length;whil
 function hud(){const s=streak(),h=hearts();$('#hud').innerHTML=`<button data-go="me" aria-label="${s} day streak">${ic('flame')}${s}</button><button data-go="hangar" aria-label="${gold()} gold to spend">${ic('gold')}${gold().toLocaleString()}</button><span class="sp"></span>${S.set.hearts?`<button data-a="hearts" aria-label="${h} cargo left">${ic('crate')}${h}</button>`:''}<button data-a="units" aria-label="All runs">${ic('list')}Runs</button>`;
   const n=due().length;$('#nav').innerHTML=TABS.map(([k,t,i])=>`<button data-go="${k}" ${tab===k?'aria-current="page"':''}>${ic(i)}${t}${k==='review'&&n?`<b>${n>99?'99+':n}</b>`:''}</button>`).join('')}
 let drawn='';
-function draw(keep){drawn=dk();dress();hud();const v=$('#view'),y=v.scrollTop;v.innerHTML=({learn:vLearn,review:vReview,hangar:vHangar,lib:vLib,me:vMe})[tab]();if(tab==='lib'&&lib==='words')words('');if(tab==='learn'){tracks();globe()}v.scrollTop=keep?y:0}
+function draw(keep){try{show(keep)}catch(e){note(e);console.error(e);$('#view').innerHTML='<div class="pg"><h1>This page won\'t open</h1><p>That\'s our fault, not yours. The rest of the app should still work.</p><button class="btn" data-a="again">Try again</button><button class="btn alt" data-a="report">Tell us what happened</button></div>'}}
+function show(keep){drawn=dk();dress();hud();const v=$('#view'),y=v.scrollTop;v.innerHTML=({learn:vLearn,review:vReview,hangar:vHangar,lib:vLib,me:vMe})[tab]();if(tab==='lib'&&lib==='words')words('');if(tab==='learn'){tracks();globe()}v.scrollTop=keep?y:0}
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
 const flown=u=>u.l.filter(l=>doneL(l.id)).length;
@@ -161,7 +175,7 @@ function offHTML(){if(!canSW||!PK)return'';const got=saved(),left=PK.size-got,al
 const offBox=st=>canSW?`<div data-off style="${st||''}">${offHTML()}</div>`:'';
 const offPaint=()=>{for(const d of $$('[data-off]'))d.innerHTML=offHTML()};
 async function offScan(){if(!canSW)return;try{const k=(await(await caches.open(BOOKS)).keys()).map(r=>new URL(r.url)).filter(u=>!u.search).map(u=>u.pathname.split('/').pop());O.have=CK.filter(c=>k.includes(`book-${c}.bin`))}catch{}offPaint()}
-function coreOn(){return navigator.serviceWorker.register('sw.js').then(()=>{navigator.serviceWorker.ready.then(()=>{if(!O.core){O.core=1;offPaint()}})}).catch(e=>console.warn('offline off',e))}
+function coreOn(){return navigator.serviceWorker.register('sw.js').then(r=>{reg=r;navigator.serviceWorker.ready.then(()=>{if(!O.core){O.core=1;offPaint()}})}).catch(e=>console.warn('offline off',e))}
 async function offSave(){if(!canSW||!PK||O.run)return;O.run=1;O.err='';O.part=0;offPaint();
   try{navigator.storage?.persist?.().catch(()=>{})}catch{}
   if(!O.core)coreOn();
@@ -182,10 +196,36 @@ async function offSave(){if(!canSW||!PK||O.run)return;O.run=1;O.err='';O.part=0;
 /* an installed app saves itself, except on mobile data, where it asks first */
 const offAuto=()=>{if(canSW&&PK&&ALONE&&navigator.onLine&&!meter()&&!O.run&&!(O.core&&O.have.length===CK.length))offSave()};
 
+/* ---------- new versions ----------
+   A phone can keep the app alive for days, so look for a new version each time someone comes back to it, not just when it starts.
+   One that lands as the app opens is shown straight away. After that you're asked, because you might be halfway through something. */
+let reg=null,ver='',looked=now();const opened=now();
+const look=()=>{if(!reg||!navigator.onLine||now()-looked<6e4)return;looked=now();reg.update().catch(()=>{})};
+const strip=on=>{$('#new').innerHTML=on?`<button data-a="restart">New version ready. <u>Restart</u></button><button data-a="later" aria-label="Later">${ic('x')}</button>`:'';$('#new').classList.toggle('on',!!on)};
+function landed(){if(now()-opened<15e3&&!L&&!$('#sheet').classList.contains('on')&&!$('#page').classList.contains('on'))location.reload();else strip(1)}
+async function version(){try{ver=(await caches.keys()).map(k=>+/^brumby-core-(\d+)$/.exec(k)?.[1]).filter(Boolean).sort((a,b)=>a-b)[0]||''}catch{}}
+
+/* ---------- backups ----------
+   Progress lives on one phone. BK remembers the last backup, OLD keeps what "Start over" cleared for 30 days. */
+const BK='brumby-backup',OLD='brumby-before',KEEP=30,NUDGE=15;
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},put=(k,v)=>{try{v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k);return 1}catch{return 0}};
+const legs=()=>Object.keys(S.les).length,before=()=>{const o=get(OLD);return o?.s&&now()-o.t<KEEP*DAY?o:null};
+const ago=k=>{const n=Math.round((Date.parse(dk())-Date.parse(k))/DAY);return n<1?'today':n===1?'yesterday':n+' days ago'};
+const onDay=t=>new Date(t).toLocaleDateString('en-AU',{day:'numeric',month:'long'});
+/* hand over a file: the phone's share sheet if it takes files, or a download. Returns 0 if they changed their mind */
+async function give(name,type,text){const f=new File([text],name,{type});try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return 1}}catch(e){if(e?.name==='AbortError')return 0}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return 1}
+const saveBox=()=>noSave&&!docRef?`<div class="box warn"><h2>Your progress isn't saving</h2><p>This phone won't let the app save. It may be out of space, or this may be a private window. Copy your progress code before you close the app, or you'll lose it.</p><button class="btn" data-a="copy">Copy my progress code</button></div>`:'';
+const backBox=()=>!IN_CLAUDE&&!noSave&&legs()-(get(BK)?.n||0)>=NUDGE?`<div class="box" style="margin:12px 14px 0"><h2>Back up your progress</h2><p>${get(BK)?.d?`You've flown ${plural(legs()-get(BK).n,'leg')} since your last backup.`:`You've flown ${plural(legs(),'leg')}, and they're only on this phone.`} Save a file somewhere else, in case you lose it.</p><button class="btn alt" data-a="backup">Save a backup</button><button class="lnk" data-a="nobackup">Not now</button></div>`:'';
+
+/* ---------- a daily reminder, kept by the phone's own calendar ---------- */
+function daily(at){const[h,m]=at.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(+d<=now())d.setDate(d.getDate()+1);const p=n=>String(n).padStart(2,'0'),f=x=>`${dk(x).replace(/-/g,'')}T${p(x.getHours())}${p(x.getMinutes())}00`;
+  return{from:f(d),to:f(new Date(+d+6e5)),url:location.origin+location.pathname,t:"Fly a leg with Brumby"}}
+
 function vLearn(){const g=S.set.goal,t=today(),{n,k,u,dl}=here(),at=k,r=u&&RUN[u.c],fr=u&&from(k),ready=ALONE?O.core&&O.have.length===CK.length:noAsk||IN_CLAUDE,flew=D.some(l=>doneL(l.id)),pre=`<div class="pre">${ALONE?offBox():installBox()}</div>`; /* installing comes first until you've flown a leg, then it moves down */
-return `<div class="hero"><canvas id="globe" aria-label="Globe showing your route"></canvas><h1 class="wm">Brumby's<br>Run</h1>${runner(u?'idle':'happy','bust')}</div>${ready||flew?'':pre}
+return `<div class="hero"><canvas id="globe" aria-label="Globe showing your route"></canvas><h1 class="wm">Brumby's<br>Run</h1>${runner(u?'idle':'happy','bust')}</div>${saveBox()&&`<div class="pre">${saveBox()}</div>`}${ready||flew?'':pre}
 <div class="mis">${u?`<div class="mt">${asset(r[3])}<div><small>Run ${k+1} of ${U.length}: ${esc(fr[0])} to ${esc(r[0])}</small><h2>${esc(r[4])}</h2></div></div><p>"${esc(r[5])}"</p>${dl?`<button class="btn" data-a="test" data-c="${u.c}">${ic(owes(u.c).length?'loop':'crate')}${owes(u.c).length?'Get ready for another try':'Deliver the cargo'}</button>`:`<button class="btn" data-a="node" data-l="${n.id}">${ic('plane')}${flown(u)||k?'Fly the next leg':'Fly the first leg'}</button>`}`:`<h2>Every run delivered</h2><p>"Right round the world. Not bad for a rookie." ${U.every(u=>medal(u.c)===3)?'And a vault full of gold medals.':`You have ${U.filter(u=>medal(u.c)===3).length} of ${U.length} gold medals. Deliver a cargo again to win the rest.`}</p><button class="btn" data-a="exam">${ic('clock')}Take a practice exam</button>`}${due().length>=5?`<button class="btn alt" data-a="due">${ic('loop')}Review ${Math.min(12,due().length)} questions</button>`:''}
-<div class="day"><span>${t>=g?'Daily goal done':`Today: ${t} of ${g} gold`}</span><div class="bar"><i style="width:${Math.min(100,t/g*100)}%"></i></div></div></div>${jobBox()}${!ready&&flew?pre:''}${ready&&ALONE?offBox('margin:12px 14px 0'):''}
+<div class="day"><span>${t>=g?'Daily goal done':`Today: ${t} of ${g} gold`}</span><div class="bar"><i style="width:${Math.min(100,t/g*100)}%"></i></div></div></div>${jobBox()}${backBox()}${!ready&&flew?pre:''}${ready&&ALONE?offBox('margin:12px 14px 0'):''}
 ${U.map((u,k)=>{const[c,d]=COL[k%5],r=RUN[u.c],nx=n,got=S.tests[u.c];
 return `<section class="unit" id="u${u.c}" style="--uc:${c};--ud:${d}"><div class="uh"><div><h2>${k+1}. ${esc(u.u)}</h2><p>${esc(r[4])} to ${esc(r[0])}. ${flown(u)} of ${u.l.length} legs flown</p>${u.us?'<span class="us">American rules, with Australian notes</span>':''}</div><button data-a="read" data-c="${u.c}" aria-label="Read handbook chapter ${u.c}">${ic('book')}</button></div>
 <div class="path"><svg aria-hidden="true"></svg>${u.l.map((l,i)=>{const o=openL(u,i),dn=doneL(l.id),cur=nx&&nx.id===l.id;
@@ -232,7 +272,7 @@ function vBook(){return `<div class="pg"><h1>Handbook</h1><p style="color:var(--
 function vMe(){const s=streak(),d=Array.from({length:7},(_,i)=>back(6-i)),mx=Math.max(S.set.goal,...d.map(k=>S.days[k]||0)),tot=total(),nl=D.filter(l=>doneL(l.id)).length,r=rank(),nr=RANK[r+1],nt=Object.keys(S.tests).length,got=patches();
 const wd=k=>'SMTWTFS'[new Date(k+'T12:00').getDay()],first=new Date(back(27)+'T12:00').getDay();
 const sw=(k,t)=>`<button class="sw" role="switch" aria-checked="${!!S.set[k]}" data-a="set" data-k="${k}"><span>${t}</span><i></i></button>`;
-return `<div class="pg"><div class="rk">${runner('idle')}<div><small>Rank</small><h1>${RANK[r][1]}</h1>${nr?`<div class="bar"><i style="width:${Math.min(100,(tot-RANK[r][0])/(nr[0]-RANK[r][0])*100)}%"></i></div><p>${[tot<nr[0]?`Earn ${(nr[0]-tot).toLocaleString()} more gold`:'',nt<nr[2]?`${tot<nr[0]?'d':'D'}eliver ${plural(nr[2]-nt,'more cargo').replace(/cargos$/,'cargoes')}`:''].filter(Boolean).join(' and ')} to reach ${nr[1]}.</p>`:'<p>Top of the tree.</p>'}</div></div>
+return `<div class="pg">${saveBox()}<div class="rk">${runner('idle')}<div><small>Rank</small><h1>${RANK[r][1]}</h1>${nr?`<div class="bar"><i style="width:${Math.min(100,(tot-RANK[r][0])/(nr[0]-RANK[r][0])*100)}%"></i></div><p>${[tot<nr[0]?`Earn ${(nr[0]-tot).toLocaleString()} more gold`:'',nt<nr[2]?`${tot<nr[0]?'d':'D'}eliver ${plural(nr[2]-nt,'more cargo').replace(/cargos$/,'cargoes')}`:''].filter(Boolean).join(' and ')} to reach ${nr[1]}.</p>`:'<p>Top of the tree.</p>'}</div></div>
 <div class="big"><div><b>${s}</b><small>day streak</small></div><div><b>${best()}</b><small>best streak</small></div><div><b>${nl}</b><small>of ${D.length} legs</small></div></div>
 <p class="rest">${ic('swag')}<span><b>${plural(restLeft(),'rest day')} in hand.</b> You earn one for every 7 days of streak, up to two. If you miss a day, it's used for you.</span></p>
 ${installBox(1)}${offBox()}<div class="box"><h2>The vault</h2><p>${Object.keys(S.tests).length} of ${U.length} cargoes delivered. 80% wins bronze and 90% wins silver. For gold, get 100% and make two good calls in the same delivery.</p><div class="vault">${U.map(u=>{const k=RUN[u.c],on=S.tests[u.c];return `<div class="${on?'on':''}">${asset(k[3],!on)}${on?`<em style="color:${MC[medal(u.c)]}" title="${MEDAL[medal(u.c)]} medal">${ic('medal')}</em>`:''}<span>${esc(k[4])}${on?`<span class="vh">, ${MEDAL[medal(u.c)].toLowerCase()} medal</span>`:''}</span></div>`}).join('')}</div></div>
@@ -240,9 +280,11 @@ ${installBox(1)}${offBox()}<div class="box"><h2>The vault</h2><p>${Object.keys(S
 <div class="box"><h2>This week</h2><div class="bars">${d.map(k=>`<div><span>${S.days[k]||''}</span><i style="height:${(S.days[k]||0)/mx*78}px"></i><span>${wd(k)}</span></div>`).join('')}</div></div>
 <div class="box"><h2>Last four weeks</h2><div class="cal">${'<span></span>'.repeat(first)}${Array.from({length:28},(_,i)=>back(27-i)).map(k=>`<i class="${S.days[k]?'on':S.rest[k]?'rs':''} ${k===dk()?'td':''}">${+k.slice(8)}</i>`).join('')}</div></div>
 <div class="box"><h2>Daily goal</h2><div class="seg">${[100,200,400].map(g=>`<button data-a="goal" data-g="${g}" aria-pressed="${S.set.goal===g}">${g}</button>`).join('')}</div><p>A clean leg is worth about 80 gold.</p></div>
+${IN_CLAUDE?'':`<div class="box"><h2>Daily reminder</h2><p>Put a repeating reminder in your calendar, so your streak doesn't slip your mind.</p><label class="tm"><span>Remind me at</span><input type="time" id="rt" value="19:00" required></label><button class="btn alt" data-a="gcal">Add to Google Calendar</button><button class="btn alt" data-a="ics">Use another calendar</button></div>`}
 <div class="box"><h2>Settings</h2>${sw('snd','Sounds')}${sw('hearts','Cargo damage (mistakes cost you)')}${sw('open','Unlock every leg')}</div>
-<div class="box"><h2>Move your progress</h2><p>${IN_CLAUDE?'Copy a code here, then load it in the app on your phone.':'Progress is kept on this phone. Copy a code now and then as a backup, or to move to a new phone.'}</p><button class="btn alt" data-a="copy">Copy my progress code</button><button class="btn alt" data-a="load">Load a progress code</button></div>
-${SUPPORT?`<a class="btn alt" href="${esc(SUPPORT)}" target="_blank" rel="noopener">Shout Brumby a cold drink</a>`:''}<button class="btn alt" data-a="reset" style="color:var(--no)">Start over</button></div>`}
+<div class="box"><h2>Back up or move your progress</h2><p>${IN_CLAUDE?'Copy a code here, then load it in the app on your phone.':`Your progress is only on this phone. Save a backup now and then, or to move to a new phone. <b>${get(BK)?.d?`Last backup: ${ago(get(BK).d)}.`:'Not backed up yet.'}</b>`}</p>${IN_CLAUDE?'':'<button class="btn alt" data-a="backup">Save a backup file</button>'}<button class="btn alt" data-a="copy">Copy my progress code</button><button class="btn alt" data-a="load">Load a backup or code</button></div>
+<div class="box"><h2>Something not right?</h2><p>If a question looks wrong or the app plays up, let us know.${ver?` You have version ${ver}.`:''}</p><button class="btn alt" data-a="report">Report a problem</button></div>
+${SUPPORT?`<a class="btn alt" href="${esc(SUPPORT)}" target="_blank" rel="noopener">Shout Brumby a cold drink</a>`:''}${before()?`<div class="box"><h2>Your old progress</h2><p>You started over on ${onDay(before().t)}. What you had before is kept until ${onDay(before().t+KEEP*DAY)}.</p><button class="btn alt" data-a="unwipe">Bring it back</button></div>`:''}<button class="btn alt" data-a="reset" style="color:var(--no)">Start over</button></div>`}
 async function squash(t){const s=new Blob([t]).stream().pipeThrough(new CompressionStream('deflate-raw'));const b=new Uint8Array(await new Response(s).arrayBuffer());let o='';for(const c of b)o+=String.fromCharCode(c);return 'BR1.'+btoa(o)}
 async function unsquash(c){c=c.trim();if(!c.startsWith('BR1.'))throw Error('code');const b=Uint8Array.from(atob(c.slice(4).replace(/\s/g,'')),x=>x.charCodeAt(0));return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}
 
@@ -312,7 +354,7 @@ function grade(ok,pass){const x=cur,first=!L.seen[x.i];L.lock=1;L.last=ok||pass;
   L.seen[x.i]=1;save();
   const good=ok||pass;
   $('#lesson .lf').className='lf pop '+(good?'ok':'no');
-  $('#lesson .lf').innerHTML=`<h3>${ic(good?'tick':'x')}${ok?say('ok'):pass?'All matched':say('no')}</h3>${good?'':`<p><b>Answer:</b> ${esc(answer(x))}</p>`}${x.m==='load'?`<p>${esc(DRILLS.loading.report(x,pick))}</p>`:''}${why(x)}${x.p&&x.k!=='m'&&!x.gl?`<button class="pgl" data-a="page" data-p="${x.p}">See page ${x.p}</button>`:''}${oz(x)}<button class="btn" data-a="cont" style="--c:var(--${good?'ok':'no'});--d:var(--${good?'okd':'nod'})">Continue</button>`;
+  $('#lesson .lf').innerHTML=`<h3>${ic(good?'tick':'x')}${ok?say('ok'):pass?'All matched':say('no')}</h3>${good?'':`<p><b>Answer:</b> ${esc(answer(x))}</p>`}${x.m==='load'?`<p>${esc(DRILLS.loading.report(x,pick))}</p>`:''}${why(x)}${oz(x)}<div class="pgr">${x.p&&x.k!=='m'&&!x.gl?`<button class="pgl" data-a="page" data-p="${x.p}">See page ${x.p}</button>`:''}<button class="pgl" data-a="report">Report this</button></div><button class="btn" data-a="cont" style="--c:var(--${good?'ok':'no'});--d:var(--${good?'okd':'nod'})">Continue</button>`;
   $('#lesson .lf .btn').focus({preventScroll:true})}
 function cont(){const x=L.q.shift();const good=x.k==='t'||L.last;L.lock=0;if(good||L.kind==='test')L.done++;else{L.redo=1;L.q.push(prep(x))}step()}
 function combo(t){$$('.combo').forEach(e=>e.remove());const e=document.createElement('div');e.className='combo';e.textContent=t;$('#app').append(e);setTimeout(()=>e.remove(),1300)}
@@ -347,12 +389,12 @@ function examEnd(){if(L.over)return;L.over=1;clearInterval(clk);const n=L.n,p=Ma
   ${L.bad.length?`<div class="box"><h2>What you missed</h2>${L.bad.map(m=>`<div class="ms"><b>${esc(m.q)}</b>${m.c?`<p class="code">${esc(m.c)}</p>`:''}<p class="an">${esc(m.a)}</p>${m.w}</div>`).join('')}</div>`:''}<p style="color:var(--soft);font-size:14.5px">These questions come from an American handbook. It's good practice, but it isn't a CASA or FAA exam, and passing here doesn't mean you'd pass one.</p></div>
   <div class="lf">${L.miss.length?'<button class="btn" data-a="missed">Go over the ones I missed</button>':''}<button class="btn ${L.miss.length?'alt':''}" data-a="close">Done</button></div>`;Flight.mount($('#lesson .fly'));if(ok)Flight.go(1)}
 function noHearts(){$('#lesson').innerHTML=top()+`<div class="lb end pop">${runner('sad')}<h1>Cargo's wrecked</h1><p>One crate gets patched up every 10 minutes. A short review fixes one now.</p></div><div class="lf"><button class="btn" data-a="earn">Review to fix a crate</button><button class="btn alt" data-a="nohearts">Turn damage off and keep going</button><button class="btn alt" data-a="close">Stop for now</button></div>`;lift()}
-function close(){clearInterval(clk);Flight.close();L=null;cur=null;$('#lesson').classList.remove('on');$('#lesson').innerHTML='';draw(true);if(wait){wait=0;hello()}}
+function close(){clearInterval(clk);Flight.close();L=null;cur=null;$('#lesson').classList.remove('on');$('#lesson').innerHTML='';draw(true);if(wait){wait=0;hello()}else if(noSave&&!docRef&&!told){told=1;sheet(saveBox()+'<button class="btn alt" data-a="shut">OK</button>')}}
 const reviewSet=()=>{const d=due();const a=d.length?d:shuf(Object.keys(S.srs).filter(item));return a.slice(0,12).map(item)};
 
 /* ---------- sheets and handbook pages ---------- */
 function sheet(h){$('#sheet').innerHTML='<div class="pop">'+h+'</div>';$('#sheet').classList.add('on');$('#sheet button')?.focus({preventScroll:true})}
-const shut=()=>$('#sheet').classList.remove('on');
+const shut=()=>{$('#sheet').classList.remove('on');if(broke){broke=0;try{L?close():draw(true)}catch{location.reload()}}}; /* after an error, go back to somewhere that works */
 let pn=16,pz=1;
 function page(n){pn=Math.max(16,Math.min(476,n));const l=labOf(pn),c=l.split('-')[0],me=pn;$('#page').classList.add('on');
   $('#page').innerHTML=`<div class="pt"><button data-a="pclose" aria-label="Close page">${ic('x')}</button><b>${/\d/.test(c)?'':'Appendix '}${l}: ${CH[c]}</b><button data-a="pzoom" aria-label="Zoom">${ic('zoom')}</button></div><div id="pscr"><p id="pw">Getting ${/\d/.test(c)?'chapter':'appendix'} ${c} (${mb(PK.book[c].reduce((a,b)=>a+b[1],0))})</p><span style="width:${pz*100}%"><img alt="Handbook page ${l}"></span></div><div class="pb"><button class="btn alt" data-a="pprev" ${pn<=16?'disabled':''}>${ic('l')}Back</button><button class="btn" data-a="pnext" ${pn>=476?'disabled':''}>Next${ic('r')}</button></div>`;
@@ -393,25 +435,40 @@ check(){check()},cont(){cont()},close(){close()},shut(){shut()},
 quit(){if(L&&!L.over&&L.done)sheet('<h2>Turn back now?</h2><p>'+(/^(drill|duel|exam)$/.test(L.kind)?'This one':'Your answers are saved for review, but this one')+' won\'t count.</p><button class="btn" data-a="shut">Keep going</button><button class="btn alt" data-a="leave">Leave</button>');else close()},leave(){shut();close()},
 earn(){const r=reviewSet().slice(0,6);if(r.length)start('review',r);else close()},nohearts(){S.set.hearts=0;S.set.t=now();save();step()},
 set(e){const k=e.dataset.k;S.set[k]=S.set[k]?0:1;S.set.t=now();save();draw(true)},goal(e){S.set.goal=+e.dataset.g;S.set.t=now();save();draw(true)},
-reset(){sheet('<h2>Start over?</h2><p>This clears your legs, streak, gold, hangar and vault. It can\'t be undone.</p><button class="btn" data-a="shut">Keep my progress</button><button class="btn alt" data-a="wipe" style="color:var(--no)">Clear everything</button>')},install(){askInstall?.prompt();askInstall=null;draw(true)},noask(){noAsk=1;try{localStorage.setItem('brumby-noask','1')}catch{}draw(true)},
-async copy(b){try{const c=await squash(JSON.stringify(S));await navigator.clipboard.writeText(c);b.textContent='Copied. Paste it somewhere safe'}catch{try{const c=await squash(JSON.stringify(S));sheet(`<h2>Your progress code</h2><textarea id="pcode" rows="6" readonly aria-label="Progress code">${esc(c)}</textarea><p>Press and hold the text to copy it.</p><button class="btn" data-a="shut">Done</button>`);$('#pcode').select()}catch{b.textContent='Couldn\'t make a code on this phone'}}},
-load(){sheet('<h2>Load a progress code</h2><p>This adds to what you already have. Nothing is lost.</p><textarea id="pcode" rows="6" placeholder="Paste your code here" aria-label="Progress code"></textarea><p id="perr" role="status"></p><button class="btn" data-a="doload">Load it</button><button class="btn alt" data-a="shut">Cancel</button>')},
+reset(){sheet('<h2>Start over?</h2><p>This clears your legs, streak, gold, hangar and vault. You can bring them back for '+KEEP+' days, under Me.</p><button class="btn" data-a="shut">Keep my progress</button><button class="btn alt" data-a="wipe" style="color:var(--no)">Clear everything</button>')},install(){askInstall?.prompt();askInstall=null;draw(true)},noask(){noAsk=1;try{localStorage.setItem('brumby-noask','1')}catch{}draw(true)},
+async copy(b){try{const c=await squash(JSON.stringify(S));await navigator.clipboard.writeText(c);backed();b.textContent='Copied. Paste it somewhere safe'}catch{try{const c=await squash(JSON.stringify(S));sheet(`<h2>Your progress code</h2><textarea id="pcode" rows="6" readonly aria-label="Progress code">${esc(c)}</textarea><p>Press and hold the text to copy it.</p><button class="btn" data-a="shut">Done</button>`);$('#pcode').select()}catch{b.textContent='Couldn\'t make a code on this phone'}}},
+load(){sheet('<h2>Load your progress</h2><p>This adds to what you already have. Nothing is lost.</p><label class="btn alt">Choose a backup file<input type="file" id="pfile" class="vh" accept=".txt,text/plain"></label><textarea id="pcode" rows="6" placeholder="Or paste your code here" aria-label="Progress code"></textarea><p id="perr" role="status"></p><button class="btn" data-a="doload">Load it</button><button class="btn alt" data-a="shut">Cancel</button>')},
 async doload(){try{const o=norm(await unsquash($('#pcode').value));o.ep=S.ep;S=merge(S,o);save();shut();draw()}catch{$('#perr').textContent='That code doesn\'t look right. Copy the whole thing, starting with BR1.'}},
 offline(){offSave()},
+async backup(){if(await give(`brumby-progress-${dk()}.txt`,'text/plain',await squash(JSON.stringify(S)))){backed();draw(true);sheet('<h2>Backed up</h2><p>Keep that file off this phone, like in Drive or an email to yourself. To use it, open the app on any phone, go to Me and tap Load a backup or code.</p><button class="btn" data-a="shut">Good to go</button>')}},
+nobackup(){put(BK,{...get(BK),n:legs()});draw(true)},
+gcal(){const r=daily($('#rt').value||'19:00'),q=new URLSearchParams({action:'TEMPLATE',text:r.t,dates:`${r.from}/${r.to}`,details:r.url,recur:'RRULE:FREQ=DAILY',ctz:Intl.DateTimeFormat().resolvedOptions().timeZone});window.open('https://calendar.google.com/calendar/render?'+q,'_blank','noopener')},
+/* the same UID every time, so picking a new time moves the reminder instead of adding a second one */
+async ics(){const r=daily($('#rt').value||'19:00'),z=new Date().toISOString().replace(/[-:]|\.\d+/g,'');await give('brumby-reminder.ics','text/calendar',['BEGIN:VCALENDAR','VERSION:2.0',"PRODID:-//Brumby's Run//Reminder//EN",'BEGIN:VEVENT','UID:daily@brumbys-run','DTSTAMP:'+z,'DTSTART:'+r.from,'DTEND:'+r.to,'RRULE:FREQ=DAILY','SUMMARY:'+r.t,'DESCRIPTION:'+r.url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+r.t,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].map(l=>l.replace(/(.{70})(?=.)/g,'$1\r\n ')).join('\r\n')+'\r\n')},
+again(){draw()},restart(){location.reload()},later(){strip(0)},
+report(){const x=L&&!L.over?cur:null;let q='';try{if(x)q=[x.q,x.sub,x.code,x.k==='t'?x.t:x.k==='m'?'Matching pairs: '+x.m.map(m=>m[0]).join(', '):x.k==='d'?x.b:`Marked right: ${answer(x)}`].filter(Boolean).join(' | ')}catch{}
+  rep=[x?`Question ${x.i}${x.g?` (${x.g})`:''}: ${q}`:`Screen: ${tab}`,`Version ${ver||'not known'}, ${ALONE?'installed':'in a browser'}`,UA.slice(0,200),...BUGS];
+  sheet(`<h2>${x?'Report this question':'Report a problem'}</h2>${x?.q?`<p>"${esc(x.q)}"</p>`:''}<textarea id="rp" rows="4" aria-label="What's wrong?" placeholder="What's wrong?"></textarea><p>Send it to whoever shared the app with you, or post it on GitHub, where anyone can see it. Your app version, type of phone and any errors go with it. Nothing about your progress does.</p><button class="btn" data-a="sendrep">Send it</button><button class="btn alt" data-a="gitrep">Post it on GitHub</button><button class="btn alt" data-a="shut">Not now</button>`)},
+async sendrep(b){const text=repText();try{if(navigator.share)await navigator.share({title:"Brumby's Run: a problem",text});else{await navigator.clipboard.writeText(text);b.textContent='Copied. Paste it in a message';return}shut()}catch(e){if(e?.name!=='AbortError')sheet(`<h2>Your report</h2><textarea rows="8" readonly aria-label="Your report">${esc(text)}</textarea><p>Press and hold the text to copy it.</p><button class="btn" data-a="shut">Done</button>`)}},
+gitrep(){const text=repText();window.open(`${REPO}/issues/new?`+new URLSearchParams({title:(($('#rp')?.value||'').trim().split('\n')[0]||'Something isn\'t right').slice(0,80),body:text.slice(0,3000)}),'_blank','noopener');shut()},
+unwipe(){const o=before();if(o){const s=norm(o.s);s.ep=S.ep;S=merge(S,s);save();put(OLD)}draw();sheet('<h2>It\'s all back</h2><p>Your old progress has been added to what you\'ve done since.</p><button class="btn" data-a="shut">Good on you</button>')},
 async addr(b){const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);b.textContent='Copied. Now paste it in Chrome'}catch{sheet(`<h2>The address</h2><p style="user-select:all;-webkit-user-select:all">${esc(u)}</p><p>Press and hold it to copy.</p><button class="btn" data-a="shut">Done</button>`)}},
-wipe(){const set=S.set;S=fresh();S.ep=now();S.hi=1;S.set=set;save();shut();draw()}};
-document.addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(z)return tapZone(z);const b=e.target.closest('button');if(e.target.id==='sheet')return shut();if(!b||b.disabled)return;
+wipe(){const set=S.set,o=before();if(o)o.s.ep=S.ep;if(!put(OLD,{t:now(),s:o?merge(o.s,S):S}))return sheet('<h2>Nothing was cleared</h2><p>Your phone wouldn\'t keep a copy of your progress first. It may be out of space.</p><button class="btn" data-a="shut">OK</button>');put(BK);S=fresh();S.ep=now();S.hi=1;S.set=set;save();shut();draw()}};
+let rep=[];const repText=()=>[($('#rp')?.value||'').trim()||'(nothing typed)','',...rep].join('\n'),backed=()=>put(BK,{d:dk(),n:legs()});
+document.addEventListener('click',safe(e=>{const z=e.target.closest('[data-z]');if(z)return tapZone(z);const b=e.target.closest('button');if(e.target.id==='sheet')return shut();if(!b||b.disabled)return;
   if(b.dataset.l!=null&&b.dataset.b!=null)return putCrate(b);
-  if(b.dataset.go){tab=b.dataset.go;return draw()}if(b.dataset.a)return A[b.dataset.a](b);if(b.classList.contains('op'))choose(b)});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='wq')words(t.value);if(t.id==='num')$('#chk').disabled=typed()===null;if(t.id==='sld'&&!L.lock){pick=+t.value;const d=DRILLS[cur.g];$('#dgw').innerHTML=d.draw(cur,pick);$('#slo').textContent=d.label(pick)}});
-document.addEventListener('keydown',e=>{const z=e.target.closest?.('[data-z]');if(z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return tapZone(z)}if(e.key==='Escape'){if($('#sheet').classList.contains('on'))shut();else if($('#page').classList.contains('on'))A.pclose()}
+  if(b.dataset.go){tab=b.dataset.go;return draw()}if(b.dataset.a)return void A[b.dataset.a](b)?.catch?.(oops);if(b.classList.contains('op'))choose(b)}));
+document.addEventListener('change',e=>{const f=e.target.id==='pfile'&&e.target.files[0];if(f)f.text().then(t=>{$('#pcode').value=t.trim();return A.doload()}).catch(oops)});
+document.addEventListener('input',safe(e=>{const t=e.target;if(t.id==='wq')words(t.value);if(t.id==='num')$('#chk').disabled=typed()===null;if(t.id==='sld'&&!L.lock){pick=+t.value;const d=DRILLS[cur.g];$('#dgw').innerHTML=d.draw(cur,pick);$('#slo').textContent=d.label(pick)}}));
+document.addEventListener('keydown',safe(e=>{const z=e.target.closest?.('[data-z]');if(z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return tapZone(z)}if(e.key==='Escape'){if($('#sheet').classList.contains('on'))shut();else if($('#page').classList.contains('on'))A.pclose()}
   if($('#page').classList.contains('on')){if(e.key==='ArrowRight')page(pn+1);if(e.key==='ArrowLeft')page(pn-1);return}
-  if(L&&!$('#sheet').classList.contains('on')&&/^[1-6]$/.test(e.key)&&e.target.tagName!=='INPUT')$$('.lb .op')[e.key-1]?.click();if(L&&e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!$('#sheet').classList.contains('on')){e.preventDefault();$('#lesson .lf .btn:not(:disabled)')?.click()}});
+  if(L&&!$('#sheet').classList.contains('on')&&/^[1-6]$/.test(e.key)&&e.target.tagName!=='INPUT')$$('.lb .op')[e.key-1]?.click();if(L&&e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!$('#sheet').classList.contains('on')){e.preventDefault();$('#lesson .lf .btn:not(:disabled)')?.click()}}));
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tab==='learn'){tracks();Globe.resize()}},150)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)push();else wake()});
 /* a new day changes the goal, the jobs and what's due. The library has none of those, so leave a search alone */
-function wake(){if(L||!D.length)return;if(useRest()||drawn!==dk()&&tab!=='lib')draw(true);else hud()}
+function wake(){if(L||!D.length)return;const other=sync();if(useRest()||other&&tab!=='lib'||drawn!==dk()&&tab!=='lib')draw(true);else hud()}
 setInterval(wake,60e3);
+addEventListener('storage',e=>{if(e.key===KEY&&D.length&&sync()&&!L)tab==='lib'?hud():draw(true)}); /* the other window just saved */
 
 /* ---------- boot ---------- */
 /* a link from a mate: ten question numbers and a score, nothing about who sent it */
@@ -427,17 +484,16 @@ function hello(){if(duel){duel.q=[...new Set(duel.q)].filter(i=>IX.has(i));if(du
   const r=useRest();if(r){draw(true);sheet(`<h2>Your streak's safe</h2><p>You missed ${r===1?'a day':'two days'}, so I used ${plural(r,'rest day')}. ${streak()} days and counting.</p><button class="btn" data-a="shut">Good on you</button>`)}}
 async function boot(h){try{const[a,g,pk,st]=await Promise.all(['lessons.json','glossary.json','packs.json','stories.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()})));
   PK=pk;D=a;ST=st;W=g.sort((x,y)=>x.t.localeCompare(y.t,'en',{sensitivity:'base'}));for(const l of D){let u=uOf(l.c);if(!u)U.push(u={c:l.c,u:l.u,d:l.d,us:l.us,l:[]});u.l.push(l);LX.set(l.id,l);for(const x of l.x)if(x.k!=='t'){IX.set(x.i,x);IXC.set(x.i,l.c);IXL.set(x.i,l.id)}}
-  if(canSW){O.core=navigator.serviceWorker.controller?1:O.core;await Promise.race([offScan(),new Promise(r=>setTimeout(r,500))])}
+  if(!before())put(OLD);if(canSW){O.core=navigator.serviceWorker.controller?1:O.core;await version();await Promise.race([offScan(),new Promise(r=>setTimeout(r,500))])}
   if(h?.tab)tab=h.tab;draw();if(h?.L){L=h.L;L.lock=0;$('#lesson').classList.add('on');fly();if(L.kind==='exam')tick();L.over?finishBack():step()}else hello();
   offScan().then(offAuto);connect()}
-  catch(e){console.error(e);$('#view').innerHTML='<div class="pg"><h1>Couldn\'t load the lessons</h1><p>Check your connection, then try again.</p><button class="btn" id="again">Try again</button></div>';$('#again').onclick=()=>boot()}}
+  catch(e){if(U.length)return oops(e);note(e);console.error(e);$('#view').innerHTML='<div class="pg"><h1>Couldn\'t load the lessons</h1><p>Check your connection, then try again.</p><button class="btn" id="again">Try again</button></div>';$('#again').onclick=()=>boot()}}
 const finishBack=()=>close();
 /* installing, offline use and the phone's back button: only on its own site */
 const canSW=!IN_CLAUDE&&'serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost');
-if(canSW){const had=!!navigator.serviceWorker.controller;coreOn();
-  addEventListener('online',offAuto);document.addEventListener('visibilitychange',()=>{if(!document.hidden)offAuto()});
-  /* a new version has arrived: show it straight away, unless a leg, page or message is open */
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!L&&!$('#sheet').classList.contains('on')&&!$('#page').classList.contains('on'))location.reload()})}
+if(canSW){let had=!!navigator.serviceWorker.controller;coreOn(); /* the very first one to take over isn't an update */
+  addEventListener('online',offAuto);document.addEventListener('visibilitychange',()=>{if(!document.hidden){offAuto();look()}});setInterval(look,18e5);
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)landed();had=true})}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e;if(!L&&D.length&&tab==='learn')draw(true)});
 addEventListener('appinstalled',()=>{askInstall=null;A.noask();offSave();sheet('<h2>Installing</h2><p>Brumby\'s Run will show up with your other apps. That can take a minute. Open it from there.</p><button class="btn" data-a="shut">Got it</button>')});
 if(!IN_CLAUDE){history.replaceState({b:0},'',location.pathname+location.search);history.pushState({b:1},'');addEventListener('hashchange',linked);addEventListener('popstate',()=>{if(linked())return;let stay=1;

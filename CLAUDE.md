@@ -7,14 +7,15 @@ An offline pilot-theory game that installs on a phone. Plain HTML, CSS and JavaS
 - When the work is done and the checks below pass, always merge it to `main` and push. No pull request is needed unless the owner asks for one.
 - `main` is the live site. GitHub Pages publishes it to https://heatrades-creator.github.io/Brumby/ within a few minutes, so never merge anything untested.
 - If `main` has moved on, merge it into your branch and test again first. Never force-push `main`.
-- After merging, check that the site published and still opens.
+- After merging, check that the site published and still opens. GitHub does this too: open **Actions**, then **Check the game**. Its **live** job goes green once every file on the live site matches.
 
 ## Before merging
 
 1. Run `node tools/check.js`. It must say "All good."
-2. Run `python3 -m http.server`, open the game in a browser at phone size (390 wide, and 320 for small phones), and play what you changed. There should be no errors in the console.
-3. If any file the app loads has changed, raise the number in `CORE` at the top of `sw.js`, or phones will keep the old version. Raise it once per merge.
+2. Run `node tools/play.js shots`. It plays the game at 390 and 320 wide and tries what has gone wrong before. It must say "All good." Then look at the pictures in `shots` and play what you changed yourself.
+3. If any file the app loads has changed, raise the number in `CORE` at the top of `sw.js`, or phones will keep the old version. Raise it once per merge. `check.js` tells you if you forgot.
 4. If you added a file the app loads, add it to `FILES` in `sw.js`. If it's a script, also add it to `index.html` before `app.js`.
+5. When you fix a fault, add a check for it to `tools/play.js` or `tools/check.js`, so it can't come back.
 
 ## Rules that are easy to break
 
@@ -24,6 +25,10 @@ An offline pilot-theory game that installs on a phone. Plain HTML, CSS and JavaS
 - **Review.** A question only moves up when it's due. The one exception is putting a mistake right. Don't make it possible to master a question in a day.
 - **Fonts.** The font files only hold basic Latin letters and a few symbols. Arrows, ticks and emoji won't show properly, so draw them as icons in `art.js`.
 - **Offline.** Don't load anything from another website.
+- **Updates arrive whole.** `sw.js` never swaps one saved file for a newer one. The files only work as a set, and half an update stops the game opening in flight mode.
+- **Two windows share one save.** The installed app and a browser tab can both be open. Save with `save()`, never straight to `localStorage`, or one wipes out the other.
+- **Say when something fails.** Don't swallow an error. Pass it to `note()`, or `oops()` if someone's waiting on it. Never tell people something is saved when it might not be.
+- **Reports are public.** A problem report can be posted on GitHub, so it never includes progress or anything about the person.
 
 ## Reference books
 
