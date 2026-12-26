@@ -1,8 +1,8 @@
 /* Makes the app installable and lets it work without internet.
    Lessons and pictures are saved when the app is installed. Handbook pages are saved by app.js once it's installed, or as they're opened.
    Raise the number in CORE when the app changes, so phones pick up the new version the next time they open it. */
-const CORE='brumby-core-2', BOOK='brumby-book-1';
-const FILES=['./','index.html','app.js','art.js','globe.js','lessons.json','glossary.json','packs.json','world.json','app.webmanifest',
+const CORE='brumby-core-3', BOOK='brumby-book-1';
+const FILES=['./','index.html','app.js','art.js','globe.js','drills.js','hangar.js','flight.js','lessons.json','stories.json','glossary.json','packs.json','world.json','app.webmanifest',
 'barlow-500.woff','barlow-700.woff','barlow-condensed-700.woff','saira-stencil.woff','icon-192.png','icon-512.png',
 ...[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(n=>`pics-${n}.bin`)];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CORE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});

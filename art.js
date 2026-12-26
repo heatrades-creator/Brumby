@@ -2,10 +2,18 @@
 const ART=(()=>{
 let uid=0;
 /* Brumby: mullet, moustache, mirrored aviators, headset, gum leaf. mood: idle | happy | sad */
-function runner(m='idle',cls='b'){const k='r'+(++uid),up=m==='happy',sad=m==='sad';
+let look={};
+const HATS={cap:'<path d="M58 58C58 14 86-4 122-4s64 18 62 62c-20-14-104-14-126 0z" fill="#d8432f"/><path d="M88 6c10-7 56-7 66 0l-4 42q-29-6-58 0z" fill="#fdf1e0"/><path d="M50 60c30-18 112-18 142 0 6 6 2 12-6 10-36-12-94-12-130 0-8 2-12-4-6-10z" fill="#a92e20"/><path d="M121 14l3 7 8 .8-6 5 2 8-7-4.200-7 4.200 2-8-6-5 8-.8z" fill="#d8432f"/>',
+beanie:'<path d="M60 50C58 6 88-8 122-8s64 14 60 58z" fill="#2d64a8"/><path d="M84 46c-4-28 4-44 14-52M121 46V-8M158 46c4-28-4-44-14-52" stroke="#1b427a" stroke-width="4" fill="none"/><rect x="54" y="42" width="134" height="20" rx="10" fill="#ffc25a"/><circle cx="121" cy="-12" r="13" fill="#fdf1e0"/>',
+akubra:'<path d="M68 44C66 2 80-20 100-18c8 1 14 6 21 6s13-5 21-6c20-2 34 20 32 62z" fill="#a4774a"/><path d="M121-12c6 0 13-5 21-6 20-2 34 20 32 62h-30c4-24-4-44-23-56z" fill="#7f5626"/><path d="M68 30q53 14 106 0v16q-53 12-106 0z" fill="#2a1230"/><path d="M14 38c26 8 46 6 54 4 34 10 72 10 106 0 8 2 28 4 54-4-6 24-44 32-107 32S20 62 14 38z" fill="#a4774a"/><path d="M14 38c26 34 188 34 214 0-6 24-44 32-107 32S20 62 14 38z" fill="#7f5626"/>',
+flyer:'<path d="M58 118C46 34 74-2 121-2s75 36 63 120l-16-6c2-30 0-48-8-62H82c-8 14-10 32-8 62z" fill="#8a5528"/><path d="M121-2v50M82 50h78" stroke="#5f3816" stroke-width="3"/><path d="M66 24h110v22H66z" fill="#2a2331"/><rect x="70" y="16" width="48" height="36" rx="15" fill="#7fc4e8" stroke="#c4851a" stroke-width="5"/><rect x="124" y="16" width="48" height="36" rx="15" fill="#7fc4e8" stroke="#c4851a" stroke-width="5"/><path d="M80 38l14-14M134 38l14-14" stroke="#fff" stroke-width="4" opacity=".7"/>',
+crown:'<path d="M66 44l-8-54 30 22 33-34 33 34 30-22-8 54q-55 14-110 0z" fill="#f0b33c"/><path d="M121-22l33 34 30-22-8 54q-27 7-55 7z" fill="#c4851a"/><path d="M66 34q55 14 110 0v12q-55 14-110 0z" fill="#ffd97a"/><circle cx="121" cy="22" r="8" fill="#e85a8a"/><circle cx="88" cy="24" r="5" fill="#38b6a6"/><circle cx="154" cy="24" r="5" fill="#38b6a6"/>'};
+/* what he's wearing comes from the hangar: {hat, shades:[4 colours], jacket:[3 colours]} */
+const wear=o=>{look=o||{}};
+function runner(m='idle',cls='b',lk=look){const k='r'+(++uid),up=m==='happy',sad=m==='sad',sc=lk.shades||['#2b1b4a','#c2452d','#ffc25a','#3a1716'],jc=lk.jacket||['#3f9c8c','#1c5f59','#174f4b'];
 return `<svg class="${cls}" viewBox="0 0 240 250" aria-hidden="true"><defs>
-<linearGradient id="${k}l" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#2b1b4a"/><stop offset=".46" stop-color="#c2452d"/><stop offset=".54" stop-color="#ffc25a"/><stop offset=".6" stop-color="#7a2f1c"/><stop offset="1" stop-color="#3a1716"/></linearGradient>
-<linearGradient id="${k}j" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3f9c8c"/><stop offset="1" stop-color="#1c5f59"/></linearGradient>
+<linearGradient id="${k}l" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="${sc[0]}"/><stop offset=".46" stop-color="${sc[1]}"/><stop offset=".54" stop-color="${sc[2]}"/><stop offset=".6" stop-color="${sc[1]}"/><stop offset="1" stop-color="${sc[3]}"/></linearGradient>
+<linearGradient id="${k}j" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${jc[0]}"/><stop offset="1" stop-color="${jc[1]}"/></linearGradient>
 <linearGradient id="${k}s" x1="0" y1="0" x2="1" y2=".7"><stop stop-color="#eab07c"/><stop offset=".62" stop-color="#d48d58"/><stop offset="1" stop-color="#b16d3f"/></linearGradient>
 <linearGradient id="${k}h" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e3b76c"/><stop offset="1" stop-color="#9a6a30"/></linearGradient>
 <clipPath id="${k}f"><path d="M74 78c0-34 20-50 47-50s47 16 47 50v36c0 28-22 54-47 54s-47-26-47-54z"/></clipPath></defs>
@@ -13,7 +21,7 @@ return `<svg class="${cls}" viewBox="0 0 240 250" aria-hidden="true"><defs>
 <path d="M60 120c-4 20-6 34-16 50 10 4 24 2 34-4zM182 120c4 20 6 34 16 50-10 4-24 2-34-4z" fill="#9a6a30"/>
 <path d="M96 146h50v34c0 14-50 14-50 0z" fill="#b16d3f"/><path d="M96 152c14 18 36 18 50 0v14c-14 14-36 14-50 0z" fill="#8f5530"/>
 <path d="M8 250c2-42 22-62 62-70l51 30 51-30c40 8 60 28 62 70z" fill="url(#${k}j)"/>
-<path d="M172 180c40 8 60 28 62 70h-46c2-26-4-50-16-70z" fill="#174f4b"/>
+<path d="M172 180c40 8 60 28 62 70h-46c2-26-4-50-16-70z" fill="${jc[2]}"/>
 <path d="M88 176l33 40 33-40 6 74H82z" fill="#20294a"/><path d="M121 216l33-40 6 74h-39z" fill="#171e38"/><path d="M96 178c10 20 40 20 50 0l-4 14c-10 14-32 14-42 0z" fill="#c98351"/>
 <path d="M121 212v38" stroke="#141a30" stroke-width="2"/>
 <path d="M92 160c-14 2-32 10-36 20-2 6 4 8 4 12-2 6 4 8 6 12 0 6 6 6 9 10 2 5 8 4 11 8 4 6 10 6 13 12l16-4c4-20-16-36-23-70z" fill="#f4e6cc"/><path d="M150 160c14 2 32 10 36 20 2 6-4 8-4 12 2 6-4 8-6 12 0 6-6 6-9 10-2 5-8 4-11 8-4 6-10 6-13 12l-16-4c4-20 16-36 23-70z" fill="#d8c09a"/>
@@ -35,7 +43,7 @@ return `<svg class="${cls}" viewBox="0 0 240 250" aria-hidden="true"><defs>
 ${up?'<path d="M96 138q25 6 50 0c-2 20-14 26-25 26s-23-6-25-26z" fill="#5d1f1a"/><path d="M98 140q23 5 46 0l-2 8q-21 4-42 0z" fill="#fff"/><path d="M128 148.500l7-1.100-.9 6-5.200.6z" fill="#f0b33c"/><path d="M108 158q13-7 26 0-13 8-26 0z" fill="#d2574a"/>'
 :sad?'<path d="M104 152q17-9 34 0" stroke="#6d3220" stroke-width="4.500" fill="none" stroke-linecap="round"/>':'<path d="M102 148q22 6 40-5" stroke="#6d3220" stroke-width="4.500" fill="none" stroke-linecap="round"/>'}
 <path d="M121 126c-12-4-26 0-32 10-3 6-3 12-6 17 9 0 16-4 20-10 6 2 13 0 18-4 5 4 12 6 18 4 4 6 11 10 20 10-3-5-3-11-6-17-6-10-20-14-32-10z" fill="#9a6a30"/><path d="M121 129c-10-3-20 0-26 8M127 129c8-2 18 1 23 9" stroke="#d9a85c" stroke-width="2.600" fill="none" stroke-linecap="round"/><path d="M121 139c5 4 12 6 18 4 4 6 11 10 20 10-3-5-3-11-6-17-4-7-11-10-18-11 8 8 2 14-14 14z" fill="#7f5626"/>
-${up?'':`<path d="M137 ${sad?150:146}q18 2 30 14-20 2-32-10z" fill="#6fae6a"/><path d="M138 ${sad?151:147}q16 4 28 13" stroke="#3d7a45" stroke-width="1.600" fill="none"/>`}
+${up?'':`<path d="M137 ${sad?150:146}q18 2 30 14-20 2-32-10z" fill="#6fae6a"/><path d="M138 ${sad?151:147}q16 4 28 13" stroke="#3d7a45" stroke-width="1.600" fill="none"/>`}${HATS[lk.hat]||''}
 </svg>`}
 
 /* the cargo for each run */
@@ -64,6 +72,6 @@ path:'M5 21a3 3 0 1 1 2.800-4H15a3 3 0 0 0 0-6H9A5 5 0 0 1 9 1h7.200a3 3 0 1 1 0
 abc:'M3 4h13a2 2 0 0 1 2 2v14H5a2 2 0 0 1-2-2zm3 4v2h9V8zm0 4v2h6v-2zM20 7h1v15H7v-1h13z',book:'M2 4c4-1 7 0 9 2v14c-2-2-5-3-9-2zm20 0c-4-1-7 0-9 2v14c2-2 5-3 9-2z',me:'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm-9 10c0-5 4-8 9-8s9 3 9 8z',
 lock:'M6 10V8a6 6 0 0 1 12 0v2h1a1 1 0 0 1 1 1v10H4V11a1 1 0 0 1 1-1zm3 0h6V8a3 3 0 0 0-6 0z',tick:'M9.500 19L3 12.500l2.500-2.500 4 4L18.500 5 21 7.500z',x:'M5 7l2-2 5 5 5-5 2 2-5 5 5 5-2 2-5-5-5 5-2-2 5-5z',list:'M3 5h3v3H3zm5 0h13v3H8zM3 10.500h3v3H3zm5 0h13v3H8zM3 16h3v3H3zm5 0h13v3H8z',
 plane:'M21 15v-2l-8-5V3.500a1.500 1.500 0 0 0-3 0V8l-8 5v2l8-2.500V18l-2 1.500V21l3.500-1 3.500 1v-1.500L13 18v-5.500z',l:'M15 4l2 2-6 6 6 6-2 2-8-8z',r:'M9 4L7 6l6 6-6 6 2 2 8-8z',down:'M10.500 3h3v9h4L12 18l-5.500-6h4zM4 19h16v2.500H4z',
-zoom:'M10 3a7 7 0 0 1 5.600 11.200l5 5-1.900 1.900-5-5A7 7 0 1 1 10 3zm0 2.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM9 7h2v2h2v2h-2v2H9v-2H7V9h2z'};
+hangar:'M12 3l10 6v12h-3v-9H5v9H2V9zM7 14h10v2H7zm0 4h10v3H7z',medal:'M7 2h4l1 4 1-4h4l-2.500 7.300a6.500 6.500 0 1 1-5 0zM12 11.500l-1.200 2.500-2.700.3 2 1.900-.5 2.700 2.400-1.300 2.400 1.300-.5-2.700 2-1.900-2.700-.3z',clock:'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2.800a7.200 7.200 0 1 0 0 14.400 7.200 7.200 0 0 0 0-14.400zM10.800 7h2.400v4.600l3.300 2-1.200 2-4.500-2.700z',hand:'M9 11V4a1.700 1.700 0 0 1 3.400 0v5l6 1.300a2 2 0 0 1 1.600 2.300L18.800 19a3.500 3.500 0 0 1-3.400 3h-3.600a4 4 0 0 1-3-1.300L3.500 15a1.600 1.600 0 0 1 2.300-2.200z',share:'M17 2a3.500 3.500 0 1 1-2.600 5.800l-5.200 3a3.500 3.500 0 0 1 0 2.400l5.200 3A3.500 3.500 0 1 1 13.500 18l-5.200-3a3.500 3.500 0 1 1 0-6l5.200-3A3.500 3.500 0 0 1 17 2z',swag:'M5 7h14a5 5 0 0 1 0 10H5zM5 7a5 5 0 1 0 0 10A5 5 0 0 0 5 7zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',zoom:'M10 3a7 7 0 0 1 5.600 11.200l5 5-1.900 1.900-5-5A7 7 0 1 1 10 3zm0 2.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM9 7h2v2h2v2h-2v2H9v-2H7V9h2z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
-return{runner,asset,ic,assets:A}})();
+return{runner,wear,asset,ic,assets:A}})();

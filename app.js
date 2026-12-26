@@ -11,6 +11,7 @@ const back=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);
 const IN_CLAUDE=!!window.claude; /* inside claude.ai progress syncs to the account; on its own site it stays on the phone */
 const ALONE=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 const {runner,asset,ic}=ART;
+const SUPPORT=''; /* a tip-jar address. While this is empty, no tip button shows anywhere. */
 
 /* ---------- game rules ---------- */
 const G={HEARTS:5,REGEN:10*60e3,FIRST:10,RETRY:5,COMBO_SHOW:3,COMBO_X2:5,BOX:{1:1,2:2,3:4,4:7,5:14}};
@@ -18,8 +19,9 @@ const COL=[['#b8441f','#842c10'],['#1f7a70','#125049'],['#7446ab','#4f2b7c'],['#
 /* the world run: every unit is one leg, with a cargo to deliver. [place, latitude, longitude, cargo art, cargo name, line] */
 const HOME=['Coober Pedy',-29.01,134.75];
 const RUN={3:['Birdsville',-25.9,139.35,'opals','Raw opals','Start small. Some opals, a dirt strip and a cold drink at the other end.'],4:['Darwin',-12.46,130.84,'trophy','The Birdsville Cup','Solid gold, that cup. Don\'t drink out of it.'],5:['Singapore',1.35,103.8,'pearls','South Sea pearls','Smooth air for the pearls, please. They\'re worth more than the plane.'],6:['Kathmandu',27.7,85.3,'rescue','Mountain rescue gear','Big hills, thin air. Those climbers are waiting on us.'],7:['Dubai',25.2,55.3,'engine','A V12 race engine','Race is on Sunday. The engine\'s with us. No pressure.'],8:['Zurich',47.4,8.5,'watch','A royal chronometer','Swiss clients. If we\'re a minute late, they\'ll know.'],9:['London',51.5,-0.1,'atlas','A first-edition atlas','Three hundred years old. Keep your sandwich away from it.'],10:['Reykjavik',64.1,-21.9,'ice','Glacier ice cores','Ten thousand years of ice. Load it right and keep it cold.'],11:['Denver',39.7,-105,'fossil','A giant ammonite','High airfield, heavy rock. This is where the numbers matter.'],12:['Miami',25.8,-80.2,'radar','Storm-chasing radar','They want it before the hurricane. We go round the storm, not through it.'],17:['La Paz',-16.5,-68.1,'oxygen','Medical oxygen','Two miles up. You\'ll want to know what thin air does to you.'],2:['Ushuaia',-54.8,-68.3,'samples','Antarctic samples','Bottom of the world. Good decisions only down here.'],16:['Easter Island',-27.1,-109.4,'compass','A navigator\'s compass','One tiny island in a lot of ocean. Miss it and we\'re swimming.'],1:['Kitty Hawk',36.06,-75.7,'prop','An original propeller','Where it all started. Show some respect.'],13:['Anchorage',61.2,-149.9,'balloon','Weather balloons','They read the sky for a living up there. So will you.'],14:['Tokyo',35.55,139.78,'robot','A prototype robot','Busiest airport you\'ll ever see. Eyes out, ears on.'],15:['Sydney',-33.95,151.18,'sapphire','The Southern Cross sapphire','Last one, and it\'s the big one. Let\'s take her home.']};
-const RANK=[[0,'Rookie'],[500,'Swaggie'],[1500,'Bush hand'],[4000,'Bush pilot'],[8000,'Cargo runner'],[15000,'Long hauler'],[25000,'Ace'],[40000,'Legend of the run']];
-const LINES={ok:['Too easy','Ripper','Beauty','Spot on','Bang on','Good as gold','You little ripper'],no:['Nah, mate','Not this time','Strewth, no','Close, but no','Have another crack']};
+/* [gold earned, name, cargoes delivered]. Flying everything once earns about 14,000, so the top is reachable by finishing the run and keeping up reviews. */
+const RANK=[[0,'Rookie',0],[300,'Swaggie',0],[1000,'Bush hand',0],[2500,'Bush pilot',0],[4500,'Cargo runner',0],[7000,'Long hauler',0],[10000,'Ace',12],[14000,'Legend of the run',17]];
+const LINES={ok:['Too easy','Ripper','Beauty','Spot on','Bang on','Good as gold','You little ripper'],call:['Got away with it','That was close','Lucky'],no:['Nah, mate','Not this time','Strewth, no','Close, but no','Have another crack']};
 const say=k=>LINES[k][Math.random()*LINES[k].length|0];
 const START={1:16,2:40,3:72,4:88,5:98,6:149,7:161,8:203,9:231,10:245,11:257,12:285,13:311,14:335,15:376,16:388,17:423,A:453,B:461,C:473,end:477};
 const CH={1:'Introduction to flying',2:'Aeronautical decision-making',3:'Aircraft construction',4:'Principles of flight',5:'Aerodynamics of flight',6:'Flight controls',7:'Aircraft systems',8:'Flight instruments',9:'Flight manuals and documents',10:'Weight and balance',11:'Aircraft performance',12:'Weather theory',13:'Aviation weather services',14:'Airport operations',15:'Airspace',16:'Navigation',17:'Aeromedical factors',A:'Performance data',B:'Acronyms and abbreviations',C:'Airport signs and markings'};
@@ -29,15 +31,22 @@ const labOf=n=>{let k='1';for(const c of CK)if(START[c]<=n)k=c;return k+'-'+(n-S
 
 /* ---------- state: one object, merged across devices ---------- */
 const KEY='gale-ground-school-1'; /* first name of the app; kept so saved progress still loads */
-const fresh=()=>({v:1,ep:0,days:{},les:{},srs:{},tests:{},h:{n:G.HEARTS,t:now()},set:{t:0,goal:200,snd:1,hearts:1,open:0}});
+const fresh=()=>({v:1,ep:0,days:{},les:{},srs:{},tests:{},fail:{},own:{},eq:{t:0},dr:{},rest:{},earn:{},calls:{},job:{d:'',p:{},paid:{}},ex:[],mc:0,hi:0,h:{n:G.HEARTS,t:now()},set:{t:0,goal:200,snd:1,hearts:1,open:0}});
 let S=fresh(), db=null, me=null, docRef=null, ready=false, remote='', busy=false, tmr=0;
-const norm=o=>{const f=fresh();if(!o||typeof o!=='object')return f;return{...f,...o,days:{...o.days},les:{...o.les},srs:{...o.srs},tests:{...o.tests},h:{...f.h,...o.h},set:{...f.set,...o.set}}};
+const norm=o=>{const f=fresh();if(!o||typeof o!=='object')return f;const r={...f,...o};for(const k of['days','les','srs','tests','fail','own','eq','dr','rest','earn','calls','h','set'])r[k]={...f[k],...o[k]};r.job={...f.job,...o.job,p:{...o.job?.p},paid:{...o.job?.paid}};r.ex=Array.isArray(o.ex)?[...o.ex]:[];return r};
 function merge(a,b){a=norm(a);b=norm(b);if(a.ep!==b.ep)return a.ep>b.ep?a:b;
   const r=norm(a);
   for(const k in b.days)r.days[k]=Math.max(r.days[k]||0,b.days[k]);
   for(const k in b.les){const x=r.les[k],y=b.les[k];r.les[k]=x?{n:Math.max(x.n,y.n),b:Math.max(x.b,y.b)}:y}
   for(const k in b.srs){const x=r.srs[k],y=b.srs[k];if(!x||y[2]>x[2])r.srs[k]=y}
   for(const k in b.tests)r.tests[k]=Math.max(r.tests[k]||0,b.tests[k]);
+  for(const k in b.calls)r.calls[k]=Math.max(r.calls[k]||0,b.calls[k]);
+  for(const k in b.dr){const x=r.dr[k],y=b.dr[k];r.dr[k]=x?{n:Math.max(x.n,y.n),b:Math.max(x.b,y.b)}:y}
+  for(const k in b.fail)if(!r.fail[k]||b.fail[k].t>r.fail[k].t)r.fail[k]=b.fail[k];
+  Object.assign(r.own,b.own);Object.assign(r.rest,b.rest);Object.assign(r.earn,b.earn);
+  if(b.eq.t>r.eq.t)r.eq=b.eq;r.mc=Math.max(r.mc,b.mc);r.hi=r.hi||b.hi;
+  if(b.job.d===r.job.d){for(const k in b.job.p)r.job.p[k]=Math.max(r.job.p[k]||0,b.job.p[k]);Object.assign(r.job.paid,b.job.paid)}else if(b.job.d>r.job.d)r.job=b.job;
+  r.ex=[...r.ex,...b.ex.filter(e=>!r.ex.some(x=>x.t===e.t))].sort((x,y)=>x.t-y.t).slice(-30);
   if(b.h.t>r.h.t)r.h=b.h;if(b.set.t>r.set.t)r.set=b.set;return r}
 try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch{}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}clearTimeout(tmr);tmr=setTimeout(push,1200)}
@@ -52,12 +61,19 @@ async function connect(){try{const c=window.claude;if(!c?.use)return;const[d,u]=
     push()},e=>console.warn('sync',e))}catch(e){console.warn('sync off',e)}}
 
 const today=()=>S.days[dk()]||0;
-function streak(){let n=0,i=S.days[dk()]?0:1;while(S.days[back(i)]){n++;i++}return n}
-function best(){let b=0,run=0,p=null;for(const k of Object.keys(S.days).filter(k=>S.days[k]).sort()){const t=Date.UTC(+k.slice(0,4),k.slice(5,7)-1,+k.slice(8));run=p!==null&&t-p===DAY?run+1:1;p=t;b=Math.max(b,run)}return b}
+/* a rest day keeps a streak alive but doesn't add to it */
+function streak(){let n=0,i=S.days[dk()]?0:1;for(;;i++){const k=back(i);if(S.days[k])n++;else if(!S.rest[k])return n}}
+function best(){let b=0,run=0,p=null;for(const k of[...new Set([...Object.keys(S.days).filter(k=>S.days[k]),...Object.keys(S.rest)])].sort()){const t=Date.UTC(+k.slice(0,4),k.slice(5,7)-1,+k.slice(8));if(p===null||t-p!==DAY)run=0;if(S.days[k])run++;p=t;b=Math.max(b,run)}return b}
+const restLeft=()=>Math.max(0,Object.keys(S.earn).length-Object.keys(S.rest).length);
+/* one rest day for every 7 days of streak, two in hand at most, used by themselves when a day is missed */
+function useRest(){const gap=[];let i=1;while(i<=2&&!S.days[back(i)]&&!S.rest[back(i)])gap.push(back(i++));if(!gap.length||gap.length>restLeft()||!S.days[back(i)]&&!S.rest[back(i)])return 0;
+  for(const k of gap)S.rest[k]=1;if(streak()<3){for(const k of gap)delete S.rest[k];return 0}save();return gap.length}
 const addXP=x=>{const k=dk();S.days[k]=(S.days[k]||0)+x};
 function hearts(){const h=S.h;if(h.n<G.HEARTS){const g=Math.floor(Math.max(0,now()-h.t)/G.REGEN);if(g>0){h.n=Math.min(G.HEARTS,h.n+g);h.t=h.n>=G.HEARTS?now():h.t+g*G.REGEN}}return h.n}
 function loseHeart(){const full=hearts()>=G.HEARTS;S.h.n=Math.max(0,S.h.n-1);if(full)S.h.t=now()}
-function srs(id,ok){const b=S.srs[id]?.[0]??1,n=ok?Math.min(5,b+1):1;S.srs[id]=[n,now()+G.BOX[n]*DAY,now()]}
+/* A right answer only moves a question up a box when it's due. The one exception is box 1: putting a mistake right counts straight away.
+   So "mastered" takes at least 13 days of spaced reviews, however many quizzes you do today. Reviews fall due at the start of the day. */
+function srs(id,ok){if(!item(id))return;const r=S.srs[id],b=r?.[0]??1;if(ok&&r&&b>1&&r[1]>now())return;const n=ok?Math.min(5,b+1):1,d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+G.BOX[n]);S.srs[id]=[n,+d,now()]}
 const due=()=>Object.keys(S.srs).filter(id=>S.srs[id][1]<=now()&&item(id)).sort((a,b)=>S.srs[a][0]-S.srs[b][0]||S.srs[a][1]-S.srs[b][1]);
 
 /* ---------- sound ---------- */
@@ -75,7 +91,7 @@ async function leaf(l){const[c,n]=l.split('-'),[o,z]=PK.book[c][n-1];return urls
 const hydrate=()=>{for(const i of $$('img[data-f]')){const f=i.dataset.f;i.removeAttribute('data-f');pic(f).then(u=>i.src=u).catch(()=>{i.alt='Picture not available offline yet'})}};
 
 /* ---------- data ---------- */
-let D=[],U=[],W=[],IX=new Map(),LX=new Map(),tab='learn',L=null,openCh=null;
+let D=[],U=[],W=[],ST={},IX=new Map(),LX=new Map(),tab='learn',lib='book',cat='plane',L=null;
 const item=id=>IX.get(id)||(id[0]==='g'?vocab(id):null);
 function vocab(id){const g=W.find(w=>w.i===id&&w.q);if(!g)return null;
   const pool=shuf(W.filter(w=>w.q&&w.i!==id&&w.c===g.c));const more=pool.length<3?shuf(W.filter(w=>w.q&&w.i!==id)):[];
@@ -85,21 +101,38 @@ function vocab(id){const g=W.find(w=>w.i===id&&w.q);if(!g)return null;
 const uOf=c=>U.find(u=>u.c===c);
 const doneL=id=>!!S.les[id];
 const openL=(u,i)=>S.set.open||i===0||doneL(u.l[i-1].id)||doneL(u.l[i].id);
-function nextLesson(){for(const u of U)for(let i=0;i<u.l.length;i++)if(!doneL(u.l[i].id))return u.l[i];return null}
+/* what to do next: the first leg not flown, or the delivery once every leg of a run is done */
+function here(){for(let k=0;k<U.length;k++){const u=U[k],n=u.l.find(l=>!doneL(l.id));if(n)return{n,k,u};if(!S.tests[u.c])return{n:null,k,u,dl:1}}return{n:null,k:U.length}}
+const owes=c=>{const f=S.fail[c];return f&&!f.ok?f.q.filter(item):[]}; /* questions to go over before another try */
+
+/* ---------- gold, the hangar and daily jobs ---------- */
+const spent=()=>Object.keys(S.own).reduce((a,k)=>a+HANGAR.price(k),0),gold=()=>Math.max(0,total()-spent());
+const eq=()=>{const o={...HANGAR.FREE};for(const k in o){const v=S.eq[k];if(v&&HANGAR.CAT[k][1][v]&&S.own[k+':'+v])o[k]=v}return o};
+const lookOf=e=>({hat:e.hat,shades:HANGAR.SHADES[e.shades].c,jacket:HANGAR.JACKET[e.jacket].c}),dress=()=>ART.wear(lookOf(eq()));
+const JOB={leg:['Fly a leg',1],clean:['Fly a leg without a mistake',1],right:['Get 25 questions right first time',25],combo:['Get 8 right in a row',8],rev:['Finish a review',1],drill:['Finish a hands-on challenge',1],words:['Practise 10 words',1]};
+function jobs(){const d=dk();if(S.job.d!==d)S.job={d,p:{},paid:{}};let h=7;for(const c of d)h=(h*31+c.charCodeAt(0))%9973;return[['leg','clean'][h%2],['right','combo'][(h>>1)%2],['rev','drill','words'][h%3]]}
+const JP=30,JALL=50;
+/* counts towards today's jobs and pays for any that are done. Returns lines for the end screen. */
+function work(k){const out=[],p=S.job.p,js=jobs();for(const j in k)if(j==='combo')S.job.p.combo=Math.max(p.combo||0,k[j]);else S.job.p[j]=(S.job.p[j]||0)+k[j];
+  for(const j of js)if((S.job.p[j]||0)>=JOB[j][1]&&!S.job.paid[j]){S.job.paid[j]=1;addXP(JP);out.push(`Job done: ${JOB[j][0].toLowerCase()}. +${JP} gold`)}
+  if(js.every(j=>S.job.paid[j])&&!S.job.paid.all){S.job.paid.all=1;addXP(JALL);out.push(`All three jobs done. +${JALL} gold`)}return out}
+const medal=c=>{const a=S.tests[c];return!a?0:a<90?1:a<100||(S.calls[c]||0)<2?2:3},MEDAL=['','Bronze','Silver','Gold'],MC=['','#c98a4b','#cfd6de','#ffc25a'];
+const PATCH=[['plane','First flight','Fly a leg',()=>Object.keys(S.les).length>0],['crate','Special delivery','Deliver a cargo',()=>Object.keys(S.tests).length>0],['star','Spotless','Fly a leg without a mistake',()=>Object.values(S.les).some(l=>l.b===100)],['star','Steady hands','Fly 25 legs without a mistake',()=>Object.values(S.les).filter(l=>l.b===100).length>=25],['flame','On a roll','Get 15 right in a row',()=>S.mc>=15],['flame','Seven days','Keep a 7 day streak',()=>best()>=7],['flame','A month of it','Keep a 30 day streak',()=>best()>=30],['hand','Hands-on','Get 3 stars in a challenge',()=>Object.values(S.dr).some(d=>d.b===3)],['hand','Good on the tools','Get 3 stars in every challenge',()=>Object.keys(DRILLS).every(k=>S.dr[k]?.b===3)],
+  ['me','Cool head','Make two good calls on 8 deliveries',()=>Object.values(S.calls).filter(n=>n>=2).length>=8],['loop','It stuck','Master 100 questions',()=>Object.values(S.srs).filter(r=>r[0]>=5).length>=100],['clock','Exam ready','Score 80% in a 50 question practice exam',()=>S.ex.some(e=>e.n>=50&&e.s>=80)],['hangar','House proud','Buy something for the hangar',()=>Object.keys(S.own).some(k=>k.startsWith('decor:'))],['path','Halfway home','Deliver 9 cargoes',()=>Object.keys(S.tests).length>=9],['path','Right round the world','Deliver all 17 cargoes',()=>U.length>0&&U.every(u=>S.tests[u.c])],['medal','Gilded vault','Win 17 gold medals',()=>U.length>0&&U.every(u=>medal(u.c)===3)]];
+const patches=()=>PATCH.filter(p=>p[3]()).map(p=>p[1]);
 
 /* ---------- screens ---------- */
-const TABS=[['learn','Learn','path'],['review','Review','loop'],['words','Words','abc'],['book','Handbook','book'],['me','Me','me']];
+const TABS=[['learn','Learn','path'],['review','Practise','loop'],['hangar','Hangar','hangar'],['lib','Library','book'],['me','Me','me']];
 const total=()=>Object.values(S.days).reduce((a,b)=>a+b,0);
-const rank=()=>{const t=total();let i=0;while(RANK[i+1]&&t>=RANK[i+1][0])i++;return i};
-function hud(){const s=streak(),h=hearts();$('#hud').innerHTML=`<button data-go="me" aria-label="${s} day streak">${ic('flame')}${s}</button><button data-go="me" aria-label="${total()} gold">${ic('gold')}${total().toLocaleString()}</button><span class="sp"></span>${S.set.hearts?`<button data-a="hearts" aria-label="${h} cargo left">${ic('crate')}${h}</button>`:''}<button data-a="units" aria-label="All runs">${ic('list')}Runs</button>`;
+const rank=()=>{const t=total();let i=0;const n=Object.keys(S.tests).length;while(RANK[i+1]&&t>=RANK[i+1][0]&&n>=RANK[i+1][2])i++;return i};
+function hud(){const s=streak(),h=hearts();$('#hud').innerHTML=`<button data-go="me" aria-label="${s} day streak">${ic('flame')}${s}</button><button data-go="hangar" aria-label="${gold()} gold to spend">${ic('gold')}${gold().toLocaleString()}</button><span class="sp"></span>${S.set.hearts?`<button data-a="hearts" aria-label="${h} cargo left">${ic('crate')}${h}</button>`:''}<button data-a="units" aria-label="All runs">${ic('list')}Runs</button>`;
   const n=due().length;$('#nav').innerHTML=TABS.map(([k,t,i])=>`<button data-go="${k}" ${tab===k?'aria-current="page"':''}>${ic(i)}${t}${k==='review'&&n?`<b>${n>99?'99+':n}</b>`:''}</button>`).join('')}
-function draw(keep){hud();const v=$('#view'),y=v.scrollTop;v.innerHTML=({learn:vLearn,review:vReview,words:vWords,book:vBook,me:vMe})[tab]();if(tab==='words')words('');if(tab==='learn'){tracks();globe()}v.scrollTop=keep?y:0}
+function draw(keep){dress();hud();const v=$('#view'),y=v.scrollTop;v.innerHTML=({learn:vLearn,review:vReview,hangar:vHangar,lib:vLib,me:vMe})[tab]();if(tab==='lib'&&lib==='words')words('');if(tab==='learn'){tracks();globe()}v.scrollTop=keep?y:0}
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
 const flown=u=>u.l.filter(l=>doneL(l.id)).length;
 const from=k=>k?RUN[U[k-1].c]:HOME;
-function here(){const n=nextLesson(),k=n?U.findIndex(u=>u.c===n.c):U.length;return{n,k,u:U[k]}}
-function globe(){const{k,u}=here();Globe.mount($('#globe'),{stops:[HOME,...U.map(x=>RUN[x.c])],done:U.map(x=>flown(x)===x.l.length),at:k,f:u?flown(u)/u.l.length:1})}
+function globe(){const{k,u}=here();Globe.mount($('#globe'),{stops:[HOME,...U.map(x=>RUN[x.c])],done:U.map(x=>!!S.tests[x.c]),at:k,f:u?flown(u)/u.l.length:1,paint:HANGAR.PAINT[eq().paint].a})}
 let askInstall=null,noAsk=0;try{noAsk=+localStorage.getItem('brumby-noask')||0}catch{}
 const UA=navigator.userAgent,ANDROID=/android/i.test(UA),SAMSUNG=/samsungbrowser/i.test(UA),INAPP=/; wv\)/.test(UA)||document.referrer.startsWith('android-app://');
 const CHROME=`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
@@ -144,26 +177,41 @@ async function offSave(){if(!canSW||!PK||O.run)return;O.run=1;O.err='';O.part=0;
 /* an installed app saves itself, except on mobile data, where it asks first */
 const offAuto=()=>{if(canSW&&PK&&ALONE&&navigator.onLine&&!meter()&&!O.run&&!(O.core&&O.have.length===CK.length))offSave()};
 
-function vLearn(){const g=S.set.goal,t=today(),{n,k,u}=here(),r=u&&RUN[u.c],fr=u&&from(k),ready=ALONE?O.core&&O.have.length===CK.length:noAsk||IN_CLAUDE;
-return `<div class="hero"><canvas id="globe" aria-label="Globe showing your route"></canvas><h1 class="wm">Brumby's<br>Run</h1>${runner(u?'idle':'happy','bust')}</div>${ready?'':`<div class="pre">${ALONE?offBox():installBox()}</div>`}
-<div class="mis">${u?`<div class="mt">${asset(r[3])}<div><small>Run ${k+1} of ${U.length}: ${esc(fr[0])} to ${esc(r[0])}</small><h2>${esc(r[4])}</h2></div></div><p>"${esc(r[5])}"</p><button class="btn" data-a="node" data-l="${n.id}">${ic('plane')}${flown(u)||k?'Fly the next leg':'Fly the first leg'}</button>`:`<h2>Every run delivered</h2><p>"Right round the world. Not bad for a rookie." Keep your reviews going so it all sticks.</p>`}
-<div class="day"><span>${t>=g?'Daily goal done':`Today: ${t} of ${g} gold`}</span><div class="bar"><i style="width:${Math.min(100,t/g*100)}%"></i></div></div></div>${ready&&ALONE?offBox('margin:12px 14px 0'):''}
-${U.map((u,k)=>{const[c,d]=COL[k%5],r=RUN[u.c],nx=n,dl=S.tests[u.c];
+function vLearn(){const g=S.set.goal,t=today(),{n,k,u,dl}=here(),at=k,r=u&&RUN[u.c],fr=u&&from(k),ready=ALONE?O.core&&O.have.length===CK.length:noAsk||IN_CLAUDE,flew=D.some(l=>doneL(l.id)),pre=`<div class="pre">${ALONE?offBox():installBox()}</div>`; /* installing comes first until you've flown a leg, then it moves down */
+return `<div class="hero"><canvas id="globe" aria-label="Globe showing your route"></canvas><h1 class="wm">Brumby's<br>Run</h1>${runner(u?'idle':'happy','bust')}</div>${ready||flew?'':pre}
+<div class="mis">${u?`<div class="mt">${asset(r[3])}<div><small>Run ${k+1} of ${U.length}: ${esc(fr[0])} to ${esc(r[0])}</small><h2>${esc(r[4])}</h2></div></div><p>"${esc(r[5])}"</p>${dl?`<button class="btn" data-a="test" data-c="${u.c}">${ic(owes(u.c).length?'loop':'crate')}${owes(u.c).length?'Get ready for another try':'Deliver the cargo'}</button>`:`<button class="btn" data-a="node" data-l="${n.id}">${ic('plane')}${flown(u)||k?'Fly the next leg':'Fly the first leg'}</button>`}`:`<h2>Every run delivered</h2><p>"Right round the world. Not bad for a rookie." ${U.every(u=>medal(u.c)===3)?'And a vault full of gold medals.':`You have ${U.filter(u=>medal(u.c)===3).length} of ${U.length} gold medals. Deliver a cargo again to win the rest.`}</p><button class="btn" data-a="exam">${ic('clock')}Take a practice exam</button>`}
+<div class="day"><span>${t>=g?'Daily goal done':`Today: ${t} of ${g} gold`}</span><div class="bar"><i style="width:${Math.min(100,t/g*100)}%"></i></div></div></div>${jobBox()}${!ready&&flew?pre:''}${ready&&ALONE?offBox('margin:12px 14px 0'):''}
+${U.map((u,k)=>{const[c,d]=COL[k%5],r=RUN[u.c],nx=n,got=S.tests[u.c];
 return `<section class="unit" id="u${u.c}" style="--uc:${c};--ud:${d}"><div class="uh"><div><h2>${k+1}. ${esc(u.u)}</h2><p>${esc(r[4])} to ${esc(r[0])}. ${flown(u)} of ${u.l.length} legs flown</p>${u.us?'<span class="us">American rules, with Australian notes</span>':''}</div><button data-a="read" data-c="${u.c}" aria-label="Read handbook chapter ${u.c}">${ic('book')}</button></div>
 <div class="path"><svg aria-hidden="true"></svg>${u.l.map((l,i)=>{const o=openL(u,i),dn=doneL(l.id),cur=nx&&nx.id===l.id;
 return `<div class="nd ${dn?'done':''} ${o?'':'lock'} ${cur?'now':''}" style="--x:${Math.round(Math.sin(i*1.05+k)*78)}px">${cur?'<div class="go">Next leg</div>':''}<button data-a="node" data-l="${l.id}" aria-label="${esc(l.t)}${dn?', done':o?'':', locked'}">${ic(dn?'tick':o?(cur?'plane':'star'):'lock')}</button><span>${esc(l.t)}</span></div>`}).join('')}
-<div class="nd drop" style="--x:0px"><button data-a="test" data-c="${u.c}" aria-label="Deliver the cargo: unit test">${asset(r[3],!dl)}</button><span>${dl?`Delivered: ${dl}%`:'Deliver the cargo'}</span></div></div></section>`}).join('')}<div style="height:30px"></div>`}
+<div class="nd drop ${dl&&k===at?'now':''}" style="--x:0px">${dl&&k===at?'<div class="go">Deliver</div>':''}<button data-a="test" data-c="${u.c}" aria-label="Deliver the cargo: unit test">${asset(r[3],!got)}</button><span>${got?`${MEDAL[medal(u.c)]} medal, ${got}%`:'Deliver the cargo'}</span></div></div></section>`}).join('')}<div style="height:30px"></div>`}
 function tracks(){for(const p of $$('.path')){const s=p.querySelector('svg'),b=p.getBoundingClientRect(),pt=[...p.querySelectorAll('.nd>button')].map(n=>{const r=n.getBoundingClientRect();return[r.left-b.left+r.width/2,r.top-b.top+r.height/2]});if(!pt.length)continue;
   let d='M'+pt[0];for(let i=1;i<pt.length;i++){const[a,c]=pt[i-1],[e,f]=pt[i],m=(c+f)/2;d+=`C${a} ${m} ${e} ${m} ${e} ${f}`}
   s.innerHTML=`<path d="${d}" fill="none" style="stroke:var(--track)" stroke-width="4" stroke-dasharray="12 12" stroke-linecap="round"/>`}}
 
-function vReview(){const d=due(),all=Object.keys(S.srs).filter(item),weak=all.filter(i=>S.srs[i][0]===1),ms=all.filter(i=>S.srs[i][0]>=5).length;
-return `<div class="pg"><h1>Review</h1><div class="say">${runner(d.length?'idle':'happy')}<div>${!all.length?'Fly a leg first. Then I\'ll throw questions back at you, right before you forget them.':d.length?`${plural(d.length,'question')} to go over. Boring? Maybe. But it\'s how it sticks.`:'All squared away. Come back tomorrow, or have a quick quiz.'}</div></div>
+const jobBox=()=>{const js=jobs();return `<div class="box jobs"><h2>Today's jobs</h2>${js.map(j=>{const t=JOB[j][1],p=Math.min(t,S.job.p[j]||0),d=S.job.paid[j];return `<div class="${d?'on':''}">${ic(d?'tick':'crate')}<span>${JOB[j][0]}${t>1&&!d?` (${p} of ${t})`:''}</span><b>${d?'Paid':'+'+JP}</b></div>`}).join('')}<p>${S.job.paid.all?'All done. New ones tomorrow.':`Do all three for another ${JALL} gold.`}</p></div>`};
+const stars=n=>`<span class="st" role="img" aria-label="${plural(n,'star')} out of 3">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}">${ic('star')}</i>`).join('')}</span>`;
+
+function vReview(){const d=due(),all=Object.keys(S.srs).filter(item),weak=all.filter(i=>S.srs[i][0]===1),ms=all.filter(i=>S.srs[i][0]>=5).length,ex=S.ex.length?Math.max(...S.ex.map(e=>e.s)):0;
+return `<div class="pg"><h1>Practise</h1><div class="say">${runner(d.length?'idle':'happy')}<div>${!all.length?'Fly a leg first. Then I\'ll throw questions back at you, right before you forget them.':d.length?`${plural(d.length,'question')} to go over. Boring? Maybe. But it\'s how it sticks.`:'All squared away. Come back tomorrow, or get your hands on something below.'}</div></div>
 <button class="btn" data-a="due" ${d.length?'':'disabled'}>${d.length?`Review ${Math.min(12,d.length)} now`:'Nothing due yet'}</button>
 <button class="btn alt" data-a="weak" ${weak.length?'':'disabled'}>Fix my mistakes (${weak.length})</button>
 <button class="btn alt" data-a="quiz" ${all.length?'':'disabled'}>Quick quiz on what I've learnt</button>
+<h2 class="sec">Hands-on</h2><div class="dgrid">${Object.entries(DRILLS).map(([k,x])=>`<button data-a="drill" data-g="${k}" style="--uc:${COL[U.findIndex(u=>u.c===x.c)%5]?.[0]||COL[0][0]}"><b>${x.t}</b><small>${x.d}</small>${stars(S.dr[k]?.b||0)}</button>`).join('')}</div>
+<div class="box"><h2>Practice exam</h2><p>Mixed questions, a clock, and no answers until the end. Then you'll see which topics need work.${ex?` Your best is <b>${ex}%</b>.`:''}</p><button class="btn alt" data-a="exam">${ic('clock')}Set one up</button></div>
+${IN_CLAUDE?'':`<div class="box"><h2>Challenge a mate</h2><p>Answer 10 questions, then send the same 10 to a mate and see who does better. No account needed.</p><button class="btn alt" data-a="mate">${ic('share')}Start a challenge</button></div>`}
 <div class="big"><div><b>${all.length}</b><small>seen</small></div><div><b>${weak.length}</b><small>shaky</small></div><div><b>${ms}</b><small>mastered</small></div></div>
-<div class="box"><h2>How review works</h2><p>Get a question right and it comes back after 2, 4, 7, then 14 days. Get it wrong and you'll see it again tomorrow.</p></div></div>`}
+<div class="box"><h2>How review works</h2><p>Get a question right and it comes back after 2 days, then 4, 7 and 14. Get it wrong and you'll see it again tomorrow. Extra quizzes are good practice, but a question only moves up when it's due. That's what makes it last.</p></div></div>`}
+
+function vHangar(){const e=eq(),[nm,list]=HANGAR.CAT[cat];
+  const show=(k,v)=>k==='plane'?HANGAR.plane(v,e.paint):k==='paint'?HANGAR.plane(e.plane,v):k==='decor'?`<svg class="dc" viewBox="${{swag:'20 172 76 30',esky:'88 156 56 46',sock:'306 86 66 60',dog:'240 136 80 64',jukebox:'0 106 58 94',neon:'136 16 118 48',ute:'288 144 96 60'}[v]}" aria-hidden="true">${HANGAR.DECOR[v].s}</svg>`:runner('idle','b',lookOf({...e,[k]:v}));
+return `<div class="pg"><h1>Hangar</h1>${HANGAR.scene(e,S.own,runner('happy','hb'))}<div class="purse">${ic('gold')}<b>${gold().toLocaleString()}</b><span>gold to spend. Spending never lowers your rank.</span></div>
+<div class="tabs" role="group" aria-label="What to look at">${Object.entries(HANGAR.CAT).map(([k,c])=>`<button data-a="cat" data-k="${k}" aria-pressed="${k===cat}">${c[0]}</button>`).join('')}</div>
+<div class="shop">${Object.entries(list).map(([v,x])=>{const id=cat+':'+v,own=!x.p||S.own[id],on=cat==='decor'?own:e[cat]===v;return `<button data-a="buy" data-k="${cat}" data-v="${v}" class="${on?'on':''} ${own?'own':''}">${show(cat,v)}<b>${x.n}</b><small>${on?(cat==='decor'?'In the hangar':'In use'):own?'Yours. Tap to use':ic('gold')+x.p.toLocaleString()}</small></button>`}).join('')}</div>
+<p style="color:var(--soft);font-size:15px">It's all for looks. Nothing here makes the questions easier.</p></div>`}
+
+const vLib=()=>`<div class="pg" style="padding-bottom:0"><div class="seg"><button data-a="lib" data-k="book" aria-pressed="${lib==='book'}">Handbook</button><button data-a="lib" data-k="words" aria-pressed="${lib==='words'}">Words</button></div></div>`+(lib==='words'?vWords():vBook());
 
 function vWords(){const q=W.filter(w=>w.q),k=q.filter(w=>S.srs[w.i]?.[0]>=3).length;
 return `<div class="pg"><h1>Words</h1><button class="btn" data-a="vocab" >Practise 10 words</button><p style="color:var(--soft)">${k} of ${q.length} practice words learnt.</p><input type="search" id="wq" placeholder="Search ${W.length} terms" aria-label="Search the glossary" autocomplete="off"><div id="wl"></div></div>`}
@@ -173,39 +221,54 @@ function words(s){s=s.trim().toLowerCase();const r=(s?W.filter(w=>w.t.toLowerCas
 function vBook(){return `<div class="pg"><h1>Handbook</h1><p style="color:var(--soft)">The real pages, to read alongside your lessons.</p>${offBox()}${CK.map((c,i)=>`<button class="row" data-a="read" data-c="${c}" style="--uc:${COL[i%5][0]}"><i>${c}</i><div><b>${CH[c]}</b><small>${plural(START[CK[i+1]||'end']-START[c],'page')}${[1,13,14,15].includes(+c)?', American rules':''}</small></div>${ic('r')}</button>`).join('')}
 <p style="color:var(--soft);font-size:14px">Pilot's Handbook of Aeronautical Knowledge, FAA-H-8083-25C, from the US Federal Aviation Administration. Brumby is made up. This app isn't made by the FAA or CASA.</p></div>`}
 
-function vMe(){const s=streak(),d=Array.from({length:7},(_,i)=>back(6-i)),mx=Math.max(S.set.goal,...d.map(k=>S.days[k]||0)),tot=total(),nl=D.filter(l=>doneL(l.id)).length,r=rank(),nr=RANK[r+1];
+function vMe(){const s=streak(),d=Array.from({length:7},(_,i)=>back(6-i)),mx=Math.max(S.set.goal,...d.map(k=>S.days[k]||0)),tot=total(),nl=D.filter(l=>doneL(l.id)).length,r=rank(),nr=RANK[r+1],nt=Object.keys(S.tests).length,got=patches();
 const wd=k=>'SMTWTFS'[new Date(k+'T12:00').getDay()],first=new Date(back(27)+'T12:00').getDay();
 const sw=(k,t)=>`<button class="sw" role="switch" aria-checked="${!!S.set[k]}" data-a="set" data-k="${k}"><span>${t}</span><i></i></button>`;
-return `<div class="pg"><div class="rk">${runner('idle')}<div><small>Rank</small><h1>${RANK[r][1]}</h1>${nr?`<div class="bar"><i style="width:${(tot-RANK[r][0])/(nr[0]-RANK[r][0])*100}%"></i></div><p>${(nr[0]-tot).toLocaleString()} gold to ${nr[1]}</p>`:'<p>Top of the tree.</p>'}</div></div>
+return `<div class="pg"><div class="rk">${runner('idle')}<div><small>Rank</small><h1>${RANK[r][1]}</h1>${nr?`<div class="bar"><i style="width:${Math.min(100,(tot-RANK[r][0])/(nr[0]-RANK[r][0])*100)}%"></i></div><p>${[tot<nr[0]?`Earn ${(nr[0]-tot).toLocaleString()} more gold`:'',nt<nr[2]?`${tot<nr[0]?'d':'D'}eliver ${plural(nr[2]-nt,'more cargo').replace(/cargos$/,'cargoes')}`:''].filter(Boolean).join(' and ')} to reach ${nr[1]}.</p>`:'<p>Top of the tree.</p>'}</div></div>
 <div class="big"><div><b>${s}</b><small>day streak</small></div><div><b>${best()}</b><small>best streak</small></div><div><b>${nl}</b><small>of ${D.length} legs</small></div></div>
-${installBox(1)}${offBox()}<div class="box"><h2>The vault</h2><p>${Object.keys(S.tests).length} of ${U.length} cargoes delivered.</p><div class="vault">${U.map(u=>{const k=RUN[u.c],on=S.tests[u.c];return `<div class="${on?'on':''}">${asset(k[3],!on)}<span>${esc(k[4])}</span></div>`}).join('')}</div></div>
+<p class="rest">${ic('swag')}<span><b>${plural(restLeft(),'rest day')} in hand.</b> You earn one for every 7 days of streak, up to two. If you miss a day, it's used for you.</span></p>
+${installBox(1)}${offBox()}<div class="box"><h2>The vault</h2><p>${Object.keys(S.tests).length} of ${U.length} cargoes delivered. 80% wins bronze and 90% wins silver. For gold, get 100% and make two good calls on the way.</p><div class="vault">${U.map(u=>{const k=RUN[u.c],on=S.tests[u.c];return `<div class="${on?'on':''}">${asset(k[3],!on)}${on?`<em style="color:${MC[medal(u.c)]}" title="${MEDAL[medal(u.c)]} medal">${ic('medal')}</em>`:''}<span>${esc(k[4])}${on?`<span class="vh">, ${MEDAL[medal(u.c)].toLowerCase()} medal</span>`:''}</span></div>`}).join('')}</div></div>
+<div class="box"><h2>Patches</h2><p>${got.length} of ${PATCH.length} earned.</p><div class="pat">${PATCH.map(p=>`<div class="${got.includes(p[1])?'on':''}"><i>${ic(p[0])}</i><b>${p[1]}</b><small>${p[2]}</small></div>`).join('')}</div></div>
 <div class="box"><h2>This week</h2><div class="bars">${d.map(k=>`<div><span>${S.days[k]||''}</span><i style="height:${(S.days[k]||0)/mx*78}px"></i><span>${wd(k)}</span></div>`).join('')}</div></div>
-<div class="box"><h2>Last four weeks</h2><div class="cal">${'<span></span>'.repeat(first)}${Array.from({length:28},(_,i)=>back(27-i)).map(k=>`<i class="${S.days[k]?'on':''} ${k===dk()?'td':''}">${+k.slice(8)}</i>`).join('')}</div></div>
-<div class="box"><h2>Daily goal</h2><div class="seg">${[100,200,400].map(g=>`<button data-a="goal" data-g="${g}" aria-pressed="${S.set.goal===g}">${g}</button>`).join('')}</div><p>One leg is worth roughly 100 gold.</p></div>
+<div class="box"><h2>Last four weeks</h2><div class="cal">${'<span></span>'.repeat(first)}${Array.from({length:28},(_,i)=>back(27-i)).map(k=>`<i class="${S.days[k]?'on':S.rest[k]?'rs':''} ${k===dk()?'td':''}">${+k.slice(8)}</i>`).join('')}</div></div>
+<div class="box"><h2>Daily goal</h2><div class="seg">${[100,200,400].map(g=>`<button data-a="goal" data-g="${g}" aria-pressed="${S.set.goal===g}">${g}</button>`).join('')}</div><p>A clean leg is worth about 80 gold.</p></div>
 <div class="box"><h2>Settings</h2>${sw('snd','Sounds')}${sw('hearts','Cargo damage (mistakes cost you)')}${sw('open','Unlock every leg')}</div>
 <div class="box"><h2>Move your progress</h2><p>${IN_CLAUDE?'Copy a code here, then load it in the app on your phone.':'Progress is kept on this phone. Copy a code now and then as a backup, or to move to a new phone.'}</p><button class="btn alt" data-a="copy">Copy my progress code</button><button class="btn alt" data-a="load">Load a progress code</button></div>
-<button class="btn alt" data-a="reset" style="color:var(--no)">Start over</button></div>`}
+${SUPPORT?`<a class="btn alt" href="${esc(SUPPORT)}" target="_blank" rel="noopener">Shout Brumby a cold drink</a>`:''}<button class="btn alt" data-a="reset" style="color:var(--no)">Start over</button></div>`}
 async function squash(t){const s=new Blob([t]).stream().pipeThrough(new CompressionStream('deflate-raw'));const b=new Uint8Array(await new Response(s).arrayBuffer());let o='';for(const c of b)o+=String.fromCharCode(c);return 'BR1.'+btoa(o)}
 async function unsquash(c){c=c.trim();if(!c.startsWith('BR1.'))throw Error('code');const b=Uint8Array.from(atob(c.slice(4).replace(/\s/g,'')),x=>x.charCodeAt(0));return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}
 
 /* ---------- lesson player ---------- */
 function start(kind,items,o={}){if(!items.length)return;
-  L={kind,q:items.map(x=>x.id?x:prep(x)),n:items.length,done:0,seen:{},combo:0,xp:0,right:0,graded:0,tests:0,...o};snd('tap');$('#lesson').classList.add('on');step()}
-function prep(x){const y={...x};if(x.k==='q'||x.k==='f')y.o=shuf([x.a,...x.w]);if(x.k==='m'){y.lx=shuf(x.m.map((_,i)=>i));y.rx=shuf(x.m.map((_,i)=>i))}if(x.k==='o'){do y.o=shuf(x.n);while(y.o.join()===x.n.join())}return y}
+  L={kind,q:items.map(x=>x.id?x:prep(x)),n:items.length,done:0,seen:{},miss:[],dec:[],combo:0,mx:0,xp:0,right:0,graded:0,...o};dress();snd('tap');$('#lesson').classList.add('on');fly();step()}
+const fly=()=>{const e=eq(),h=here();Flight.open({c:+(L.c||LX.get(L.id)?.c||h.u?.c||15),plane:e.plane,paint:e.paint,at:L.done/L.n})};
+function prep(x){const y={...x};if(x.k==='q'||x.k==='f')y.o=shuf([x.a,...x.w]);if(x.k==='m'){y.lx=shuf(x.m.map((_,i)=>i));y.rx=shuf(x.m.map((_,i)=>i))}if(x.k==='o'){do y.o=shuf(x.n);while(y.o.join()===x.n.join())}if(x.k==='d')y.o=shuf(x.o);
+  if(x.k==='h')return{k:'h',g:x.g,i:x.i,p:DRILLS[x.g].p,...DRILLS[x.g].make()};return y}
 let cur=null,pick=null,mt=null;
-function step(){cur=L.q[0];pick=cur?.k==='o'?[]:null;mt={a:null,ok:[],bad:0};if(!cur)return finish();
+function step(){cur=L.q[0];pick=cur?.k==='o'?[]:cur?.m==='load'?cur.w4.map(()=>-1):cur?.m==='slide'?cur.v:null;mt={a:null,ok:[],bad:0};if(!cur)return finish();
   const needHeart=S.set.hearts&&L.kind==='lesson'&&cur.k!=='t';if(needHeart&&hearts()<=0)return noHearts();
   paint()}
+const left=()=>{const s=Math.max(0,Math.ceil((L.end-now())/1000));return `${s/60|0}:${String(s%60).padStart(2,'0')}`};
+let clk=0;const tick=()=>{clearInterval(clk);clk=setInterval(()=>{if(L?.kind!=='exam'||L.over)return clearInterval(clk);if(now()>=L.end)return examEnd();const e=$('#clk');if(e)e.textContent=left()},500)};
 const fig=x=>x.f?`<button class="fig" data-a="fig" data-p="${x.p}" aria-label="Open the page with this picture"><span style="aspect-ratio:${x.r[0]}/${x.r[1]};width:min(100%,${Math.min(560,x.r[0])}px,${Math.round(34*x.r[0]/x.r[1])}vh)"><img data-f="${x.f}" alt="Handbook figure ${x.f}"></span></button>`:'';
-function top(){return `<div class="lt"><button data-a="quit" aria-label="Leave lesson">${ic('x')}</button><div class="bar" role="progressbar" aria-valuenow="${L.done}" aria-valuemax="${L.n}"><i style="width:${L.done/L.n*100}%"></i></div>${S.set.hearts&&L.kind==='lesson'?`<div class="ht" aria-label="${hearts()} cargo left">${ic('crate')}${hearts()}</div>`:''}</div>`}
+function top(){return `<div class="lt"><canvas class="fly"></canvas><button data-a="quit" aria-label="Leave lesson">${ic('x')}</button><span class="sp vh" role="progressbar" aria-label="Progress" aria-valuenow="${L.done}" aria-valuemax="${L.n}"></span>${L.kind==='exam'?`<div class="ht" aria-label="Time left">${ic('clock')}<span id="clk">${left()}</span></div>`:S.set.hearts&&L.kind==='lesson'?`<div class="ht" aria-label="${hearts()} cargo left">${ic('crate')}${hearts()}</div>`:''}</div>`}
+const lift=()=>{Flight.mount($('#lesson .fly'));Flight.go(L.done/L.n)};
+/* the hands-on questions: pick, type, tap, slide or load */
+function handsOn(x){const d=DRILLS[x.g];return `<h2>${esc(x.q)}</h2>${x.sub?`<p>${esc(x.sub)}</p>`:''}${x.code?`<p class="code">${esc(x.code)}</p>`:''}${x.svg||''}`+(
+  x.m==='opts'?`<div class="ops ${x.svg||x.o.length>4?'tight':''}">${x.o.map((o,i)=>`<button class="op" data-o="${i}"><i>${i+1}</i>${esc(o)}</button>`).join('')}</div>`:
+  x.m==='num'?`<label class="num"><input id="num" type="text" inputmode="numeric" autocomplete="off" aria-label="Your answer in ${esc(x.u)}" placeholder="?"><span>${esc(x.u)}</span></label>`:
+  x.m==='slide'?`<div id="dgw">${d.draw(x,x.v)}</div><label class="sld"><output id="slo">${d.label(x.v)}</output><input id="sld" type="range" min="${x.min}" max="${x.max}" step="1" value="${x.v}" aria-label="Angle"></label>`:
+  x.m==='load'?`<div id="dgw">${d.draw(x,x.w4.map(()=>-1))}</div><div class="ldr">${x.w4.map((w,i)=>`<div><b>${w} kg</b><div class="seg" role="group" aria-label="${w} kg crate">${d.bay.map((b,j)=>`<button data-l="${i}" data-b="${j}" aria-pressed="false">${b}</button>`).join('')}</div></div>`).join('')}</div>`:'')}
 function paint(){const x=cur;let b='';
   if(x.k==='t')b=`<h2>${esc(x.t)}</h2>${fig(x)}<div class="say">${runner()}<div>${esc(x.b)}</div></div>`;
   else if(x.k==='q')b=`${fig(x)}<h2>${esc(x.q)}</h2>${x.sub?`<p>${esc(x.sub)}</p>`:''}<div class="ops">${x.o.map((o,i)=>`<button class="op" data-o="${i}"><i>${i+1}</i>${esc(o)}</button>`).join('')}</div>`;
   else if(x.k==='b')b=`<p class="k">True or false?</p><h2>${esc(x.q)}</h2><div class="tf"><button class="op" data-o="1">True</button><button class="op" data-o="0">False</button></div>`;
   else if(x.k==='f'){const[a,c]=x.q.split('___');b=`<p class="k">Fill the gap</p><h2 style="line-height:1.5">${esc(a)}<span class="blank" id="bl">&nbsp;</span>${esc(c)}</h2><div class="two">${x.o.map((o,i)=>`<button class="op" data-o="${i}">${esc(o)}</button>`).join('')}</div>`}
+  else if(x.k==='h')b=handsOn(x);
+  else if(x.k==='d')b=`<p class="k">Your call</p><div class="say">${runner()}<div>${esc(x.b)}</div></div><div class="ops">${x.o.map((o,i)=>`<button class="op" data-o="${i}"><i>${i+1}</i>${esc(o[0])}</button>`).join('')}</div>`;
   else if(x.k==='m')b=`<h2>Tap the matching pairs</h2><div class="two">${x.lx.map((l,i)=>`<button class="op" data-m="l${l}">${esc(x.m[l][0])}</button><button class="op" data-m="r${x.rx[i]}">${esc(x.m[x.rx[i]][1])}</button>`).join('')}</div>`;
   else if(x.k==='o')b=`<p class="k">Tap them in order</p><h2>${esc(x.q)}</h2><div class="ops">${x.o.map((o,i)=>`<button class="op" data-s="${i}"><i></i>${esc(o)}</button>`).join('')}</div>`;
-  $('#lesson').innerHTML=top()+`<div class="lb pop">${L.redo&&L.seen[x.i]?'<p class="k">Another crack at this one</p>':''}${b}</div><div class="lf">${x.k==='t'?'<button class="btn" data-a="cont">Got it</button>':x.k==='m'?'':'<button class="btn" id="chk" data-a="check" disabled>Check</button>'}</div>`;hydrate()}
+  $('#lesson').innerHTML=top()+`<div class="lb pop">${L.redo&&L.seen[x.i]?'<p class="k">Another crack at this one</p>':''}${b}</div><div class="lf">${x.k==='t'?'<button class="btn" data-a="cont">Got it</button>':x.k==='m'?'':`<button class="btn" id="chk" data-a="check" ${x.m==='slide'?'':'disabled'}>${L.kind==='exam'?'Next':x.k==='d'?'Do it':'Check'}</button>`}</div>`;hydrate();lift()}
 function choose(el){if(el.closest('.lf')||L.lock)return;const x=cur;
   if(el.dataset.o!=null){pick=+el.dataset.o;$$('.lb .op').forEach(e=>e.classList.toggle('sel',e===el));if(x.k==='f')$('#bl').textContent=x.o[pick];$('#chk').disabled=false;snd('tap')}
   else if(el.dataset.s!=null){const i=+el.dataset.s,p=pick.indexOf(i);p>=0?pick.splice(p,1):pick.push(i);$$('.lb .op').forEach(e=>{const n=pick.indexOf(+e.dataset.s);e.classList.toggle('sel',n>=0);e.querySelector('i').textContent=n>=0?n+1:''});$('#chk').disabled=pick.length!==x.n.length;snd('tap')}
@@ -214,32 +277,68 @@ function choose(el){if(el.closest('.lf')||L.lock)return;const x=cur;
     const a=mt.a;mt.a=null;a.el.classList.remove('sel');
     if(a.i===i||x.m[a.i][s==='l'?1:0]===x.m[i][s==='l'?1:0]&&0){mt.ok.push(i);for(const e of[a.el,el]){e.classList.add('ok');e.disabled=true;setTimeout(()=>e.classList.add('dim'),350)}snd('tap');if(mt.ok.length===x.m.length)grade(!mt.bad,true)}
     else{mt.bad++;for(const e of[a.el,el]){e.classList.add('no','shake');setTimeout(()=>e.classList.remove('no','shake'),420)}snd('no')}}}
-function check(){const x=cur;if(L.lock)return;let ok;
-  if(x.k==='q'||x.k==='f')ok=x.o[pick]===x.a;else if(x.k==='b')ok=!!pick===x.a;else if(x.k==='o')ok=pick.every((p,i)=>x.o[p]===x.n[i]);
+/* tap a part of a picture, set a slider or put a crate in a bay */
+function tapZone(g){if(!L||L.lock||cur?.m!=='tap')return;pick=g.dataset.z;$$('.dg [data-z]').forEach(e=>e.classList.toggle('sel',e.dataset.z===pick));$('#chk').disabled=false;snd('tap')}
+function putCrate(b){if(L.lock)return;const i=+b.dataset.l,j=+b.dataset.b;pick[i]=pick[i]===j?-1:j;$$(`[data-l="${i}"]`).forEach(e=>e.setAttribute('aria-pressed',+e.dataset.b===pick[i]));$('#dgw').innerHTML=DRILLS.loading.draw(cur,pick);$('#chk').disabled=pick.includes(-1);snd('tap')}
+const typed=()=>{const t=($('#num')?.value||'').replace(/[\s,]/g,'').replace('\u2212','-');return /^-?\d+(\.\d+)?$/.test(t)?+t:null};
+function isRight(x){if(x.k==='b')return !!pick===x.a;if(x.k==='o')return pick.every((p,i)=>x.o[p]===x.n[i]);if(x.k!=='h'||x.m==='opts')return x.o[pick]===x.a;
+  return x.m==='num'?Math.abs(typed()-x.a)<=(x.tol||0):x.m==='tap'?[].concat(x.a).includes(pick):x.m==='slide'?pick>=x.lo&&pick<=x.hi:DRILLS[x.g].good(x,pick)}
+const answer=x=>x.k==='b'?(x.a?'True':'False'):x.k==='o'?x.n.join(', then '):x.k==='h'?x.as||(x.m==='num'?`${x.a.toLocaleString('en-AU')} ${x.u}`:x.a):x.a;
+const why=x=>x.n&&x.k!=='o'?`<p class="why">${esc(x.n)}</p>`:x.s?`<blockquote>${x.gl?'':'Handbook: '}“${esc(x.s)}”</blockquote>`:'';
+function check(){const x=cur;if(L.lock)return;if(x.m==='num'&&typed()===null)return;if(x.k==='d')return decide();const ok=isRight(x);
+  if(L.kind==='exam')return examNext(ok);
   $$('.lb .op').forEach(e=>{e.disabled=true;if(e.dataset.o!=null){const v=+e.dataset.o,r=x.k==='b'?!!v===x.a:x.o[v]===x.a;e.classList.remove('sel');if(v===pick&&!ok)e.classList.add('no');else if(r)e.classList.add('ok');else e.classList.add('dim')}});
+  if(x.m==='tap')$$('.dg [data-z]').forEach(e=>{const r=[].concat(x.a).includes(e.dataset.z);e.classList.remove('sel');e.classList.add(r?'ok':e.dataset.z===pick?'no':'dim')});
+  $$('.lb input,.lb .seg button').forEach(e=>e.disabled=true);
   grade(ok)}
+/* a decision on the way to a delivery: no right or wrong for the score, but it changes the story, the gold and the medal */
+function decide(){const x=cur,[t,r,w]=x.o[pick];L.lock=1;L.last=1;L.dec.push(r);L.xp+=[0,10,20][r];snd(r===2?'ok':r?'tap':'no');r===2?Flight.roll(3):r||Flight.hit();
+  $$('.lb .op').forEach((e,i)=>{e.disabled=true;e.classList.remove('sel');e.classList.add(x.o[i][1]===2?'ok':i===pick?'no':'dim')});
+  const f=$('#lesson .lf');f.className='lf pop '+['no','mid','ok'][r];f.innerHTML=`<h3>${ic(r===2?'tick':r?'flame':'x')}${r===2?'Good call':r?say('call'):'Bad call'}</h3><p>${esc(w)}</p>${r?`<p><b>+${[0,10,20][r]} gold</b></p>`:''}<button class="btn" data-a="cont" ${r===1?'':`style="--c:var(--${r?'ok':'no'});--d:var(--${r?'okd':'nod'})"`}>Continue</button>`;f.querySelector('.btn').focus({preventScroll:true})}
 function grade(ok,pass){const x=cur,first=!L.seen[x.i];L.lock=1;L.last=ok||pass;
-  if(first){L.graded++;if(ok)L.right++;srs(x.i,ok)}
-  if(ok){L.combo++;const x2=L.combo>=G.COMBO_X2;if(L.kind!=='test'||first)L.xp+=(first?G.FIRST:G.RETRY)*(x2?2:1);if(L.combo>=G.COMBO_SHOW&&L.combo%2)combo(x2?`${L.combo} in a row: double gold`:`${L.combo} in a row`);snd(x2?'combo':'ok')}
+  if(first){L.graded++;if(ok)L.right++;else if(item(x.i))L.miss.push(x.i);if(L.kind!=='duel'||known(x.i))srs(x.i,ok)}
+  if(ok){L.combo++;L.mx=Math.max(L.mx,L.combo);Flight.roll(L.combo);const x2=L.combo>=G.COMBO_X2;if(L.kind!=='test'||first)L.xp+=(first?G.FIRST:G.RETRY)*(x2?2:1);if(L.combo>=G.COMBO_SHOW&&L.combo%2)combo(x2?`${L.combo} in a row: double gold`:`${L.combo} in a row`);snd(x2?'combo':'ok')}
   else if(pass){L.combo=0;L.xp+=G.RETRY;snd('ok')}
-  else{L.combo=0;snd('no');if(S.set.hearts&&L.kind==='lesson'){loseHeart();const h=$('.ht');if(h){h.innerHTML=ic('crate')+hearts();h.classList.add('shake')}}}
+  else{L.combo=0;Flight.hit();snd('no');if(S.set.hearts&&L.kind==='lesson'){loseHeart();const h=$('.ht');if(h){h.innerHTML=ic('crate')+hearts();h.classList.add('shake')}}}
   L.seen[x.i]=1;save();
-  const ans=x.k==='b'?(x.a?'True':'False'):x.k==='o'?x.n.join(', then '):x.a,good=ok||pass;
+  const good=ok||pass;
   $('#lesson .lf').className='lf pop '+(good?'ok':'no');
-  $('#lesson .lf').innerHTML=`<h3>${ic(good?'tick':'x')}${ok?say('ok'):pass?'All matched':say('no')}</h3>${good?'':`<p><b>Answer:</b> ${esc(ans)}</p>`}${x.s?`<blockquote>${x.gl?'':'Handbook: '}“${esc(x.s)}”</blockquote>`:''}${x.p&&x.k!=='m'&&!x.gl?`<button class="pgl" data-a="page" data-p="${x.p}">See page ${x.p}</button>`:''}${x.au?`<p class="au"><b>Australian note.</b> ${esc(x.au)}</p>`:''}<button class="btn" data-a="cont" style="--c:var(--${good?'ok':'no'});--d:var(--${good?'okd':'nod'})">Continue</button>`;
+  $('#lesson .lf').innerHTML=`<h3>${ic(good?'tick':'x')}${ok?say('ok'):pass?'All matched':say('no')}</h3>${good?'':`<p><b>Answer:</b> ${esc(answer(x))}</p>`}${x.m==='load'?`<p>${esc(DRILLS.loading.report(x,pick))}</p>`:''}${why(x)}${x.p&&x.k!=='m'&&!x.gl?`<button class="pgl" data-a="page" data-p="${x.p}">See page ${x.p}</button>`:''}${x.au?`<p class="au"><b>Australian note.</b> ${esc(x.au)}</p>`:''}<button class="btn" data-a="cont" style="--c:var(--${good?'ok':'no'});--d:var(--${good?'okd':'nod'})">Continue</button>`;
   $('#lesson .lf .btn').focus({preventScroll:true})}
 function cont(){const x=L.q.shift();const good=x.k==='t'||L.last;L.lock=0;if(good||L.kind==='test')L.done++;else{L.redo=1;L.q.push(prep(x))}step()}
 function combo(t){$$('.combo').forEach(e=>e.remove());const e=document.createElement('div');e.className='combo';e.textContent=t;$('#app').append(e);setTimeout(()=>e.remove(),1300)}
-function finish(){const acc=L.graded?Math.round(L.right/L.graded*100):100,was=streak(),had=today();let xp=Math.max(L.xp,G.FIRST),title='Leg flown',msg='',mood='happy',art='';
-  if(L.kind==='lesson'){const e=S.les[L.id];S.les[L.id]={n:(e?.n||0)+1,b:Math.max(e?.b||0,acc)};title=acc===100?'Flawless':'Leg flown';msg=acc===100?`${L.t}. Not a scratch on the cargo.`:L.t}
-  if(L.kind==='test'){const pass=acc>=80,u=uOf(L.c);title=pass?'Cargo delivered':'Cargo refused';mood=pass?'happy':'sad';art=pass?asset(RUN[L.c][3]):'',msg=pass?`${RUN[L.c][4]}, safe in ${RUN[L.c][0]}. It's in your vault.`:'You need 80%. Fly a few more legs of this run, then have another go.';if(pass){S.tests[L.c]=Math.max(S.tests[L.c]||0,acc);for(const l of u.l)S.les[l.id]??={n:1,b:acc}}}
-  if(L.kind==='review'||L.kind==='vocab'){title='Review done';msg='Those will stay put for a while.';if(S.set.hearts&&hearts()<G.HEARTS){S.h.n++;msg='You earned a crate back.'}}
-  const r0=rank();addXP(xp);save();snd(mood==='happy'?'win':'no');const st=streak(),r1=rank();
-  $('#lesson').innerHTML=`<div></div><div class="lb end pop">${runner(mood)}${art}<h1>${title}</h1><p>${esc(msg)}</p><div class="big" style="width:100%"><div><b>+${xp}</b><small>gold</small></div><div><b>${acc}%</b><small>first try</small></div><div><b>${st}</b><small>day streak</small></div></div>${r1>r0?`<p class="pro"><b>Promoted to ${RANK[r1][1]}</b></p>`:''}${!had&&st>was?`<p><b>${st===1?'You started a streak. Come back tomorrow to keep it.':`Streak extended to ${st} days.`}</b></p>`:had<S.set.goal&&today()>=S.set.goal?'<p><b>Daily goal reached.</b></p>':''}</div><div class="lf"><button class="btn" data-a="close">Continue</button></div>`;
+function finish(){if(L.kind==='exam')return examEnd();
+  const acc=L.graded?Math.round(L.right/L.graded*100):100,was=streak(),had=today(),p0=patches(),r0=rank(),k=L.kind;let xp=Math.max(L.xp,G.FIRST),title='Leg flown',msg='',mood='happy',art='',next='',job={right:L.right,combo:L.mx};
+  if(k==='lesson'){const e=S.les[L.id];if(e)xp=Math.ceil(xp/2);S.les[L.id]={n:(e?.n||0)+1,b:Math.max(e?.b||0,acc)};title=acc===100?'Flawless':'Leg flown';msg=(acc===100?`${L.t}. Not a scratch on the cargo.`:L.t)+(e?' Repeat legs pay half.':'');job.leg=1;if(acc===100)job.clean=1}
+  if(k==='test'){const pass=acc>=80,u=uOf(L.c),good=L.dec.filter(r=>r===2).length,m0=medal(L.c);S.calls[L.c]=Math.max(S.calls[L.c]||0,good);
+    if(pass){S.tests[L.c]=Math.max(S.tests[L.c]||0,acc);delete S.fail[L.c];S.fail[L.c]={q:[],t:now(),ok:1};for(const l of u.l)S.les[l.id]??={n:1,b:acc};const m=medal(L.c);if(m0)xp=Math.ceil(xp/2);
+      title=U.every(x=>S.tests[x.c])&&!m0?'Right round the world':'Cargo delivered';art=asset(RUN[L.c][3]);msg=`${RUN[L.c][4]}, safe in ${RUN[L.c][0]}. ${m>m0?`That's a ${MEDAL[m].toLowerCase()} medal for the vault.`:'It\'s in your vault.'}${m<3?` ${acc===100?'Make two good calls':'Get 100% and make two good calls'} for gold.`:''}`}
+    else{S.fail[L.c]={q:L.miss,t:now(),ok:0};title='Cargo refused';mood='sad';msg=`You need 80%. Go over the ${plural(L.miss.length,'question')} you missed, then you can have another go.`;next=`<button class="btn" data-a="fix" data-c="${L.c}">Go over what I missed</button>`}}
+  if(k==='fix'){if(S.fail[L.c])S.fail[L.c]={...S.fail[L.c],t:now(),ok:1};title='Ready for another go';msg='You\'ve put every one of them right. The next delivery has different questions, with some of these mixed in.';job.rev=1;next=`<button class="btn" data-a="gotest" data-c="${L.c}">Try the delivery again</button>`}
+  if(k==='drill'){const b=acc===100?3:acc>=80?2:acc>=50?1:0,o=S.dr[L.g];S.dr[L.g]={n:(o?.n||0)+1,b:Math.max(o?.b||0,b)};title=['Keep at it','Getting there','Nicely done','Perfect'][b];mood=b?'happy':'idle';msg=DRILLS[L.g].t+(b<3?'. Get all six first time for three stars.':'. Three stars.');art=stars(b);job.drill=1;next=`<button class="btn" data-a="drill" data-g="${L.g}">Go again</button>`}
+  if(k==='duel'){title=L.beat==null?`${L.right} out of ${L.n}`:L.right>L.beat?'You win':L.right===L.beat?'Dead heat':'Pipped';mood=L.beat==null||L.right>=L.beat?'happy':'sad';msg=L.beat==null?'Now send it to a mate and see how they go.':`You got ${L.right}. Your mate got ${L.beat}.`;next=`<button class="btn" data-a="send">${ic('share')}${L.beat==null?'Send the challenge':'Send it back'}</button>`}
+  if(k==='review'||k==='vocab'){title='Review done';msg='Those will stay put for a while.';job[k==='vocab'?'words':'rev']=1;if(S.set.hearts&&hearts()<G.HEARTS){S.h.n++;msg='You earned a crate back.'}}
+  S.mc=Math.max(S.mc,L.mx);addXP(xp);const notes=work(job),st=streak();if(st&&st%7===0&&!S.earn[dk()]&&restLeft()<2){S.earn[dk()]=1;notes.push(`${st} days straight. You've earned a rest day.`)}
+  const r1=rank(),np=patches().filter(p=>!p0.includes(p));for(const p of np)notes.push(`New patch: ${p}`);save();snd(mood==='sad'?'no':'win');
+  $('#lesson').innerHTML=`<div class="lt"><canvas class="fly"></canvas></div><div class="lb end pop">${runner(mood)}${art}<h1>${title}</h1><p>${esc(msg)}</p>${L.dec.length?`<p class="k">Good calls: ${L.dec.filter(r=>r===2).length} of ${L.dec.length}</p>`:''}<div class="big" style="width:100%"><div><b>+${xp}</b><small>gold</small></div><div><b>${acc}%</b><small>first try</small></div><div><b>${st}</b><small>day streak</small></div></div>${r1>r0?`<p class="pro"><b>Promoted to ${RANK[r1][1]}</b></p>`:''}${notes.length?`<ul class="notes">${notes.map(n=>`<li>${ic('tick')}${esc(n)}</li>`).join('')}</ul>`:''}${!had&&st>was?`<p><b>${st===1?'You started a streak. Come back tomorrow to keep it.':`Streak extended to ${st} days.`}</b></p>`:had<S.set.goal&&today()>=S.set.goal?'<p><b>Daily goal reached.</b></p>':''}</div><div class="lf">${next}<button class="btn ${next?'alt':''}" data-a="close">${next?'Done for now':'Continue'}</button></div>`;
+  Flight.mount($('#lesson .fly'));if(mood!=='sad')Flight.go(1);
   if(mood==='happy'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<34;i++){const c=document.createElement('i');c.className='cf';c.style.cssText=`left:${Math.random()*100}%;background:${['#f0a02c','#e0562f','#35b07f','#8f5fd0','#fbeedd'][i%5]};animation-delay:${Math.random()*.7}s`;$('#lesson').append(c)}
   L.over=1}
-function noHearts(){$('#lesson').innerHTML=top()+`<div class="lb end pop">${runner('sad')}<h1>Cargo's wrecked</h1><p>One crate gets patched up every 10 minutes. A short review fixes one now.</p></div><div class="lf"><button class="btn" data-a="earn">Review to fix a crate</button><button class="btn alt" data-a="nohearts">Turn damage off and keep going</button><button class="btn alt" data-a="close">Stop for now</button></div>`}
-function close(){L=null;cur=null;$('#lesson').classList.remove('on');$('#lesson').innerHTML='';draw(true)}
+
+/* ---------- practice exam ---------- */
+const EX=[[20,25],[50,60]],EXPASS=70;
+/* a spread across the chapters, with some hands-on sums and dials mixed in */
+function examSet(n,all){const us=U.filter(u=>all||u.l.some(l=>doneL(l.id))),by=us.map(u=>shuf(u.l.filter(l=>all||doneL(l.id)).flatMap(l=>l.x.filter(x=>'qbf'.includes(x.k)||x.k==='h'&&!['slide','load'].includes(DRILLS[x.g].make().m))))),out=[];
+  while(out.length<n&&by.some(b=>b.length))for(const b of shuf(by))if(b.length&&out.length<n)out.push(b.pop());return shuf(out)}
+function examNext(ok){const x=cur;L.graded++;if(ok)L.right++;else L.miss.push(x.i);if(known(x.i))srs(x.i,ok);L.res.push([IXC.get(x.i),ok?1:0]);if(!ok)L.bad.push({q:x.q,a:answer(x),w:why(x),c:x.code});L.q.shift();L.done++;save();snd('tap');step()}
+function examEnd(){if(L.over)return;L.over=1;clearInterval(clk);const n=L.n,p=Math.round(L.right/n*100),ok=p>=EXPASS,out=n-L.done,p0=patches(),r0=rank(),xp=L.right*5;S.ex.push({t:now(),n,s:p});S.ex=S.ex.slice(-30);addXP(xp);const notes=work({right:L.right});for(const q of patches().filter(q=>!p0.includes(q)))notes.push('New patch: '+q);const r1=rank();save();snd(ok?'win':'no');
+  for(const x of L.q)L.res.push([IXC.get(x.i),0]);const by=U.map(u=>[u,L.res.filter(r=>r[0]===u.c)]).filter(r=>r[1].length).map(([u,r])=>[u,r.filter(x=>x[1]).length,r.length]).sort((a,b)=>a[1]/a[2]-b[1]/b[2]);
+  $('#lesson').innerHTML=`<div class="lt"><canvas class="fly"></canvas></div><div class="lb pop"><div class="end" style="display:grid;justify-items:center;gap:8px">${runner(ok?'happy':'sad')}<h1>${p}%</h1><p>${L.right} of ${n} right. ${ok?`That's over the ${EXPASS}% mark.`:`You're aiming for ${EXPASS}% or more.`}${out?` The clock ran out with ${out} to go.`:''}</p><p><b>+${xp} gold</b></p>${r1>r0?`<p class="pro"><b>Promoted to ${RANK[r1][1]}</b></p>`:''}${notes.length?`<ul class="notes">${notes.map(m=>`<li>${ic('tick')}${esc(m)}</li>`).join('')}</ul>`:''}</div>
+  <div class="box"><h2>By topic, weakest first</h2>${by.map(([u,a,b])=>`<div class="tp"><span>${esc(u.u)}</span><b>${a} of ${b}</b><div class="bar"><i style="width:${a/b*100}%;background:var(--${a/b>=EXPASS/100?'ok':'no'})"></i></div></div>`).join('')}</div>
+  ${L.bad.length?`<div class="box"><h2>What you missed</h2>${L.bad.map(m=>`<div class="ms"><b>${esc(m.q)}</b>${m.c?`<p class="code">${esc(m.c)}</p>`:''}<p class="an">${esc(m.a)}</p>${m.w}</div>`).join('')}</div>`:''}<p style="color:var(--soft);font-size:14.5px">These questions come from an American handbook. It's good practice, but it isn't a CASA or FAA exam, and passing here doesn't mean you'd pass one.</p></div>
+  <div class="lf">${L.miss.length?'<button class="btn" data-a="missed">Go over the ones I missed</button>':''}<button class="btn ${L.miss.length?'alt':''}" data-a="close">Done</button></div>`;Flight.mount($('#lesson .fly'));if(ok)Flight.go(1)}
+function noHearts(){$('#lesson').innerHTML=top()+`<div class="lb end pop">${runner('sad')}<h1>Cargo's wrecked</h1><p>One crate gets patched up every 10 minutes. A short review fixes one now.</p></div><div class="lf"><button class="btn" data-a="earn">Review to fix a crate</button><button class="btn alt" data-a="nohearts">Turn damage off and keep going</button><button class="btn alt" data-a="close">Stop for now</button></div>`;lift()}
+function close(){clearInterval(clk);Flight.close();L=null;cur=null;$('#lesson').classList.remove('on');$('#lesson').innerHTML='';draw(true)}
 const reviewSet=()=>{const d=due();const a=d.length?d:shuf(Object.keys(S.srs).filter(item));return a.slice(0,12).map(item)};
 
 /* ---------- sheets and handbook pages ---------- */
@@ -253,44 +352,67 @@ function page(n){pn=Math.max(16,Math.min(476,n));const l=labOf(pn),c=l.split('-'
 /* ---------- actions ---------- */
 const A={
 hearts(){sheet(`<h2>${plural(hearts(),'crate')} in one piece</h2><p>Each mistake in a lesson damages one. A crate gets patched up every 10 minutes, or do a review to fix one.</p><button class="btn" data-a="shut">OK</button>`)},
-units(){sheet(`<h2>All runs</h2>${U.map((u,k)=>`<button class="row" data-a="jump" data-c="${u.c}" style="--uc:${COL[k%5][0]}"><i>${k+1}</i><div><b>${esc(u.u)}</b><small>${esc(RUN[u.c][0])}. ${flown(u)} of ${u.l.length} legs</small></div>${asset(RUN[u.c][3],!S.tests[u.c])}</button>`).join('')}<button class="btn alt" data-a="shut">Close</button>`)},
+units(){sheet(`<h2>All runs</h2>${U.map((u,k)=>`<button class="row" data-a="jump" data-c="${u.c}" style="--uc:${COL[k%5][0]}"><i>${k+1}</i><div><b>${esc(u.u)}</b><small>${esc(RUN[u.c][0])}. ${flown(u)} of ${u.l.length} legs${S.tests[u.c]?`. ${MEDAL[medal(u.c)]} medal`:''}</small></div>${asset(RUN[u.c][3],!S.tests[u.c])}</button>`).join('')}<button class="btn alt" data-a="shut">Close</button>`)},
 jump(e){shut();if(tab!=='learn'){tab='learn';draw()}$('#u'+e.dataset.c)?.scrollIntoView()},
 node(e){const l=LX.get(e.dataset.l),u=uOf(l.c),i=u.l.indexOf(l);if(!openL(u,i))return sheet(`<h2>${esc(l.t)}</h2><p>Finish "${esc(u.l[i-1].t)}" first, or deliver the cargo to skip ahead.</p><button class="btn" data-a="test" data-c="${u.c}">Go to delivery</button><button class="btn alt" data-a="shut">Close</button>`);
   const q=l.x.filter(x=>x.k!=='t').length,s=S.les[l.id];sheet(`<h2>${esc(l.t)}</h2><p>${plural(q,'question')}, about ${Math.max(2,Math.round(q*.4))} minutes.${s?` Your best is ${s.b}%.`:''}</p><button class="btn" data-a="go" data-l="${l.id}">${s?'Fly it again':'Take off'}</button><button class="btn alt" data-a="shut">Close</button>`)},
 go(e){shut();const l=LX.get(e.dataset.l);if(l.x.some(x=>x.f))pack(`pics-${l.c}.bin`).catch(()=>{});start('lesson',l.x,{id:l.id,t:l.t})},
-test(e){shut();const u=uOf(+e.dataset.c);sheet(`<div style="width:96px;margin:auto">${asset(RUN[u.c][3])}</div><h2>Deliver: ${esc(RUN[u.c][4])}</h2><p>12 questions from "${esc(u.u)}". Get 80% and it's in your vault, with every leg of this run ticked off. Mistakes don't damage cargo here.</p><button class="btn" data-a="gotest" data-c="${u.c}">Start delivery</button><button class="btn alt" data-a="shut">Not now</button>`)},
-gotest(e){shut();const c=+e.dataset.c;start('test',shuf(uOf(c).l.flatMap(l=>l.x.filter(x=>x.k!=='t'&&x.k!=='m'))).slice(0,12),{c})},
+test(e){shut();const u=uOf(+e.dataset.c),o=owes(u.c);
+  if(o.length)return sheet(`<div style="width:96px;margin:auto">${asset(RUN[u.c][3],1)}</div><h2>Not just yet</h2><p>${RUN[u.c][0]} sent the cargo back last time. Go over the ${plural(o.length,'question')} you missed, get each one right, and you can try again.</p><button class="btn" data-a="fix" data-c="${u.c}">Go over what I missed</button><button class="btn alt" data-a="shut">Not now</button>`);
+  sheet(`<div style="width:96px;margin:auto">${asset(RUN[u.c][3])}</div><h2>Deliver: ${esc(RUN[u.c][4])}</h2><p>12 questions from "${esc(u.u)}", with two decisions to make along the way. Get 80% and it's in your vault, with every leg of this run ticked off. Mistakes don't damage cargo here.</p><button class="btn" data-a="gotest" data-c="${u.c}">Start delivery</button><button class="btn alt" data-a="shut">Not now</button>`)},
+gotest(e){shut();const c=+e.dataset.c;if(owes(c).length)return A.fix(e);const old=shuf(S.fail[c]?.q||[]).slice(0,4).map(item).filter(Boolean),q=shuf([...old,...shuf(uOf(c).l.flatMap(l=>l.x.filter(x=>!'tm'.includes(x.k)&&!old.includes(x)))).slice(0,12-old.length)]),s=(ST[c]||[]).map((x,i)=>({k:'d',i:'d'+c+i,...x}));
+  start('test',s.length===2?[...q.slice(0,4),s[0],...q.slice(4,8),s[1],...q.slice(8)]:q,{c})},
+fix(e){shut();const c=+e.dataset.c,q=owes(c).map(item);if(q.length)start('fix',shuf(q),{c});else{if(S.fail[c])S.fail[c].ok=1;save();A.test(e)}},
+drill(e){shut();const g=e.dataset.g;start('drill',Array.from({length:6},(_,i)=>({k:'h',g,i:'~'+g+i})),{g,c:DRILLS[g].c})},
+exam(){const f=D.filter(l=>doneL(l.id)).length;sheet(`<h2>Practice exam</h2><p>No answers until the end, and the clock keeps running. ${EXPASS}% is the mark to beat.</p>${EX.map(([n,m])=>`<button class="btn" data-a="goexam" data-n="${n}" data-m="${m}" data-all="1">${n} questions, ${m} minutes</button>`).join('')}${f>=6?'<button class="btn alt" data-a="goexam" data-n="20" data-m="25">20 questions, only from legs I\'ve flown</button>':''}<button class="btn alt" data-a="shut">Not now</button>`)},
+goexam(e){shut();const q=examSet(+e.dataset.n,!!e.dataset.all);start('exam',q,{end:now()+e.dataset.m*6e4,res:[],bad:[]});tick()},
+missed(){const q=L.miss.map(item).filter(Boolean);start('review',shuf(q))},
+mate(){start('duel',shuf([...IX.values()].filter(x=>'qbf'.includes(x.k))).slice(0,10),{ids:null})},
+async send(b){const ids=Object.keys(L.seen).slice(0,10),url=location.origin+location.pathname+`#mate=${ids.join('.')}.${L.right}`,text=`I got ${L.right} out of 10 on Brumby's Run. Same 10 questions for you. Reckon you can beat it?`;try{if(navigator.share)await navigator.share({title:"Brumby's Run",text,url});else{await navigator.clipboard.writeText(text+' '+url);b.textContent='Link copied'}}catch(e){if(e?.name!=='AbortError')sheet(`<h2>Your challenge</h2><p style="user-select:all;-webkit-user-select:all;overflow-wrap:anywhere">${esc(url)}</p><p>Press and hold it to copy.</p><button class="btn" data-a="shut">Done</button>`)}},
+gomate(){const m=duel;duel=null;shut();if(m)start('duel',m.q.map(item),{beat:m.s})},
+cat(e){cat=e.dataset.k;draw(true)},lib(e){lib=e.dataset.k;draw()},
+buy(e){const{k,v}=e.dataset,x=HANGAR.CAT[k][1][v],id=k+':'+v,g=gold();if(!x.p||S.own[id]){if(k!=='decor'){S.eq={...S.eq,t:now(),[k]:v};save();snd('tap');draw(true)}return}
+  sheet(g>=x.p?`<h2>${x.n}</h2><p>${x.d?x.d+' ':''}It costs ${x.p.toLocaleString()} gold and you have ${g.toLocaleString()}.</p><button class="btn" data-a="pay" data-k="${k}" data-v="${v}">Buy it</button><button class="btn alt" data-a="shut">Not now</button>`:`<h2>${x.n}</h2><p>${x.d?x.d+' ':''}It costs ${x.p.toLocaleString()} gold. You're ${(x.p-g).toLocaleString()} short, which is about ${plural(Math.ceil((x.p-g)/80),'clean leg')}.</p><button class="btn" data-a="shut">OK</button>`)},
+pay(e){const{k,v}=e.dataset,x=HANGAR.CAT[k][1][v];if(!S.own[k+':'+v]&&gold()>=x.p){S.own[k+':'+v]=1;if(k!=='decor')S.eq={...S.eq,t:now(),[k]:v};save();snd('win')}shut();draw(true)},
+hello(e){S.hi=1;S.set.goal=+e.dataset.g;S.set.t=now();save();shut();draw(true)},
 due(){start('review',reviewSet())},weak(){start('review',shuf(Object.keys(S.srs).filter(i=>S.srs[i][0]===1&&item(i))).slice(0,12).map(item))},quiz(){start('review',shuf(Object.keys(S.srs).filter(item)).slice(0,10).map(item))},
 vocab(){const q=W.filter(w=>w.q),d=q.filter(w=>S.srs[w.i]&&S.srs[w.i][1]<=now()),cs=new Set(D.filter(l=>doneL(l.id)).map(l=>l.c)),nw=q.filter(w=>!S.srs[w.i]),near=shuf(nw.filter(w=>cs.has(w.c)));
   start('vocab',[...d.slice(0,5),...near,...shuf(nw),...shuf(q)].filter((w,i,a)=>a.indexOf(w)===i).slice(0,10).map(w=>vocab(w.i)))},
 read(e){pz=1;page(START[e.dataset.c])},page(e){page(pdfOf(e.dataset.p))},fig(e){page(pdfOf(e.dataset.p))},
 pclose(){$('#page').classList.remove('on');$('#page').innerHTML=''},pprev(){page(pn-1)},pnext(){page(pn+1)},pzoom(){pz=pz===1?1.7:pz===1.7?2.500:1;const s=$('#pscr'),i=s.querySelector('span');const f=s.scrollTop/s.scrollHeight;i.style.width=pz*100+'%';s.scrollTop=f*s.scrollHeight},
 check(){check()},cont(){cont()},close(){close()},shut(){shut()},
-quit(){if(L&&!L.over&&L.done)sheet('<h2>Turn back now?</h2><p>Your answers are saved for review, but this leg won\'t count.</p><button class="btn" data-a="shut">Keep going</button><button class="btn alt" data-a="leave">Leave</button>');else close()},leave(){shut();close()},
+quit(){if(L&&!L.over&&L.done)sheet('<h2>Turn back now?</h2><p>Your answers are saved for review, but this one won\'t count.</p><button class="btn" data-a="shut">Keep going</button><button class="btn alt" data-a="leave">Leave</button>');else close()},leave(){shut();close()},
 earn(){const r=reviewSet().slice(0,6);if(r.length)start('review',r);else close()},nohearts(){S.set.hearts=0;S.set.t=now();save();step()},
 set(e){const k=e.dataset.k;S.set[k]=S.set[k]?0:1;S.set.t=now();save();draw(true)},goal(e){S.set.goal=+e.dataset.g;S.set.t=now();save();draw(true)},
-reset(){sheet('<h2>Start over?</h2><p>This clears your legs, streak, gold and vault. It can\'t be undone.</p><button class="btn" data-a="shut">Keep my progress</button><button class="btn alt" data-a="wipe" style="color:var(--no)">Clear everything</button>')},install(){askInstall?.prompt();askInstall=null;draw(true)},noask(){noAsk=1;try{localStorage.setItem('brumby-noask','1')}catch{}draw(true)},
+reset(){sheet('<h2>Start over?</h2><p>This clears your legs, streak, gold, hangar and vault. It can\'t be undone.</p><button class="btn" data-a="shut">Keep my progress</button><button class="btn alt" data-a="wipe" style="color:var(--no)">Clear everything</button>')},install(){askInstall?.prompt();askInstall=null;draw(true)},noask(){noAsk=1;try{localStorage.setItem('brumby-noask','1')}catch{}draw(true)},
 async copy(b){try{const c=await squash(JSON.stringify(S));await navigator.clipboard.writeText(c);b.textContent='Copied. Paste it somewhere safe'}catch{try{const c=await squash(JSON.stringify(S));sheet(`<h2>Your progress code</h2><textarea id="pcode" rows="6" readonly aria-label="Progress code">${esc(c)}</textarea><p>Press and hold the text to copy it.</p><button class="btn" data-a="shut">Done</button>`);$('#pcode').select()}catch{b.textContent='Couldn\'t make a code on this phone'}}},
 load(){sheet('<h2>Load a progress code</h2><p>This adds to what you already have. Nothing is lost.</p><textarea id="pcode" rows="6" placeholder="Paste your code here" aria-label="Progress code"></textarea><p id="perr" role="status"></p><button class="btn" data-a="doload">Load it</button><button class="btn alt" data-a="shut">Cancel</button>')},
 async doload(){try{const o=norm(await unsquash($('#pcode').value));o.ep=S.ep;S=merge(S,o);save();shut();draw()}catch{$('#perr').textContent='That code doesn\'t look right. Copy the whole thing, starting with BR1.'}},
 offline(){offSave()},
 async addr(b){const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);b.textContent='Copied. Now paste it in Chrome'}catch{sheet(`<h2>The address</h2><p style="user-select:all;-webkit-user-select:all">${esc(u)}</p><p>Press and hold it to copy.</p><button class="btn" data-a="shut">Done</button>`)}},
-wipe(){const set=S.set;S=fresh();S.ep=now();S.set=set;save();shut();draw()}};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.id==='sheet')return shut();if(!b||b.disabled)return;
+wipe(){const set=S.set;S=fresh();S.ep=now();S.hi=1;S.set=set;save();shut();draw()}};
+document.addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(z)return tapZone(z);const b=e.target.closest('button');if(e.target.id==='sheet')return shut();if(!b||b.disabled)return;
+  if(b.dataset.l!=null&&b.dataset.b!=null)return putCrate(b);
   if(b.dataset.go){tab=b.dataset.go;return draw()}if(b.dataset.a)return A[b.dataset.a](b);if(b.classList.contains('op'))choose(b)});
-document.addEventListener('input',e=>{if(e.target.id==='wq')words(e.target.value)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#sheet').classList.contains('on'))shut();else if($('#page').classList.contains('on'))A.pclose()}
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='wq')words(t.value);if(t.id==='num')$('#chk').disabled=typed()===null;if(t.id==='sld'&&!L.lock){pick=+t.value;const d=DRILLS[cur.g];$('#dgw').innerHTML=d.draw(cur,pick);$('#slo').textContent=d.label(pick)}});
+document.addEventListener('keydown',e=>{const z=e.target.closest?.('[data-z]');if(z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return tapZone(z)}if(e.key==='Escape'){if($('#sheet').classList.contains('on'))shut();else if($('#page').classList.contains('on'))A.pclose()}
   if($('#page').classList.contains('on')){if(e.key==='ArrowRight')page(pn+1);if(e.key==='ArrowLeft')page(pn-1);return}
-  if(L&&!$('#sheet').classList.contains('on')&&/^[1-6]$/.test(e.key))$$('.lb .op')[e.key-1]?.click();if(L&&e.key==='Enter'&&e.target.tagName!=='BUTTON')$('#lesson .lf .btn:not(:disabled)')?.click()});
+  if(L&&!$('#sheet').classList.contains('on')&&/^[1-6]$/.test(e.key)&&e.target.tagName!=='INPUT')$$('.lb .op')[e.key-1]?.click();if(L&&e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!$('#sheet').classList.contains('on')){e.preventDefault();$('#lesson .lf .btn:not(:disabled)')?.click()}});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tab==='learn'){tracks();Globe.resize()}},150)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)push();else if(!L&&D.length)hud()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)push();else if(!L&&D.length){if(useRest())draw(true);else hud()}});
 setInterval(()=>{if(!L&&D.length)hud()},60e3);
 
 /* ---------- boot ---------- */
-async function boot(h){try{const[a,g,pk]=await Promise.all(['lessons.json','glossary.json','packs.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()})));
-  PK=pk;D=a;W=g.sort((x,y)=>x.t.localeCompare(y.t,'en',{sensitivity:'base'}));for(const l of D){let u=uOf(l.c);if(!u)U.push(u={c:l.c,u:l.u,d:l.d,us:l.us,l:[]});u.l.push(l);LX.set(l.id,l);for(const x of l.x)if(x.k!=='t')IX.set(x.i,x)}
+/* a link from a mate: ten question numbers and a score, nothing about who sent it */
+const IXC=new Map(),IXL=new Map(),known=i=>S.srs[i]||doneL(IXL.get(i)); /* exams and challenges don't fill up your reviews with things you haven't met */
+let duel=(()=>{const m=/^#mate=((?:[0-9a-f]{7}\.){10})(\d{1,2})$/.exec(location.hash);return m&&+m[2]<=10?{q:m[1].split('.').filter(Boolean),s:+m[2]}:null})();
+function hello(){if(duel){duel.q=[...new Set(duel.q)].filter(i=>IX.has(i));if(duel.q.length===10)return sheet(`<div style="width:130px;margin:auto">${runner('happy')}</div><h2>You've been challenged</h2><p>A mate got ${duel.s} out of 10. You'll get the same 10 questions. Reckon you can beat that?</p><button class="btn" data-a="gomate">Bring it on</button><button class="btn alt" data-a="shut">Not now</button>`);duel=null}
+  if(!S.hi&&!Object.keys(S.les).length)return sheet(`<div style="width:130px;margin:auto">${runner('happy')}</div><h2>G'day. I'm Brumby.</h2><p>I fly valuable cargo around the world, and I need a co-pilot who knows their stuff. Fly the legs, learn as you go, then deliver the cargo. 17 runs and we're home.</p><p><b>How much do you want to do each day?</b></p><button class="btn" data-a="hello" data-g="100">A quick leg or two</button><button class="btn alt" data-a="hello" data-g="200">Two or three legs</button><button class="btn alt" data-a="hello" data-g="400">I'm in a hurry</button>`);
+  const r=useRest();if(r){draw(true);sheet(`<h2>Your streak's safe</h2><p>You missed ${r===1?'a day':'two days'}, so I used ${plural(r,'rest day')}. ${streak()} days and counting.</p><button class="btn" data-a="shut">Good on you</button>`)}}
+async function boot(h){try{const[a,g,pk,st]=await Promise.all(['lessons.json','glossary.json','packs.json','stories.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()})));
+  PK=pk;D=a;ST=st;W=g.sort((x,y)=>x.t.localeCompare(y.t,'en',{sensitivity:'base'}));for(const l of D){let u=uOf(l.c);if(!u)U.push(u={c:l.c,u:l.u,d:l.d,us:l.us,l:[]});u.l.push(l);LX.set(l.id,l);for(const x of l.x)if(x.k!=='t'){IX.set(x.i,x);IXC.set(x.i,l.c);IXL.set(x.i,l.id)}}
   if(canSW){O.core=navigator.serviceWorker.controller?1:O.core;await Promise.race([offScan(),new Promise(r=>setTimeout(r,500))])}
-  if(h?.tab)tab=h.tab;draw();if(h?.L){L=h.L;L.lock=0;$('#lesson').classList.add('on');L.over?finishBack():step()}
+  if(h?.tab)tab=h.tab;draw();if(h?.L){L=h.L;L.lock=0;$('#lesson').classList.add('on');fly();if(L.kind==='exam')tick();L.over?finishBack():step()}else hello();
   offScan().then(offAuto);connect()}
   catch(e){console.error(e);$('#view').innerHTML='<div class="pg"><h1>Couldn\'t load the lessons</h1><p>Check your connection, then try again.</p><button class="btn" id="again">Try again</button></div>';$('#again').onclick=()=>boot()}}
 const finishBack=()=>close();
@@ -302,7 +424,7 @@ if(canSW){const had=!!navigator.serviceWorker.controller;coreOn();
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!L&&!$('#sheet').classList.contains('on')&&!$('#page').classList.contains('on'))location.reload()})}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e;if(!L&&D.length&&tab==='learn')draw(true)});
 addEventListener('appinstalled',()=>{askInstall=null;A.noask();offSave();sheet('<h2>Installing</h2><p>Brumby\'s Run will show up with your other apps. That can take a minute. Open it from there.</p><button class="btn" data-a="shut">Got it</button>')});
-if(!IN_CLAUDE){history.replaceState({b:0},'');history.pushState({b:1},'');addEventListener('popstate',()=>{let stay=1;
+if(!IN_CLAUDE){history.replaceState({b:0},'',location.pathname+location.search);history.pushState({b:1},'');addEventListener('popstate',()=>{let stay=1;
   if($('#sheet').classList.contains('on'))shut();else if($('#page').classList.contains('on'))A.pclose();else if(L)A.quit();else if(tab!=='learn'){tab='learn';draw()}else stay=0;
   if(stay)history.pushState({b:1},'');else history.back()})}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,L:L&&!L.over?L:null}));
