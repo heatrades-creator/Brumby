@@ -19,7 +19,7 @@ jobs:
       - name: Play it in a browser
         run: |
           npm i --no-save --no-audit --no-fund playwright@1.63.0
-          npx playwright install --with-deps chromium-headless-shell
+          npx playwright install --with-deps chromium
           node tools/play.js
   live:
     if: github.ref == 'refs/heads/main'
