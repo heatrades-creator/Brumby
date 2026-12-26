@@ -45,7 +45,7 @@ textarea{width:100%;background:var(--tint);color:var(--ink);border:2px solid var
 #nav svg{width:26px;height:26px;fill:currentColor}
 #nav button[aria-current=page]{color:var(--gold)}
 #nav button[aria-current=page]::before{content:"";position:absolute;top:-2px;left:20%;right:20%;height:4px;background:var(--gold);border-radius:0 0 4px 4px}
-#new{position:absolute;z-index:5;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);display:none;border-radius:12px;background:var(--gold);color:var(--on);font:700 19px/1 var(--h);white-space:nowrap;box-shadow:0 4px 16px #000a}#new.on{display:flex}#new button{min-height:46px;padding:0 6px 0 16px}#new button+button{padding:0 16px 2px 10px;font-size:26px}
+#new{position:absolute;z-index:5;left:50%;top:calc(80px + env(safe-area-inset-top));transform:translateX(-50%);display:none;border-radius:12px;background:var(--gold);color:var(--on);font:700 19px/1 var(--h);white-space:nowrap;box-shadow:0 4px 16px #000a}#new.on{display:flex}#new button{min-height:46px;padding:0 6px 0 16px}#new button+button{padding:0 16px 2px 10px;font-size:26px}
 #nav b{position:absolute;top:3px;left:55%;min-width:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:13px;line-height:20px;text-align:center}
 </style>
 <div id="app">
@@ -59,6 +59,7 @@ textarea{width:100%;background:var(--tint);color:var(--ink);border:2px solid var
 .hero{position:relative;height:clamp(290px,44vh,380px);overflow:hidden;background:radial-gradient(120% 90% at 60% 110%,#a53d28 0%,#5b2147 42%,#1b0e29 78%)}
 #globe{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .xp{position:absolute;right:12px;bottom:26px;display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 13px 4px 11px;border-radius:12px;background:#1b0e29d9;border:2px solid var(--line);font:700 18px/1 var(--h);color:var(--ink)}.xp svg{color:var(--sky)}
+.ver{font:700 14px/1 var(--h);letter-spacing:.3px;color:var(--soft);text-align:center}.hero .ver{position:absolute;right:12px;top:7px;text-shadow:0 1px 4px #1b0e29,0 0 3px #1b0e29;pointer-events:none}
 .wm{position:absolute;left:16px;top:14px;font:400 33px/.98 "Saira Stencil One",var(--h);color:var(--ink);text-shadow:0 2px 10px #1b0e29;pointer-events:none}
 .bust{position:absolute;left:-14px;bottom:0;width:min(47%,208px);pointer-events:none;filter:drop-shadow(0 4px 14px #1b0e29aa)}
 .pre{position:relative;margin:12px 14px 0}.pre:empty{display:none}.hero+.pre{margin-top:-14px}.pre+.mis{margin-top:12px}.hero+.pre:empty+.mis{margin-top:-14px}.box b{color:var(--ink,inherit);font-weight:700}

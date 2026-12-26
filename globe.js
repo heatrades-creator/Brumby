@@ -11,7 +11,7 @@ async function load(){if(!land){const[w,c]=await Promise.all([get('world.json'),
 const least=()=>big?Math.min(W,H)*.46:Math.min(H*.47,W*.4),most=()=>Math.max(1,1500/least()),rad=()=>least()*(big?zm:1),mid=()=>[big?W/2:W*.58,big?my:H/2],lim=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=d=>((d%360)+540)%360-180;
 function size(){const b=cv.getBoundingClientRect();D=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;cv.width=W*D;cv.height=H*D;my=H/2;stars=Array.from({length:70},(_,i)=>[(i*97.3%1)*W||((i*61)%100)/100*W,((i*37)%100)/100*H,.4+((i*13)%10)/9]);around()}
 /* names stay clear of whatever's in front of the globe: the title and Brumby, or the buttons and the card */
-function around(){const b=cv.getBoundingClientRect();keep=[...cv.parentElement.querySelectorAll('.wm,.bust,.xp,.az,.fx,#ac')].map(e=>{const o=e.getBoundingClientRect();return[o.left-b.left,o.top-b.top,o.right-b.left,o.bottom-b.top]})}
+function around(){const b=cv.getBoundingClientRect();keep=[...cv.parentElement.querySelectorAll('.wm,.ver,.bust,.xp,.az,.fx,#ac')].map(e=>{const o=e.getBoundingClientRect();return[o.left-b.left,o.top-b.top,o.right-b.left,o.bottom-b.top]})}
 /* on the full screen, the middle of the globe is the middle of what's left between the row of parts and the card */
 function middle(){around();const f=s=>cv.parentElement.querySelector(s)?.getBoundingClientRect(),b=cv.getBoundingClientRect(),t=f('.fx'),c=f('#ac'),y=((t?t.bottom-b.top:0)+(c?.height?c.top-b.top:H))/2;my=still||Math.abs(y-my)<.3?y:my+(y-my)*.2}
 function draw(t){const r=rad(),[X,Y]=mid(),cl=Math.cos(lon*R),sl=Math.sin(lon*R),cp=Math.cos(lat*R),sp=Math.sin(lat*R);

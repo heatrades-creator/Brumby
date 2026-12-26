@@ -55,7 +55,9 @@ The calls follow CASA's Visual Flight Rules Guide, with the page number under ea
 
 Once installed, the app saves every lesson and handbook page by itself on Wi-Fi (about 44 MB). The home screen says **Ready for flight mode** when it's done.
 
-After changing any file, raise the number in `CORE` at the top of `sw.js`, or phones will never pick up the new version. They get it the next time the app is opened, or come back to, with a signal. An installed Android app also looks while it's closed. Only the files that changed are downloaded. **Me** shows which version you have, with a button to check for a newer one.
+The top right of the opening screen says which version you have. While a newer one's downloading it says so, and it switches by itself when it's ready, or asks first if you're in the middle of something. If the connection drops, it says that too, and carries on from where it stopped. **Me** has a button to check for a newer one.
+
+After changing any file, run `node tools/stamp.js`, or phones will never pick up the new version. It raises the version number. Phones get it the next time the app is opened, or come back to, with a signal. An installed Android app also looks while it's closed. Only the files that changed are downloaded.
 
 ## Your progress
 
@@ -100,6 +102,7 @@ The handbook is American. The units on history, weather services, airports and a
 | `reference/` | The FAA handbook and CASA's guide, for checking facts. The app doesn't use them |
 | `tools/check.js` | Checks the questions, saved progress, offline files, fonts and version number |
 | `tools/play.js` | Plays the game in a real browser at two phone sizes |
+| `tools/stamp.js` | Raises the version number and gets an update ready for phones |
 | `tools/voice.py` | Records the radio voices again after the words in `radio.js` change |
 | `tools/live.js`, `.github/` | Run both checks on every push, then make sure the live site matches |
 

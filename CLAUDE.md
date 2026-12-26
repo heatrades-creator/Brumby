@@ -13,7 +13,7 @@ An offline pilot-theory game that installs on a phone. Plain HTML, CSS and JavaS
 
 1. Run `node tools/check.js`. It must say "All good."
 2. Run `node tools/play.js shots`. (While you're working, `node tools/play.js shots radio` runs only the checks with "radio" in their name.) It plays the game at 390 and 320 wide and tries what has gone wrong before. It must say "All good." Then look at the pictures in `shots` and play what you changed yourself.
-3. If any file the app loads has changed, raise the number in `CORE` at the top of `sw.js`, or phones will keep the old version. Raise it once per merge. `check.js` tells you if you forgot.
+3. Run `node tools/stamp.js` last, after every change. It raises the version number once per merge, in `app.js` and `sw.js`, and writes a fingerprint of each file. Without it phones keep the old version. Never edit the number or `SUMS` by hand. `check.js` tells you if you forgot.
 4. If you added a file the app loads, add it to `FILES` in `sw.js`. If it's a script, also add it to `index.html` before `app.js`.
 5. When you fix a fault, add a check for it to `tools/play.js` or `tools/check.js`, so it can't come back.
 
@@ -25,6 +25,8 @@ An offline pilot-theory game that installs on a phone. Plain HTML, CSS and JavaS
 - **Review.** A question only moves up when it's due. The one exception is putting a mistake right. Don't make it possible to master a question in a day.
 - **Fonts.** The font files only hold basic Latin letters and a few symbols. Arrows, ticks and emoji won't show properly, so draw them as icons in `art.js`.
 - **Offline.** Don't load anything from another website.
+- **The version shows on the opening screen,** top right, so a screenshot says what's on a phone. It also says `getting 17` while a new one downloads, and `17 failed` if it didn't finish. Keep it there, and keep it going up with every change people can see. When the owner sends a screenshot, read it first.
+- **GitHub marks every file as new each time it publishes,** changed or not, and can hand out an old copy for a while. So `sw.js` goes by the fingerprints in `SUMS`, copies what the phone already has, and only downloads the rest. The pretend site in `play.js` does the same as GitHub, so keep it that way.
 - **Updates arrive whole.** `sw.js` never swaps one saved file for a newer one. The files only work as a set, and half an update stops the game opening in flight mode. Versions 1 to 7 did swap them, and phones still on one can end up with an old page running new code. `MEND` at the top of `app.js` and the reload in `sw.js`'s `activate` repair those, so leave both in, and keep `MEND` free of anything from the page or the other files.
 - **Reminders stay kind and stay on the phone.** One a day at most, never in quiet hours, never on a day they've flown, and they fade out if someone stops playing. There's no server. `app.js` leaves a note in the `brumby-bell` cache and `sw.js` reads it, so never delete that cache in an update.
 - **Say what a phone really does.** Android picks when a reminder comes, and iPhones can't do them at all. Don't promise a time.
