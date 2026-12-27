@@ -2,11 +2,12 @@
    She can't fly further than one full tank. To get further, she hops from place to place, and fields.json has airfields to fill up at where the capitals are too far apart. A fuel stop has no part, no stamp and nothing to find.
    fleet.js has the planes and the sums. In the save, sky is the trip you're on, vis is the stamps, and own has the planes (air:id) and their parts (fit:id.slot).
    In sky, c is where she's parked or set out from, to is where this hop ends, on is the city she's hopping towards, at and n are the gold at the start and the gold it takes, e is the gold when she last landed, and sea:1 means she's on a ship.
+   In a small plane there's also when to leave, once you've had the lesson on time. when.js has the sums, and mv.when in the save is how many you've done.
    Gold is only counted here, never spent, and nothing here touches a question. */
 const TRIPS=g=>{
 const{$,esc,ic,plural,sheet,shut,snd,now}=g,F=FLEET,ALL=F.ALL,ICON={e:'bolt',p:'prop',t:'drum',c:'climb',h:'crate'},LEG=80,FIND=10,SPARE=20,GO=3,SHIP=60,SHORT=1500,num=n=>n.toLocaleString('en-AU');
 let CAPS=[],FIELDS=[],PLACES=[],AT=new Map(),SPEC=new Map(),want='',miss=[];
-const use=(c,s,f)=>{SPEC=new Map(s.map(s=>[s.id,s]));CAPS=c.map(([n,c,la,lo,note])=>({n,c,la,lo,note}));FIELDS=f.map(([n,c,la,lo])=>({n,c,la,lo,f:1}));PLACES=[...CAPS,...FIELDS];AT=new Map(PLACES.map(c=>[c.n,c]))};
+const use=(c,s,f)=>{SPEC=new Map(s.map(s=>[s.id,s]));CAPS=c.map(([n,c,la,lo,note,z])=>({n,c,la,lo,note,z}));FIELDS=f.map(([n,c,la,lo,z])=>({n,c,la,lo,z,f:1}));PLACES=[...CAPS,...FIELDS];AT=new Map(PLACES.map(c=>[c.n,c]))};
 /* the furthest plane you've bought is the one you fly */
 const mine=()=>ALL.reduce((a,p,i)=>g.S.own['air:'+p.id]?i:a,0),fit=(i=mine())=>F.SLOTS.filter(s=>g.S.own[`fit:${ALL[i].id}.${s}`]),full=()=>fit().length===F.SLOTS.length,next=()=>ALL[mine()+1];
 /* where she's parked, or set out from. Until her first side trip, that's the last stop on the run */
@@ -128,6 +129,39 @@ const hangar=k=>({plane:vPlane,road:vRoad,pass:vPass})[k]();
 /* the hangar used to sell made-up planes. Their gold comes back by itself, so just say so, once */
 function refund(){const o=g.S.own,n=Object.keys(HANGAR.WAS).reduce((a,k)=>a+(o['plane:'+k]?HANGAR.WAS[k]:0),0);if(!n||o['told:planes'])return 0;o['told:planes']=1;g.save();sheet(`<h2>Real planes in the hangar</h2><p>The old made-up ones are gone, and the ${num(n)} gold you spent on them is back in your purse. You've got a Cessna 152 now. Fly side trips to fit her out, then trade up. There are ${ALL.length} planes on the road ahead.</p><button class="btn" data-a="shut">Beauty</button>`);return 1}
 
+/* ---------- when to leave ---------- */
+/* Small planes are flown by eye, so they have to be down before last light, and this is where you pick when to go. It only asks on a hop to a capital, once you've had the lesson on time or a go at the clocks on Practise. If it makes no odds when she leaves, she just goes.
+   The first time you only slide the clock. Then you hop across the hour lines, then go down to Zulu and back up, then do it on your own. T is the one you're on: k is when she leaves, i is how far you've got and bad is the wrong ones */
+let T=null;const W=WHEN,knows=()=>/[px]/.test(ALL[mine()].k)&&!!(g.S.les.cb0c8cd||g.S.dr.clocks),HOPS=['','One','Two','Three','Four'];
+function timing(b){const i=mine(),a=base();if(b.f||going()?.to.n===b.n||!knows())return null;const fly=Math.round(F.dist(a,b)/F.stats(i,fit()).v*60),p=fly>19&&W.plan(a,b,fly,now());return p?{a,b,fly,p}:null}
+/* w is what timing() found, on is the city she's hopping towards, home means it came from Learn, so that's where it goes back to, and as is which way to ask */
+function when(w,on,home,as){const n=g.S.mv.when||0,{a,b,fly,p}=w,l=p.good.filter(k=>k%60===0),m=l.length?l:p.good,k=m[(tag(b)+n)%m.length],hop=W.hops(a,b,p.at(k),p.land(k)),lv=as||(n===1&&hop?'hop':n<2?'slide':n<5?'steps':n%3===2?'slide':'solo');
+  T={a,b,fly,p,on,home,hop,lv,k:lv==='slide'?p.late:k,i:0,bad:[],why:'',q:lv==='solo'?[W.solo(a,b,p.at(k),fly)]:lv==='steps'?W.steps(a,b,p.at(k),fly):[]};
+  frame(`${esc(a.n)} to ${esc(b.n)}`,`Globe with the flight from ${esc(a.n)} to ${esc(b.n)}, and a faint line for every hour`,'',lv==='slide'||lv==='hop'?`<div class="tip">${ART.runner('idle')}<p id="wt" role="status"></p></div>`:'<i class="tip"></i>');panel();Globe.mount($('#atlas'),map(),{big:1,clock:sight()}).catch(g.note)}
+const solved=()=>T.lv==='slide'?T.p.ok(T.k):T.i===(T.lv==='hop'?Math.abs(T.hop):T.q.length);
+/* what the globe shows: a clock at each end, the lines, and where it's night when she lands */
+function sight(){const{a,b,p,k,lv,hop}=T,t=p.at(k),u=p.land(k),ok=solved(),d=Math.sign(hop),o={a,b,na:a.n,nb:b.n};
+  if(lv==='hop')return{...o,hop:[W.line(a),T.i,d,Array.from({length:T.i+1},(_,i)=>W.say(W.mins(a,t)+60*d*i))]};
+  return{...o,...(lv==='slide'||ok?{na:`${a.n} ${W.clock(a,t)}`,nb:`${b.n} ${W.clock(b,u)}`,ok:ok?1:0,sun:W.sun(u)}:{}),...(lv==='steps'?{zulu:1}:{})}}
+/* how she'd land, and how close to dark that is */
+const spare=()=>{const u=T.p.land(T.k),e=W.edges(T.b,u);return[e.first==null?1/0:(u-e.first)/6e4,e.last==null?1/0:(e.last-u)/6e4].map(Math.floor)};
+function lands(){const{a,b,p,k}=T,u=p.land(k),e=W.edges(b,u),d=W.days(a,b,p.at(k),u),[f,l]=spare(),s=`You land at ${W.clock(b,u)}${d>0?' the next day':d<0?' the day before':''}`;
+  return!p.ok(k)?`${s}. ${f<0?`First light isn't till ${W.clock(b,e.first)}`:`Last light was ${W.clock(b,e.last)}`}.`:l>=0&&l<60?`${s}, ${plural(l,'minute')} before last light.`:f>=0&&f<60?`${s}, ${plural(f,'minute')} after first light.`:`${s}, in broad daylight.`}
+const face=(m,on)=>`<svg class="wc ${on?'on':''}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M32 7v5M57 32h-5M32 57v-5M7 32h5"/><path class="h" d="M32 32V20" transform="rotate(${m/2} 32 32)"/><path class="m" d="M32 32V14" transform="rotate(${m*6} 32 32)"/></svg>`;
+const flight=()=>`<button class="btn" data-a="swhen">${ic('plane')}Fly to ${esc(T.b.n)}: ${F.quote(mine(),fit(),T.a,T.b).need} gold</button>`,cap=s=>s[0].toUpperCase()+s.slice(1),tile=(n,v,c='')=>`<div class="${c}"><small>${esc(n)}</small><b>${cap(v)}</b></div>`,along=(c='')=>`<div class="wa ${c}"><svg viewBox="0 0 80 20" aria-hidden="true"><path d="M4 10h70M66 3l8 7-8 7"/></svg>${W.dur(T.fly)}</div>`;
+function panel(){const{a,b,p,k,lv,i,hop}=T,e=$('#ac'),ok=solved(),had=e.contains(document.activeElement),dep=W.clock(a,p.at(k)),arr=W.clock(b,p.land(k)),far=Math.abs(hop),q=T.q[i],
+    asks=(say,more='')=>`<p class="wq ${ok?'yes':T.why?'nah':''}">${esc(ok?`${lands()} ${more}`:T.why||say)}</p>${ok?flight():`<div class="wp">${q.o.map((o,j)=>`<button data-a="spick" data-i="${j}" ${T.bad.includes(j)?'class="no" disabled':''}>${cap(o)}</button>`).join('')}</div>`}`;
+  if(lv==='slide'){e.innerHTML=`<label class="wl" for="wk"><span>Leave ${esc(a.n)} at</span><b id="wo"></b></label><div class="wr">${ic('sun')}<input id="wk" type="range" min="${p.lo}" max="${p.hi}" step="15" value="${k}">${ic('moon')}</div><p id="wn"></p><button class="btn" data-a="swhen"></button>`;return slid()}
+  if(lv==='hop'){const m=W.mins(a,p.at(k)),to=hop<0?'west':'east',n=W.say(m+60*hop);$('#wt').textContent=!i?`See the faint lines? Each one's an hour. Hop across to ${b.n} and count them.`:ok?`${HOPS[far]} ${far>1?'lines':'line'}, ${far>1?HOPS[far].toLowerCase()+' hours':'one hour'} ${hop<0?'back':'on'}. Some countries bend the lines, so it's not always this neat.`:i>1?`That's ${HOPS[i].toLowerCase()} hours ${hop<0?'back':'on'}. Keep going.`:hop<0?'That\'s one hour back. West is earlier, because the sun gets there later.':'That\'s one hour on. East is later, because the sun gets there first.';
+    e.innerHTML=`<div class="wf">${face(m)}${tile(a.n,dep)}${face(m+60*Math.sign(hop)*i,ok)}${tile(b.n,ok?n:'?',ok?'on':'')}</div><p class="${ok?'now':''}">${ok?`Leave at ${dep}, fly for ${W.dur(T.fly)}, and it's ${arr} there when you land.`:i?`${HOPS[i]} ${i>1?'lines':'line'} ${to}, ${i>1?HOPS[i].toLowerCase()+' hours':'one hour'} ${hop<0?'back':'on'}.`:'No hops yet.'}</p>${ok?flight():`<button class="btn hop" data-a="shour">Hop one line ${to}</button>`}`}
+  else if(lv==='steps'){const c=j=>i===j?'on':i<j?'wait':'',v=j=>i>j?T.q[j].v:'?',z=(j,up)=>`<div class="wz ${c(j)} ${i>j?'done':''}">${ic(up?'up':'dn')}${T.q[j].z?`${T.q[j].z>0?'+':'-'}${W.hrs(T.q[j].z).replace('half an hour','½ h').replace(/ hours?$/,' h')}`:'the same'}</div>`;
+    e.innerHTML=`<div class="wg">${tile('Leave '+a.n,dep)}${tile((b.f?'Land at ':'Land in ')+b.n,v(2),i===3?'on':c(2))}${z(0)}${z(2,1)}</div><div class="wb">${tile('Zulu',v(0),c(0))}${tile('Zulu',v(1),c(1))}${along(i===1?'on':i>1?'done':'')}</div>${asks(q?.q,'Down to Zulu, along, and up. It works anywhere.')}`}
+  else e.innerHTML=`<div class="wb">${tile('Leave '+a.n,dep)}${tile('Land in '+b.n,ok?arr:'?','on')}${along('done')}</div>${asks(`${q?.q} What will they say when you land?`)}${ok?'':'<button class="lnk" data-a="sstep">Step me through it</button>'}`;
+  if(had)e.querySelector('.wp button:enabled,.btn')?.focus({preventScroll:true})}
+/* the clock has moved, so everything that goes by it moves too */
+function slid(k=T.k){T.k=k;const ok=solved(),b=$('#ac .btn'),t=W.clock(T.a,T.p.at(k)),s=lands();$('#wo').textContent=cap(t);$('#wn').textContent=s;$('#wn').className='wq '+(ok?'now':'nah');$('#wk').setAttribute('aria-valuetext',`${t}. ${s}`);b.disabled=!ok;b.innerHTML=ok?flight().replace(/^<button[^>]*>|<\/button>$/g,''):'Too dark to land';
+  $('#wt').textContent=!ok?'We\'re flying by eye, so no landing in the dark. Slide the clock and watch the night move.':Math.min(...spare().map(m=>m<0?1/0:m))<30?'That works, but it\'s cutting it fine. Cloud and hills make it dark sooner than the sums say.':'Beauty. Down in daylight, with time to spare.'}
+
 /* she's off. Says so on the globe, and sends her on her way */
 function off(lead){for(const b of document.querySelectorAll('.fx button'))b.setAttribute('aria-pressed','false');snd('combo');light();Globe.side(side());const n=going(),c=n.to,l=n.on&&hops(n.on,c);Globe.fuel(fuel(null));Globe.pick(c.n);
   $('#ac').innerHTML=`<h2>${n.there?`You're already over ${esc(c.n)}`:`Off to ${esc(c.n)}`}</h2>${haul(c)}<p>${n.there?c.f?'Land and fill her up.':'Find it to land.':`${lead?`You earned ${lead} gold while you were parked, so you've got a head start. `:''}${n.left} gold to go. Lessons, reviews and the radio all ${n.sea?'get':'fly'} you closer.`}${l?` After that, it's ${togo(l,n.on,'one')}.`:''}</p>${n.there?'<button class="btn" data-a="sland">Land</button>':'<button class="btn" data-a="soff">Back to the lessons</button>'}`}
@@ -139,15 +173,20 @@ shunt(e){want=e.dataset.s;find()},
 speek(e){if(MODELS.look(e.dataset.s)){$('#hgr')?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});snd('tap')}},
 swant(e){want=want===e.dataset.s?'':e.dataset.s;for(const b of document.querySelectorAll('.fx button'))b.setAttribute('aria-pressed',b.dataset.s===want);if($('#atlas'))light();if($('#fl'))list();snd('tap')},
 ssee(e){const c=AT.get(e.dataset.n);shut();if($('#atlas')){Globe.pick(c.n,2.5);light();where(c)}else atlas(c,[c.lo,c.la])},
-sgo(e){const c=AT.get(e.dataset.n),l=hops(c);if(!l)return where(c);off(set(l[0],c.n))},
+sgo(e){const c=AT.get(e.dataset.n),l=hops(c);if(!l)return where(c);const w=timing(l[0]);if(w)return when(w,c.n);off(set(l[0],c.n))},
+shour(){T.i++;snd('tap');panel();Globe.clock(sight())},
+spick(e){const j=+e.dataset.i,q=T.q[T.i];if(!q||T.bad.includes(j))return;if(j===q.a){T.i++;T.bad=[];T.why='';snd('ok')}else{T.bad.push(j);T.why=q.h[j];snd('no')}panel();Globe.clock(sight())},
+sstep(){when(T,T.on,T.home,'steps')},
+/* the time's right, so off she goes. If another window has moved her since, start again from where she is */
+swhen(){const t=T;if(!t||!solved())return;T=null;if(base().n!==t.a.n)return atlas();g.S.mv.when=(g.S.mv.when||0)+1;const lead=set(t.b,t.on);if(!t.home){atlas();return off(lead)}snd('combo');g.leave();if(going().there)return A.sland();g.learn()},
 sboat(){const b=boat();if(!b)return;const lead=set(b,'',1);if($('#atlas'))off(lead);else{g.leave();g.learn();snd('combo')}},
 /* the next hop, straight from Learn or from the last landing. If you've already earned enough, she's there */
-shop(){const l=onward();if(!l)return A.snext();set(l[0],g.S.sky.on);shut();snd('combo');g.leave();if(going().there)return A.sland();g.learn()},
+shop(){const l=onward();if(!l)return A.snext();const w=timing(l[0]);if(w){shut();g.leave();return when(w,g.S.sky.on,1)}set(l[0],g.S.sky.on);shut();snd('combo');g.leave();if(going().there)return A.sland();g.learn()},
 soff(){g.leave();g.learn()},
 sland(){shut();g.leave();const t=going();if(t?.there&&t.to.f)arrive(0);else land()},sshow(){found('Here it is',0)},stouch(e){arrive(e.dataset.f==='1')},
 ssell(){shut();sell()},sbuy(){buy()},
 splane(e){const i=+e.dataset.i,p=ALL[i],m=mine();sheet(`<div class="won">${i>m?ship(i):big(i)}<h2>${esc(p.n)}</h2><small>${esc(p.ch)}${p.y?`. ${p.y}`:''}</small></div>${bars(i,i>m?[]:fit(i))}<p class="fine">${loadNote(p)}</p>${about(p)}${shapeNote(p)}${i>m?`<p><b>${i-m<2?'She\'s next.':`${plural(i-m-1,'plane')} to fly first.`}</b></p>`:''}${more(i)}<button class="btn" data-a="shut">Close</button>`)},
 sspec(e){spec(+e.dataset.i,e.dataset.k)},
 srocket(e){const p=F.SPACE[e.dataset.i];sheet(`<div class="won">${HANGAR.rocket(p[0])}<h2>${p[1]}</h2><small>${p[2]}</small></div><p>${esc(p[3])}</p><p><b>You can't fly this one yet.</b></p><button class="btn" data-a="shut">Close</button>`)}};
-return{A,use,mine,going,side,park,news,card,atlas,list,hangar,refund,TABS,get plane(){return ALL[mine()].id},get fit(){return fit().join('')},/* what's on her in the air: nobody flies with the cargo door open */
+return{A,use,slide(k){if(T&&$('#wk')){slid(k);Globe.clock(sight())}},mine,going,side,park,news,card,atlas,list,hangar,refund,TABS,get asks(){return knows()},get plane(){return ALL[mine()].id},get fit(){return fit().join('')},/* what's on her in the air: nobody flies with the cargo door open */
 get aloft(){return fit().filter(s=>s!=='h'||!/Hold|Nose|Ramp/.test(F.part(mine(),s).short)).join('')},get name(){return ALL[mine()].n},stock,ready:()=>!!going()?.there}};

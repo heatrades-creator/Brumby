@@ -2,7 +2,7 @@
    Hearts (here: cargo), combo, streak, Leitner review and sound cues are adapted from LearnPlay (MIT, see LICENSES.txt). */
 
 /* the version this code is. It shows on the opening screen, so a screenshot says what's on a phone. tools/stamp.js raises it */
-const VERSION=21;
+const VERSION=22;
 
 /* ---------- half an old version ----------
    Versions 1 to 7 swapped saved files for newer ones, one at a time. A phone that still has one can end up with an old page running this code, and nothing opens.
@@ -59,9 +59,9 @@ const labOf=n=>{let k='1';for(const c of CK)if(START[c]<=n)k=c;return k+'-'+(n-S
 
 /* ---------- state: one object, merged across devices ---------- */
 const KEY='gale-ground-school-1'; /* first name of the app; kept so saved progress still loads */
-const fresh=()=>({v:1,ep:0,days:{},les:{},srs:{},tests:{},fail:{},own:{},eq:{t:0},dr:{},rd:{},rp:{t:0},rest:{},earn:{},calls:{},gm:{},sky:{t:0},vis:{},job:{d:'',p:{},paid:{}},ex:[],mc:0,hi:0,h:{n:G.HEARTS,t:now()},set:{t:0,goal:200,snd:1,hearts:1,open:0,txt:0}});
+const fresh=()=>({v:1,ep:0,days:{},les:{},srs:{},tests:{},fail:{},own:{},eq:{t:0},dr:{},rd:{},rp:{t:0},rest:{},earn:{},calls:{},gm:{},sky:{t:0},vis:{},mv:{},job:{d:'',p:{},paid:{}},ex:[],mc:0,hi:0,h:{n:G.HEARTS,t:now()},set:{t:0,goal:200,snd:1,hearts:1,open:0,txt:0}});
 let S=fresh(), db=null, me=null, docRef=null, ready=false, remote='', busy=false, tmr=0;
-const norm=o=>{const f=fresh();if(!o||typeof o!=='object')return f;const r={...f,...o};for(const k of['days','les','srs','tests','fail','own','eq','dr','rd','rp','rest','earn','calls','gm','sky','vis','h','set'])r[k]={...f[k],...o[k]};
+const norm=o=>{const f=fresh();if(!o||typeof o!=='object')return f;const r={...f,...o};for(const k of['days','les','srs','tests','fail','own','eq','dr','rd','rp','rest','earn','calls','gm','sky','vis','mv','h','set'])r[k]={...f[k],...o[k]};
   if(!o.gm)for(const c in r.tests)if(r.tests[c]>=100&&r.calls[c]>=2)r.gm[c]=1; /* saves from before gold medals were kept on their own */
   r.job={...f.job,...o.job,p:{...o.job?.p},paid:{...o.job?.paid}};r.ex=Array.isArray(o.ex)?[...o.ex]:[];return r};
 function merge(a,b){a=norm(a);b=norm(b);if(a.ep!==b.ep)return a.ep>b.ep?a:b;
@@ -71,7 +71,7 @@ function merge(a,b){a=norm(a);b=norm(b);if(a.ep!==b.ep)return a.ep>b.ep?a:b;
   for(const k in b.srs){const x=r.srs[k],y=b.srs[k];if(!x||y[2]>x[2])r.srs[k]=y}
   for(const k in b.tests)r.tests[k]=Math.max(r.tests[k]||0,b.tests[k]);
   for(const k in b.calls)r.calls[k]=Math.max(r.calls[k]||0,b.calls[k]);
-  for(const k in b.vis)r.vis[k]=Math.max(r.vis[k]||0,b.vis[k]);if(b.sky.t>r.sky.t)r.sky=b.sky; /* side trips: the stamps, and the trip you're on */
+  for(const k in b.vis)r.vis[k]=Math.max(r.vis[k]||0,b.vis[k]);for(const k in b.mv)r.mv[k]=Math.max(r.mv[k]||0,b.mv[k]);if(b.sky.t>r.sky.t)r.sky=b.sky; /* side trips: the stamps, and the trip you're on */
   for(const k in b.dr){const x=r.dr[k],y=b.dr[k];r.dr[k]=x?{n:Math.max(x.n,y.n),b:Math.max(x.b,y.b)}:y}
   for(const k in b.rd){const x=r.rd[k],y=b.rd[k];r.rd[k]=x?Object.fromEntries(['n','b','s','t'].map(f=>[f,Math.max(x[f]||0,y[f]||0)])):y}if(b.rp.t>r.rp.t)r.rp=b.rp;
   for(const k in b.fail)if(!r.fail[k]||b.fail[k].t>r.fail[k].t)r.fail[k]=b.fail[k];
@@ -399,7 +399,7 @@ function cont(){const x=L.q.shift();const good=x.k==='t'||L.last;L.lock=0;if(goo
 function combo(t){$$('.combo').forEach(e=>e.remove());const e=document.createElement('div');e.className='combo';e.textContent=t;$('#app').append(e);setTimeout(()=>e.remove(),1300)}
 const party=(on='#sheet')=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<34;i++){const c=document.createElement('i');c.className='cf';c.style.cssText=`left:${Math.random()*100}%;background:${['#f0a02c','#e0562f','#35b07f','#8f5fd0','#fbeedd'][i%5]};animation-delay:${Math.random()*.7}s`;$(on).append(c)}};
 function finish(){if(L.kind==='exam')return examEnd();
-  const acc=L.graded?Math.round(L.right/L.graded*100):100,was=streak(),had=today(),p0=patches(),r0=rank(),k=L.kind;let xp=Math.max(L.xp,G.FIRST),title='Leg flown',msg='',mood='happy',art='',next='',job={right:L.right,combo:L.mx};
+  const acc=L.graded?Math.round(L.right/L.graded*100):100,was=streak(),had=today(),p0=patches(),r0=rank(),asked=SKY.asks,k=L.kind;let xp=Math.max(L.xp,G.FIRST),title='Leg flown',msg='',mood='happy',art='',next='',job={right:L.right,combo:L.mx};
   if(k==='lesson'){const e=S.les[L.id],again=e?.n>0;if(again)xp=Math.ceil(xp/2);S.les[L.id]={n:(e?.n||0)+1,b:Math.max(e?.b||0,acc)};title=acc===100?'Flawless':'Leg flown';msg=(acc===100?`${L.t}. Not a scratch on the cargo.`:L.t)+(again?' Repeat legs pay half.':'');job.leg=1;if(acc===100)job.clean=1}
   if(k==='test'){const pass=acc>=80,u=uOf(L.c),good=L.dec.filter(r=>r===2).length,m0=medal(L.c);
     if(pass){S.tests[L.c]=Math.max(S.tests[L.c]||0,acc);S.calls[L.c]=Math.max(S.calls[L.c]||0,good);if(acc===100&&good>=2)S.gm[L.c]=1;delete S.fail[L.c];S.fail[L.c]={q:[],t:now(),ok:1};for(const l of u.l)S.les[l.id]??={n:0,b:0};const m=medal(L.c);if(m0)xp=Math.ceil(xp/2);
@@ -410,7 +410,7 @@ function finish(){if(L.kind==='exam')return examEnd();
   if(k==='duel'){title=L.beat==null?`${L.right} out of ${L.n}`:L.right>L.beat?'You win':L.right===L.beat?'Dead heat':'Pipped';mood=L.beat==null||L.right>=L.beat?'happy':'sad';msg=L.beat==null?'Now send it to a mate and see how they go.':`You got ${L.right}. Your mate got ${L.beat}.`;next=`<button class="btn" data-a="send">${ic('share')}${L.beat==null?'Send the challenge':'Send it back'}</button>`}
   if(k==='review'||k==='vocab'){title='Review done';msg='Those will stay put for a while.';job[k==='vocab'?'words':'rev']=1;if(S.set.hearts&&hearts()<G.HEARTS){S.h.n++;msg='You earned a crate back.'}}
   S.mc=Math.max(S.mc,L.mx);addXP(xp);const notes=work(job),st=earnRest(notes);
-  const r1=rank(),np=patches().filter(p=>!p0.includes(p));for(const p of np)notes.push(`New patch: ${p}`);save();snd(mood==='sad'?'no':'win');
+  const r1=rank(),np=patches().filter(p=>!p0.includes(p));for(const p of np)notes.push(`New patch: ${p}`);if(!asked&&SKY.asks)notes.push('New on side trips: pick when to leave, and beat the dark');save();snd(mood==='sad'?'no':'win');
   if(!next&&SKY.ready())next=`<button class="btn" data-a="sland">${ic('plane')}Land your side trip</button>`;
   $('#lesson').innerHTML=`<div class="lt"><canvas class="fly"></canvas></div><div class="lb end pop">${runner(mood)}${art}<h1>${title}</h1><p>${esc(msg)}</p>${L.dec.length?`<p class="k">Good calls: ${L.dec.filter(r=>r===2).length} of ${L.dec.length}</p>`:''}<div class="big" style="width:100%"><div><b>+${xp}</b><small>gold</small></div><div><b>${acc}%</b><small>first try</small></div><div><b>${st}</b><small>day streak</small></div></div>${r1>r0?`<p class="pro"><b>Promoted to ${RANK[r1][1]}</b></p>`:''}${notes.length?`<ul class="notes">${notes.map(n=>`<li>${ic('tick')}${esc(n)}</li>`).join('')}</ul>`:''}${!had&&st>was?`<p><b>${st===1?'You started a streak. Come back tomorrow to keep it.':`Streak extended to ${st} days.`}</b></p>`:had<S.set.goal&&today()>=S.set.goal?'<p><b>Daily goal reached.</b></p>':''}</div><div class="lf">${next}<button class="btn ${next?'alt':''}" data-a="close">${next?'Done for now':'Continue'}</button></div>`;
   Flight.mount($('#lesson .fly'));if(mood!=='sad')Flight.go(1);
@@ -513,8 +513,9 @@ document.addEventListener('click',safe(e=>{if(e.detail>1&&popped===tap&&e.target
   if(b.dataset.l!=null&&b.dataset.b!=null)return putCrate(b);
   if(b.dataset.go){tab=b.dataset.go;return draw()}if(b.dataset.a)return void A[b.dataset.a](b)?.catch?.(oops);if(b.classList.contains('op'))choose(b)}));
 document.addEventListener('change',e=>{const q=e.target.dataset.q;if(q&&e.target.value){put(BELL,{...bell(),[q]:e.target.value});return void jot()}const f=e.target.id==='pfile'&&e.target.files[0];if(f)f.text().then(t=>{$('#pcode').value=t.trim();return A.doload()}).catch(oops)});
-document.addEventListener('input',safe(e=>{const t=e.target;if(t.id==='wq')words(t.value);if(t.id==='fq')SKY.list(t.value);if(t.id==='num')$('#chk').disabled=typed()===null;if(t.id==='sld'&&!L.lock){pick=+t.value;const d=DRILLS[cur.g];$('#dgw').innerHTML=d.draw(cur,pick);$('#slo').textContent=d.label(pick)}}));
+document.addEventListener('input',safe(e=>{const t=e.target;if(t.id==='wq')words(t.value);if(t.id==='fq')SKY.list(t.value);if(t.id==='wk')SKY.slide(+t.value);if(t.id==='num')$('#chk').disabled=typed()===null;if(t.id==='sld'&&!L.lock){pick=+t.value;const d=DRILLS[cur.g];$('#dgw').innerHTML=d.draw(cur,pick);$('#slo').textContent=d.label(pick)}}));
 document.addEventListener('keydown',safe(e=>{const z=e.target.closest?.('[data-z]');if(z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return tapZone(z)}if(e.key==='Escape'){if($('#sheet').classList.contains('on'))shut();else if($('#page').classList.contains('on'))A.pclose()}
+  if(e.target.id==='wk')return; /* the arrows move the clock, not the globe */
   if($('#atlas')&&!$('#sheet').classList.contains('on')){const t={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]}[e.key];if(t){e.preventDefault();Globe.turn(...t)}if(e.key==='+'||e.key==='=')A.zin();if(e.key==='-')A.zout();return}
   if($('#page').classList.contains('on')){if(e.key==='ArrowRight')page(pn+1);if(e.key==='ArrowLeft')page(pn-1);return}
   if(L&&!$('#sheet').classList.contains('on')&&/^[1-6]$/.test(e.key)&&e.target.tagName!=='INPUT')$$('.lb .op')[e.key-1]?.click();if(L&&e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!$('#sheet').classList.contains('on')){e.preventDefault();$('#lesson .lf .btn:not(:disabled)')?.click()}}));

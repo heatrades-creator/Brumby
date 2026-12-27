@@ -82,7 +82,7 @@ Check facts in these before writing or changing a question. Don't rely on memory
 
 ## The capitals
 
-`capitals.json` has one capital per line: city, country, latitude, longitude and a note. The names people look for first are at the top, and win when two won't both fit.
+`capitals.json` has one capital per line: city, country, latitude, longitude, a note and a time zone. The names people look for first are at the top, and win when two won't both fit.
 
 - **Never rename a city** once it's live. Passport stamps are saved under its name. `check.js` says if one's gone.
 - It covers the 193 countries in the UN, with Kosovo, Palestine, Taiwan and Vatican City. A country with more than one capital has them all, each with a note saying why.
@@ -103,7 +103,7 @@ Check facts in these before writing or changing a question. Don't rely on memory
 - **Loot shows before you go.** People choose a trip for its part, so what a city has must never change by chance. It comes from the city's name and the plane's id.
 - **The plane is where she landed.** `sky.c` in the save says where, and the globe has to show her there, on Learn as well as the big one. Until the first side trip she's on the run. After that, a little crate marks how far the run has got.
 - **Nobody flies further than one tank.** `plan()` in `fleet.js` finds the hops, `quote()` prices one, and a trip is only ever one hop. Never let anyone set off for somewhere out of range. Trips saved before this rule can be longer, and still land.
-- **`fields.json` is the fuel stops,** one per line: name, country, latitude, longitude. They're real airfields, there because capitals are too far apart for small planes. No part, no stamp and nothing to find. Never rename one, because people are parked there. They only show for planes that go less than 1,500 nautical miles, or on the way to the city you've tapped.
+- **`fields.json` is the fuel stops,** one per line: name, country, latitude, longitude, time zone. They're real airfields, there because capitals are too far apart for small planes. No part, no stamp and nothing to find. Never rename one, because people are parked there. They only show for planes that go less than 1,500 nautical miles, or on the way to the city you've tapped.
 - **Nobody's ever stuck.** If a plane can't fly to every part she needs from where she is, `boat()` finds her a ship. `check.js` tries every plane at every place.
 - **Gold is counted, never spent,** to fly. Most planes take 5 to 9 legs of lessons to fit out from Coober Pedy, and the two with the shortest legs take about 12. `check.js` fits out all of them and says if one's too quick or too slow.
 - **Landing teaches.** The globe never shows a name before they've found the city, a wrong go says which way to go, and nobody's ever stuck.
@@ -113,6 +113,16 @@ Check facts in these before writing or changing a question. Don't rely on memory
 - **Keep `planes/` out of `FILES`.** All 41 are 12 MB, so a phone only fetches the ones it's earned, and `models.js` keeps them in the `brumby-plane-1` cache. Never delete that cache in an update.
 - **The side view always works.** It's in the app from the start, and 3D goes on top once it's ready. If 3D can't start or a model doesn't download, she's still there side on and it says why. `three.min.js` only loads when 3D is about to show.
 - Rockets are in `SPACE`. They're only to look at for now, and say so.
+
+## When to leave
+
+`when.js` has the sums: clocks, the sun, last light and the questions. `trips.js` has the screens (look for "when to leave") and `globe.js` draws the night and the hour lines.
+
+- **New players see none of it.** It turns up after the lesson on time (`cb0c8cd`), or one go at the `clocks` challenge. It only asks on a hop to a capital, in a plane with a piston engine. Fuel stops, jets and ships never ask.
+- **One thing at a time.** It asks one question a trip at most, and it gets harder with practice: slide the clock, hop the lines, down to Zulu and back, then on your own. `mv.when` in the save counts them. Anything new like this, such as weight or wind, should turn up the same way and share the same trip, never pile on top.
+- **Nobody's ever stuck.** If no time works, or they all do, she just goes. A wrong answer says why and lets them try again. `check.js` tries every hop a small plane can make, in three seasons.
+- **Last light is when the sun's 6 degrees below the horizon,** not sunset (CASA guide, page 112). `check.js` tests it against the guide's own example. Hills and cloud make it dark sooner, and Brumby says so when it's close.
+- **Every place needs a real time zone name,** like `Asia/Dili`. The phone looks up the clocks, daylight saving and all, so never write an offset by hand. Use the older name if there are two, because old phones don't know the new one.
 
 ## Style
 

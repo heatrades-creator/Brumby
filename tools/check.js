@@ -2,7 +2,7 @@
    It checks the files are complete, that quotes and words aren't damaged, that nobody can pass by guessing, that every hands-on challenge makes sense, and that the
    rules in CLAUDE.md about saved progress, offline use, fonts and versions haven't been broken. No installs needed. tools/play.js plays the game itself. */
 const fs=require('fs'),path=require('path'),at=f=>path.join(__dirname,'..',f),read=f=>JSON.parse(fs.readFileSync(at(f),'utf8'));
-const L=read('lessons.json'),G=read('glossary.json'),S=read('stories.json'),PK=read('packs.json'),D=new Function(fs.readFileSync(at('drills.js'),'utf8')+';return DRILLS')();
+const L=read('lessons.json'),G=read('glossary.json'),S=read('stories.json'),PK=read('packs.json'),WN=require(at('when.js')),D=new Function('WHEN',fs.readFileSync(at('drills.js'),'utf8')+';return DRILLS')(WN);
 const page=p=>{const[c,n]=String(p).split('-');return!!PK.book[c]?.[n-1]};
 const even=s=>['()','[]','“”'].every(([a,b])=>s.split(a).length===s.split(b).length);
 const bad=[],no=(ok,msg)=>{if(!ok)bad.push(msg)},pick=a=>a[Math.random()*a.length|0];
@@ -62,7 +62,23 @@ const CAPS=read('capitals.json');{const on=new Set(CAPS.map(c=>c[1]));no(new Set
   for(const c of on)no(CAPS.filter(x=>x[1]===c).length===1||CAPS.filter(x=>x[1]===c).every(x=>x[4]),`${c} has more than one capital, so each needs a note saying why`)}
 
 /* the airfields where small planes fill up. They're places on the same map, so no name can be both */
-const FIELDS=read('fields.json');{const seen=new Set(CAPS.map(c=>c[0]));for(const f of FIELDS){const[n,c,la,lo]=f;no(f.length===4&&n&&c&&Math.abs(la)<=90&&Math.abs(lo)<=180&&(la||lo),`fields.json: something's wrong with ${n}. It's name, country, latitude, longitude`);no(!seen.has(n),`fields.json: there's already a place called ${n}`);seen.add(n)}}
+const FIELDS=read('fields.json');{const seen=new Set(CAPS.map(c=>c[0]));for(const f of FIELDS){const[n,c,la,lo]=f;no(f.length===5&&n&&c&&Math.abs(la)<=90&&Math.abs(lo)<=180&&(la||lo),`fields.json: something's wrong with ${n}. It's name, country, latitude, longitude, time zone`);no(!seen.has(n),`fields.json: there's already a place called ${n}`);seen.add(n)}}
+
+/* clocks and daylight. Every place needs a time zone, and what the clocks say has to be near enough to what the sun says. Tonga, Samoa and Morocco are the furthest out */
+{const P=[...CAPS.map(([n,c,la,lo,,z])=>({n,c,la,lo,z})),...FIELDS.map(([n,c,la,lo,z])=>({n,c,la,lo,z,f:1}))],get=n=>P.find(p=>p.n===n),Y=[Date.UTC(2026,0,10,1),Date.UTC(2026,2,20,9),Date.UTC(2026,5,21,17)];
+  for(const p of P)for(const t of Y){const o=WN.off(p,t)/60-p.lo/15,d=Math.abs(((o+12)%24+24)%24-12);no(!WN.odd.has(p.z)&&d<2.8,`${p.n}: ${p.z||'no time zone'} can't be right for a place at ${p.lo} degrees`)}
+  for(const[n,a,b]of[['Canberra',660,600],['Coober Pedy',630,570],['Darwin',570,570],['Birdsville',600,600],['Dili',540,540],['Wellington',780,720],['Kathmandu',345,345],['New Delhi',330,330],['London',0,60],['Washington DC',-300,-240],['Santiago',-180,-240]])no(WN.off(get(n),Y[0])===a&&WN.off(get(n),Y[2])===b,`${n}'s clocks are ${WN.off(get(n),Y[0])} and ${WN.off(get(n),Y[2])} minutes from Zulu, not ${a} and ${b}`);
+  /* the worked example in the CASA guide, page 112: last light at Echuca on 20 November is 0940 UTC */
+  {const e=WN.edges({la:-36.15,lo:144.767,z:'Australia/Melbourne'},Date.UTC(2021,10,20,2)),m=Math.abs(e.last-Date.UTC(2021,10,20,9,40))/6e4;no(m<=2,`last light at Echuca is ${m} minutes out from the CASA guide`)}
+  no(WN.days(get('Suva'),{n:'Honolulu',la:21.3,lo:-157.9,z:'Pacific/Honolulu'},Date.UTC(2026,5,21,20),Date.UTC(2026,5,22,2))===-1,'crossing the date line should land you the day before');
+  /* every hop a small plane could make to a capital: there's always a time that works, it starts on one that doesn't, and every sum has one right answer that's really right */
+  let asked=0,quiet=0,lines=0;const C=P.filter(p=>!p.f),near=(a,b)=>Math.acos(Math.min(1,Math.sin(a.la*Math.PI/180)*Math.sin(b.la*Math.PI/180)+Math.cos(a.la*Math.PI/180)*Math.cos(b.la*Math.PI/180)*Math.cos((a.lo-b.lo)*Math.PI/180)))*10800/Math.PI;
+  for(const t of Y)for(const a of P)for(const b of C){const d=near(a,b),fly=Math.round(d/130*60),w=`${a.n} to ${b.n}`;if(d>1500||fly<20)continue;const p=WN.plan(a,b,fly,t);if(!p){quiet++;continue}asked++;
+    no(!p.ok(p.late)&&p.late>=p.lo&&p.late<=p.hi&&(p.late-p.lo)%15===0,`${w}: the clock starts at ${WN.say(p.late)}`);const e=WN.edges(b,p.land(p.late));no(e.first!=null&&e.last!=null,`${w}: it can't say when it's dark`);
+    const k=p.good[asked%p.good.length],u=p.land(k),end=WN.clock(b,u);no(WN.light(b,u),`${w}: leaving at ${WN.say(k)} lands in the dark`);
+    for(const[i,q]of[...WN.steps(a,b,p.at(k),fly),WN.solo(a,b,p.at(k),fly)].entries()){no(q.o.length===3&&new Set(q.o).size===3&&q.h.every((h,j)=>!h===(j===q.a)),`${w}, step ${i+1}: the answers are ${q.o}`);if(i>1)no(q.o[q.a]===end,`${w}, step ${i+1}: ${q.o[q.a]} is marked right, but it's ${end}`)}
+    const h=WN.hops(a,b,p.at(k),u);if(h){lines++;no(WN.mins(b,p.at(k))===((WN.mins(a,p.at(k))+h*60)%1440+1440)%1440,`${w}: hopping the lines gives the wrong time`)}}
+  no(asked>9000&&lines>1000,`only ${asked} hops ask when to leave, and ${lines} can be done with the lines`);console.log(`When to leave: ${asked} hops ask, ${quiet} just go, and ${lines} can hop the lines.`)}
 
 /* ---------- the app's own files ---------- */
 const text=f=>fs.readFileSync(at(f),'utf8'),html=text('index.html'),app=text('app.js'),scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]),filesOf=sw=>new Function(sw.match(/const FILES=[\s\S]*?\];/)[0]+'return FILES')().filter(f=>f!=='./'),FILES=filesOf(text('sw.js')),ST=require('./stamp.js');
@@ -81,7 +97,7 @@ const T=new Date('2026-03-11T18:00'),b=d=>SW({...N,due:d},'',T).body;no(b([1,+T,
 for(const f of['index.html','app.webmanifest','sw.js',...scripts])no(!/(?:src|href)="?https?:|url\(["']?https?:|(?:fetch|import|importScripts)\(["'`]https?:|@import/.test(text(f)),`${f} loads something from another website`);
 
 /* saved progress: every field in fresh() has to survive norm() and merge(), whichever phone it was on. A new field needs an example here */
-{const eg={v:1,ep:0,days:{'2026-01-02':90},les:{d329257:{n:2,b:80}},srs:{'1f96141':[3,9e12,5]},tests:{3:90},fail:{3:{q:['1f96141'],t:5,ok:0}},own:{'hat:akubra':1},eq:{t:5,hat:'akubra'},dr:{asi:{n:1,b:2}},rd:{dep:{n:2,b:1,s:94,t:5}},rp:{t:5,a:[1,0,1,2,3],d:'2026-01-02'},rest:{'2026-01-03':1},earn:{'2026-01-04':1},calls:{3:2},gm:{3:1},sky:{t:5,c:'Wellington',to:'Suva',at:40,n:90},vis:{Wellington:2},job:{d:'2099-01-01',p:{leg:1},paid:{leg:1}},ex:[{t:5,n:20,s:75}],mc:9,hi:1,h:{n:3,t:9e12},set:{t:5,goal:400,snd:0,hearts:0,open:1}};
+{const eg={v:1,ep:0,days:{'2026-01-02':90},les:{d329257:{n:2,b:80}},srs:{'1f96141':[3,9e12,5]},tests:{3:90},fail:{3:{q:['1f96141'],t:5,ok:0}},own:{'hat:akubra':1},eq:{t:5,hat:'akubra'},dr:{asi:{n:1,b:2}},rd:{dep:{n:2,b:1,s:94,t:5}},rp:{t:5,a:[1,0,1,2,3],d:'2026-01-02'},rest:{'2026-01-03':1},earn:{'2026-01-04':1},calls:{3:2},gm:{3:1},sky:{t:5,c:'Wellington',to:'Suva',at:40,n:90},vis:{Wellington:2},mv:{when:3},job:{d:'2099-01-01',p:{leg:1},paid:{leg:1}},ex:[{t:5,n:20,s:75}],mc:9,hi:1,h:{n:3,t:9e12},set:{t:5,goal:400,snd:0,hearts:0,open:1}};
   no(app.includes("KEY='gale-ground-school-1'"),'KEY in app.js has changed, so everyone would lose their progress');
   const code=app.slice(app.indexOf('const fresh='),app.indexOf('let seen=')),{fresh,norm,merge}=new Function('G','now',code+';return{fresh,norm,merge}')({HEARTS:5},()=>1),holds=(got,want)=>want&&typeof want==='object'?Object.keys(want).every(k=>holds(got?.[k],want[k])):got===want;
   for(const k in fresh()){if(!(k in eg)){no(0,`Saved field "${k}" is new: add an example of it to eg in tools/check.js`);continue}for(const[how,o]of[['loading an old save',norm({[k]:eg[k]})],['merging in from another phone',merge(fresh(),{...fresh(),[k]:eg[k]})],['merging with another phone',merge({...fresh(),[k]:eg[k]},fresh())]])no(holds(o[k],eg[k]),`Saved field "${k}" is lost when ${how}: see norm() and merge() in app.js`)}

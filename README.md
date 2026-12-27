@@ -2,7 +2,7 @@
 
 Learn pilot theory by flying valuable cargo around the globe with Brumby, a bush pilot with a mullet and a gum leaf.
 
-125 short lessons, 762 exercises, 16 hands-on challenges and 881 glossary terms, built from the FAA *Pilot's Handbook of Aeronautical Knowledge* (FAA-H-8083-25C). It installs on a phone like an app and works without internet.
+125 short lessons, 764 exercises, 17 hands-on challenges and 881 glossary terms, built from the FAA *Pilot's Handbook of Aeronautical Knowledge* (FAA-H-8083-25C). It installs on a phone like an app and works without internet.
 
 <img src="screenshot-1.png" width="16%" alt="Your route around the globe"> <img src="screenshot-6.png" width="16%" alt="A side trip to a capital city, with the part you'll get"> <img src="screenshot-2.png" width="16%" alt="A lesson with a handbook diagram"> <img src="screenshot-3.png" width="16%" alt="A hands-on challenge"> <img src="screenshot-5.png" width="16%" alt="On the radio with Dot"> <img src="screenshot-4.png" width="16%" alt="The hangar">
 
@@ -29,13 +29,14 @@ They start once you've flown your first leg. Tap **Pick a side trip** on **Learn
 - **One tank at a time.** Nobody flies further than a full tank gets them, and the ring on the globe shows how far that is. A Cessna 152 goes 415 nautical miles, so she hops from place to place, and there are over a hundred real airfields to fill up at where the capitals are too far apart. Tap a city that's too far and you'll see the stops on the way. Bigger planes go straight there.
 - **What parts do.** Each one lifts speed, range, load or ceiling. A faster plane gets there on less gold, more range means longer hops, a higher ceiling means less rough weather, and more load pays better.
 - **Getting there.** All the gold you earn moves you along, and you keep it. A short trip takes about a leg of lessons. The plane stays wherever you land her, and any gold left over at a fuel stop counts towards the next hop.
+- **When to leave.** Small planes are flown by eye, so they have to be down before last light. Once you've had the lesson on time, or tried **What time is it there?** on **Practise**, you pick when to go on each hop to a capital. First you slide the clock and watch the night move. Then you hop across the hour lines, work it out through Zulu, and in the end do it on your own. It uses today's date and each place's real clocks. Jets don't ask, and nor do fuel stops.
 - **Landing.** Find the city on a globe with no names. You get three goes, and a hint after each. Then you get the part, the pay for your load and a stamp in your passport. Find it first go and the stamp's gold. A fuel stop has nothing to find, and no part.
 - **Marooned?** If a new plane can't fly out of where the last one left you, there's a ship.
 - **Trading up.** With all five parts fitted, she sells for enough to buy the next plane, with 100 gold left over. Then you start fitting that one out.
 
 There are 41 planes in 10 chapters, from trainers and bush planes to airliners and NASA's hangar. Each has its real figures, something she's good at, something she isn't, and a fact worth knowing. Tap **All her figures and history** for the rest: size, weights, engine, stall speed, climb and runway, and how she came about. You can read about any plane from **The long road**, flown or not. The rockets at the end of the road are there to look at, but you can't fly them yet.
 
-The figures come from makers, air forces, flying magazines and Wikipedia, which don't always agree. If there's no figure worth trusting, the app leaves it out. How much a part adds is made up for the game, and so are most of the parts themselves. A few planes' shapes come from a close relative or from published sizes, and the app says which. The airfields are real, but whether they'd have fuel for you isn't checked. Nothing here is for real flight planning.
+The figures come from makers, air forces, flying magazines and Wikipedia, which don't always agree. If there's no figure worth trusting, the app leaves it out. How much a part adds is made up for the game, and so are most of the parts themselves. A few planes' shapes come from a close relative or from published sizes, and the app says which. The airfields are real, but whether they'd have fuel for you isn't checked. First and last light are worked out from the sun, and nothing allows for hills or cloud. Nothing here is for real flight planning.
 
 ## On the radio
 
@@ -90,8 +91,9 @@ The handbook is American. The units on history, weather services, airports and a
 | `radio.js` | What's said on the radio, the maps, and how a call is marked |
 | `tower.js` | The radio screen, the microphone, the results and Dot's plan |
 | `radio.bin`, `radio.json` | Everything said on the radio, recorded, and where each line starts |
-| `trips.js` | Side trips: the big globe, search, landing, selling up and the passport |
+| `trips.js` | Side trips: the big globe, search, when to leave, landing, selling up and the passport |
 | `fleet.js` | The real planes, what each part does, and the sums for a trip |
+| `when.js` | Clocks, daylight and the sums for when to leave |
 | `specs.json` | The rest of each plane's figures, and her history |
 | `models.js`, `three.min.js` | Draws the planes, side on and in 3D |
 | `sides.bin`, `planes/` | Every plane side on, and a 3D model of each with her parts |
