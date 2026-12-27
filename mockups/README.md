@@ -12,7 +12,7 @@ Each step takes a work folder that holds the downloaded models. The scripts need
 2. `python tex.py WORK` paints it.
 3. `node parts.js > WORK/parts.json` makes the parts that bolt on. The shapes are ours, built with `kit.js`.
 4. `python build.py PLANE WORK` puts it together in Blender. Each part is its own object, with the letter the app uses for it (`e`, `p`, `t`, `c` or `h`).
-5. `python glb.py PLANE WORK` saves the live 3D version, and `gltfpack -si 0.6 -kn -km` shrinks it.
+5. `python glb.py PLANE WORK` saves the live 3D version, and `gltfpack -si 0.6 -kn -km` shrinks it. The page reads it as text from `PLANE-model.json`, because its host won't serve a `.glb`.
 6. `python shoot.py PLANE LOOK WORK SETS` takes the pictures, and `python ink.py WORK page PLANE` turns them into drawings.
 
 ## Whose work it is
