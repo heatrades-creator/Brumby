@@ -81,6 +81,7 @@ sound like a radio.
 Map
 Land outlines from Natural Earth, 1:110m physical, and most capital cities from its 1:10m populated places (public domain),
 naturalearthdata.com. A few capitals were added or moved by hand.
+Where the fuel stops are comes from airportsdata by Mike Borsetti and contributors (MIT), github.com/mborsetti/airportsdata.
 
 Game rules
 The hearts, combo, daily streak, spaced review and sound cue logic in app.js is adapted from LearnPlay,

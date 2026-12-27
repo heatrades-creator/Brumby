@@ -2,7 +2,7 @@
    Hearts (here: cargo), combo, streak, Leitner review and sound cues are adapted from LearnPlay (MIT, see LICENSES.txt). */
 
 /* the version this code is. It shows on the opening screen, so a screenshot says what's on a phone. tools/stamp.js raises it */
-const VERSION=19;
+const VERSION=20;
 
 /* ---------- half an old version ----------
    Versions 1 to 7 swapped saved files for newer ones, one at a time. A phone that still has one can end up with an old page running this code, and nothing opens.
@@ -172,7 +172,7 @@ const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
 const flown=u=>u.l.filter(l=>doneL(l.id)).length;
 const from=k=>k?RUN[U[k-1].c]:HOME;
-const trip=()=>{const{k,u}=here();return{stops:[HOME,...U.map(x=>RUN[x.c])],done:U.map(x=>!!S.tests[x.c]),at:k,f:u?flown(u)/u.l.length:1,paint:HANGAR.PAINT[eq().paint].a,side:SKY.side()}};
+const trip=()=>{const{k,u}=here();return{stops:[HOME,...U.map(x=>RUN[x.c])],done:U.map(x=>!!S.tests[x.c]),at:k,f:u?flown(u)/u.l.length:1,paint:HANGAR.PAINT[eq().paint].a,side:SKY.side(),park:SKY.park()}};
 function globe(){if(!$('#atlas'))Globe.mount($('#globe'),trip(),{tap:SKY.atlas}).catch(note)}
 let askInstall=null,noAsk=0;try{noAsk=+localStorage.getItem('brumby-noask')||0}catch{}
 const UA=navigator.userAgent,ANDROID=/android/i.test(UA),SAMSUNG=/samsungbrowser/i.test(UA),INAPP=/; wv\)/.test(UA)||document.referrer.startsWith('android-app://');
@@ -505,7 +505,7 @@ wipe(){const set=S.set,o=before();if(o)o.s.ep=S.ep;if(!put(OLD,{t:now(),s:o?merg
 /* Dot's radio is in tower.js and side trips are in trips.js. pay() is what a finished flight is worth, the same as for anything else here. also() is anything else that changed, so it counts for patches too */
 function pay(xp,job,also){const p0=patches(),r0=rank();also?.();S.mc=Math.max(S.mc,job.combo||0);addXP(xp);const notes=work(job);earnRest(notes);for(const p of patches().filter(p=>!p0.includes(p)))notes.push('New patch: '+p);save();const r=rank();return{notes,up:r>r0?RANK[r][1]:''}}
 const T=TOWER({get S(){return S},get L(){return L},cur(x){cur=x},begin(l){L=l;$('#lesson').classList.add('on');step()},close(){close()},draw(k){draw(k)},$,$$,esc,ic,shuf,plural,sheet,shut:()=>shut(),snd,note,oops,get,put,dk,now,pack,save,stars,COL,pay});Object.assign(A,T.A);
-const SKY=TRIPS({get S(){return S},$,esc,ic,plural,sheet,shut:()=>shut(),snd,note,now,save,total,trip,eq,pay,party,draw(){draw(true)},learn(){tab='learn';draw()},leave(){if(L)close();if($('#page').classList.contains('on'))A.pclose()}});Object.assign(A,SKY.A);MODELS.use(HANGAR.PAINT,note);
+const SKY=TRIPS({get S(){return S},$,esc,ic,plural,sheet,shut:()=>shut(),snd,note,now,save,total,trip,stops(){return Array.from({length:here().k+1},(_,k)=>from(k)[0]).reverse()},eq,pay,party,draw(){draw(true)},learn(){tab='learn';draw()},leave(){if(L)close();if($('#page').classList.contains('on'))A.pclose()}});Object.assign(A,SKY.A);MODELS.use(HANGAR.PAINT,note);
 let rep=[];const repText=()=>[($('#rp')?.value||'').trim()||'(nothing typed)','',...rep].join('\n'),backed=()=>put(BK,{d:dk(),n:legs()});
 document.addEventListener('click',safe(e=>{if(e.detail>1&&Date.now()-popped<400&&e.target.closest('#sheet'))return; /* the second half of a double tap mustn't shut what the first half opened */
   const z=e.target.closest('[data-z]');if(z)return tapZone(z);const b=e.target.closest('button');if(e.target.id==='sheet')return shut();if(!b||b.disabled)return;
@@ -536,8 +536,8 @@ function linked(){if(!location.hash)return 0;const m=mateLink();history.replaceS
 function hello(){if(duel){duel.q=[...new Set(duel.q)].filter(i=>IX.has(i));if(duel.q.length===10)return sheet(`<div style="width:130px;margin:auto">${runner('happy')}</div><h2>You've been challenged</h2><p>A mate got ${duel.s} out of 10. You'll get the same 10 questions. Reckon you can beat that?</p><button class="btn" data-a="gomate">Bring it on</button><button class="btn alt" data-a="shut">Not now</button>`);duel=null}
   if(!S.hi&&!Object.keys(S.les).length)return sheet(`<div style="width:130px;margin:auto">${runner('happy')}</div><h2>G'day. I'm Brumby.</h2><p>I fly valuable cargo around the world, and I need a co-pilot who knows their stuff. Fly the legs, learn as you go, then deliver the cargo. 17 runs and we're home.</p><p><b>How much do you want to do each day?</b></p><button class="btn" data-a="hello" data-g="100">A quick leg or two</button><button class="btn alt" data-a="hello" data-g="200">Two or three legs</button><button class="btn alt" data-a="hello" data-g="400">I'm in a hurry</button><small class="ver">${verLine()}</small>`);
   const r=useRest();if(r){draw(true);sheet(`<h2>Your streak's safe</h2><p>You missed ${r===1?'a day':'two days'}, so I used ${plural(r,'rest day')}. ${streak()} days and counting.</p><button class="btn" data-a="shut">Good on you</button>`)}else SKY.refund()}
-async function boot(h){try{const[a,g,pk,st,cp,sp]=await Promise.all(['lessons.json','glossary.json','packs.json','stories.json','capitals.json','specs.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()})).concat(T.load()));
-  PK=pk;D=a;ST=st;SKY.use(cp,sp);W=g.sort((x,y)=>x.t.localeCompare(y.t,'en',{sensitivity:'base'}));for(const l of D){let u=uOf(l.c);if(!u)U.push(u={c:l.c,u:l.u,d:l.d,us:l.us,l:[]});u.l.push(l);LX.set(l.id,l);for(const x of l.x)if(x.k!=='t'){IX.set(x.i,x);IXC.set(x.i,l.c);IXL.set(x.i,l.id)}}
+async function boot(h){try{const[a,g,pk,st,cp,sp,fd]=await Promise.all(['lessons.json','glossary.json','packs.json','stories.json','capitals.json','specs.json','fields.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()})).concat(T.load()));
+  PK=pk;D=a;ST=st;SKY.use(cp,sp,fd);W=g.sort((x,y)=>x.t.localeCompare(y.t,'en',{sensitivity:'base'}));for(const l of D){let u=uOf(l.c);if(!u)U.push(u={c:l.c,u:l.u,d:l.d,us:l.us,l:[]});u.l.push(l);LX.set(l.id,l);for(const x of l.x)if(x.k!=='t'){IX.set(x.i,x);IXC.set(x.i,l.c);IXL.set(x.i,l.id)}}
   if(!before())put(OLD);if(canSW){O.core=navigator.serviceWorker.controller?1:O.core;await version();await Promise.race([offScan(),new Promise(r=>setTimeout(r,500))])}
   if(h?.tab)tab=h.tab;draw();if(h?.L){L=h.L;L.lock=0;$('#lesson').classList.add('on');fly();if(L.kind==='exam')tick();L.over?finishBack():step()}else hello();
   offScan().then(offAuto);connect();jot();SKY.stock()}

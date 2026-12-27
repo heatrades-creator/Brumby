@@ -2,21 +2,21 @@
    Lessons and pictures are saved when the app is installed. Handbook pages are saved by app.js once it's installed, or as they're opened, and models.js saves each plane's 3D model as she's earned.
    Run tools/stamp.js when the app changes, or phones will never see it. It raises the number in CORE and writes SUMS. A new version is saved whole, beside the old one,
    and only takes over once every file is there. So a weak signal can't leave a phone with half an update. */
-const CORE='brumby-core-19', BOOK='brumby-book-1', BELL='brumby-bell', PLANE='brumby-plane-1';
-const FILES=['./','index.html','app.js','art.js','globe.js','drills.js','rockets.js','fleet.js','models.js','sides.bin','three.min.js','hangar.js','flight.js','radio.js','tower.js','trips.js','radio.json','radio.bin','lessons.json','stories.json','glossary.json','packs.json','world.json','capitals.json','specs.json','app.webmanifest',
+const CORE='brumby-core-20', BOOK='brumby-book-1', BELL='brumby-bell', PLANE='brumby-plane-1';
+const FILES=['./','index.html','app.js','art.js','globe.js','drills.js','rockets.js','fleet.js','models.js','sides.bin','three.min.js','hangar.js','flight.js','radio.js','tower.js','trips.js','radio.json','radio.bin','lessons.json','stories.json','glossary.json','packs.json','world.json','capitals.json','fields.json','specs.json','app.webmanifest',
 'barlow-500.woff','barlow-700.woff','barlow-condensed-700.woff','saira-stencil.woff','icon-192.png','icon-512.png','badge.png',
 ...[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(n=>`pics-${n}.bin`)];
 /* a fingerprint of each file, from tools/stamp.js */
 const SUMS={
-'index.html':'67d09560f3','app.js':'3f2fa05097','art.js':'b0317e4d08','globe.js':'c24a9e7cad','drills.js':'010df16037','rockets.js':'e649023bc8',
-'fleet.js':'4dcce98e3b','models.js':'e0ece09240','sides.bin':'e0ffdf070f','three.min.js':'9274bbcec8','hangar.js':'078281b269','flight.js':'d424b24338',
-'radio.js':'6c31fe074e','tower.js':'7e8834e54e','trips.js':'ed37e7b4e9','radio.json':'146924caf8','radio.bin':'285e97d30e','lessons.json':'255c8ee2e4',
-'stories.json':'d2ca92006d','glossary.json':'1f0c93c6e4','packs.json':'64814e241e','world.json':'5334652c06','capitals.json':'42af60f56a','specs.json':'5146dc3552',
-'app.webmanifest':'f1ce5d35fe','barlow-500.woff':'26b4e413d7','barlow-700.woff':'7dd3b3f155','barlow-condensed-700.woff':'00e8437777','saira-stencil.woff':'0068594ab0','icon-192.png':'4000d37f02',
-'icon-512.png':'3f76c96983','badge.png':'78cc71c759','pics-1.bin':'64563a396a','pics-2.bin':'287e6296c0','pics-3.bin':'3f962b1703','pics-4.bin':'a33cbc1712',
-'pics-5.bin':'e4de1aec70','pics-6.bin':'7d543abde1','pics-7.bin':'bdc3ec841d','pics-8.bin':'66834d928f','pics-9.bin':'7902eb83d4','pics-10.bin':'e36982c22b',
-'pics-11.bin':'571ec7f508','pics-12.bin':'63d3439354','pics-13.bin':'8366cebd44','pics-14.bin':'f3d2929b55','pics-15.bin':'d1b03dbf55','pics-16.bin':'8a77fb41f1',
-'pics-17.bin':'37bb9f7b1b'};
+'index.html':'bdc3115e62','app.js':'a4610c9a91','art.js':'b0317e4d08','globe.js':'415966fb37','drills.js':'010df16037','rockets.js':'e649023bc8',
+'fleet.js':'6604ea8896','models.js':'e0ece09240','sides.bin':'e0ffdf070f','three.min.js':'9274bbcec8','hangar.js':'078281b269','flight.js':'d424b24338',
+'radio.js':'6c31fe074e','tower.js':'7e8834e54e','trips.js':'b2abdcf8b0','radio.json':'146924caf8','radio.bin':'285e97d30e','lessons.json':'255c8ee2e4',
+'stories.json':'d2ca92006d','glossary.json':'1f0c93c6e4','packs.json':'64814e241e','world.json':'5334652c06','capitals.json':'42af60f56a','fields.json':'a16edb175e',
+'specs.json':'5146dc3552','app.webmanifest':'f1ce5d35fe','barlow-500.woff':'26b4e413d7','barlow-700.woff':'7dd3b3f155','barlow-condensed-700.woff':'00e8437777','saira-stencil.woff':'0068594ab0',
+'icon-192.png':'4000d37f02','icon-512.png':'3f76c96983','badge.png':'78cc71c759','pics-1.bin':'64563a396a','pics-2.bin':'287e6296c0','pics-3.bin':'3f962b1703',
+'pics-4.bin':'a33cbc1712','pics-5.bin':'e4de1aec70','pics-6.bin':'7d543abde1','pics-7.bin':'bdc3ec841d','pics-8.bin':'66834d928f','pics-9.bin':'7902eb83d4',
+'pics-10.bin':'e36982c22b','pics-11.bin':'571ec7f508','pics-12.bin':'63d3439354','pics-13.bin':'8366cebd44','pics-14.bin':'f3d2929b55','pics-15.bin':'d1b03dbf55',
+'pics-16.bin':'8a77fb41f1','pics-17.bin':'37bb9f7b1b'};
 const sum=async r=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer()))].slice(0,5).map(b=>b.toString(16).padStart(2,'0')).join('');
 /* fills this version's own cache. GitHub marks every file as new each time it publishes, so go by the fingerprint: a file the phone already has is copied across, and only the rest are downloaded.
    Just after publishing it can also hand out an old copy of a file, and the fingerprint catches that too. What's saved stays saved, so if this stops part way, the next try carries on from there */

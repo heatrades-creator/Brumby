@@ -61,6 +61,9 @@ const CAPS=read('capitals.json');{const on=new Set(CAPS.map(c=>c[1]));no(new Set
   for(const[n,c,la,lo,note]of CAPS)no(n&&c&&Math.abs(la)<=90&&Math.abs(lo)<=180&&(la||lo)&&/\.$/.test(note||'')&&note.length<=85,`capitals.json: something's wrong with ${n}. Each one needs a note, 85 letters at most, that ends in a full stop`);
   for(const c of on)no(CAPS.filter(x=>x[1]===c).length===1||CAPS.filter(x=>x[1]===c).every(x=>x[4]),`${c} has more than one capital, so each needs a note saying why`)}
 
+/* the airfields where small planes fill up. They're places on the same map, so no name can be both */
+const FIELDS=read('fields.json');{const seen=new Set(CAPS.map(c=>c[0]));for(const f of FIELDS){const[n,c,la,lo]=f;no(f.length===4&&n&&c&&Math.abs(la)<=90&&Math.abs(lo)<=180&&(la||lo),`fields.json: something's wrong with ${n}. It's name, country, latitude, longitude`);no(!seen.has(n),`fields.json: there's already a place called ${n}`);seen.add(n)}}
+
 /* ---------- the app's own files ---------- */
 const text=f=>fs.readFileSync(at(f),'utf8'),html=text('index.html'),app=text('app.js'),scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]),filesOf=sw=>new Function(sw.match(/const FILES=[\s\S]*?\];/)[0]+'return FILES')().filter(f=>f!=='./'),FILES=filesOf(text('sw.js')),ST=require('./stamp.js');
 for(const f of FILES)no(fs.existsSync(at(f)),`sw.js saves ${f}, but there's no such file, so no phone could install the app`);
@@ -98,12 +101,17 @@ for(const f of['index.html','app.webmanifest','sw.js',...scripts])no(!/(?:src|hr
   for(const f of['strip','dep','arr','ff','del','ifr','sos'])no(R.F[f],`the radio flight "${f}" has gone, so people would lose their stars for it`)}
 
 /* the planes, their parts and what a side trip costs */
-const SP=read('specs.json'),FL=require(at('fleet.js')),RK=require(at('rockets.js'));{const A=FL.ALL,C=CAPS.map(([n,c,la,lo])=>({n,c,la,lo})),fig=[['v',60,2200],['r',300,10000],['l',200,160000],['c',13000,90000]];no(new Set([...A.map(p=>p.id),...FL.SPACE.map(p=>p[0])]).size===A.length+FL.SPACE.length,'fleet.js uses an id twice');
+const SP=read('specs.json'),FL=require(at('fleet.js')),RK=require(at('rockets.js'));{const A=FL.ALL,C=CAPS.map(([n,c,la,lo])=>({n,c,la,lo})),P=[...C,...FIELDS.map(([n,c,la,lo])=>({n,c,la,lo,f:1}))],HOME=P.find(p=>p.n==='Coober Pedy'),fig=[['v',60,2200],['r',300,10000],['l',200,160000],['c',13000,90000]];no(new Set([...A.map(p=>p.id),...FL.SPACE.map(p=>p[0])]).size===A.length+FL.SPACE.length,'fleet.js uses an id twice');
   for(const p of A){for(const[k,a,b]of fig)no(p[k]>=a&&p[k]<=b,`${p.n}: ${FL.STAT[k][0].toLowerCase()} can't be ${p[k]}`);no(!p.y||p.y>1930&&p.y<2030,`${p.n}: what year is ${p.y}?`);for(const k of['b','w','f'])no(/[.!?]$/.test(p[k])&&p[k].length<=150,`${p.n}: "${p[k]}" is too long or stops short`);
     const n={};for(const c of C){const s=FL.loot(c.n,p.i);n[s]=(n[s]||0)+1}for(const s of FL.SLOTS){no(n[s]>=20,`${p.n}: only ${n[s]||0} cities have part ${s}`);const a=FL.stats(p.i),b=FL.stats(p.i,[s]),q=FL.part(p.i,s);no(q.n&&/\.$/.test(q.d),`${p.n}: part ${s} has no name or reason`);for(const k in a)no(FL.UP[s][k]?b[k]>a[k]:b[k]===a[k],`${p.n}: ${q.n} does the wrong thing to ${FL.STAT[k][0]}`)}
-    /* fit her out, always going to the closest city that helps. A clean leg is about 80 gold */
-    let at=C[0],sum=0;const fit=[];while(fit.length<5){const[c,q]=C.filter(c=>c!==at&&!fit.includes(FL.loot(c.n,p.i))).map(c=>[c,FL.quote(p.i,fit,at,c)]).sort((a,b)=>a[1].need-b[1].need)[0];no(q.need>0&&q.pay>0&&q.pay<q.need*1.5,`${p.n}: a trip to ${c.n} takes ${q.need} gold and pays ${q.pay}`);sum+=q.need;fit.push(FL.loot(c.n,p.i));at=c}no(sum>=200&&sum<=700,`${p.n} takes ${sum} gold to fit out, which is too ${sum<200?'quick':'slow'}`);
+    /* fit her out from Coober Pedy, always going to the closest city that helps, and never further than one tank at a time. A clean leg is about 80 gold. The two with the shortest legs take longest, all that way from anywhere */
+    let at=HOME,sum=0;const fit=[];while(fit.length<5){const r=FL.stats(p.i,fit).r,m=FL.plan(r,at,P),w=C.filter(c=>c!==at&&m.has(c.n)&&!fit.includes(FL.loot(c.n,p.i))).map(c=>{const l=FL.path(m,c);return[c,l,FL.tour(p.i,fit,at,l)]}).sort((a,b)=>a[2]-b[2])[0];if(!w){no(0,`${p.n} can't reach the rest of her parts from ${at.n}`);break}
+      for(const[k,b]of w[1].entries()){const a=k?w[1][k-1]:at,q=FL.quote(p.i,fit,a,b);no(q.d<=r,`${p.n} flew ${q.d} nautical miles from ${a.n} to ${b.n} on a ${r} mile tank`);no(q.need>0&&q.pay>0&&q.pay<q.need*1.5,`${p.n}: a hop to ${b.n} takes ${q.need} gold and pays ${q.pay}`)}sum+=w[2];fit.push(FL.loot(w[0].n,p.i));at=w[0]}no(sum>=200&&sum<=(p.r<405?1000:800),`${p.n} takes ${sum} gold to fit out, which is too ${sum<200?'quick':'slow'}`);
+    /* wherever the last plane left you, this one can get to all five parts, or there's a ship to somewhere she can */
+    {const r=p.r,m=FL.plan(r,C[0],P),ok=(m,a)=>FL.SLOTS.every(s=>C.some(c=>c.n!==a.n&&m.has(c.n)&&FL.loot(c.n,p.i)===s));for(const a of P){if(m.has(a.n)&&ok(m,a))continue;const b=FL.boat(p.i,[],a,P);no(b?ok(FL.plan(r,b,P),b):ok(FL.plan(r,a,P),a),`${p.n} is stuck at ${a.n}`)}}
     if(A[p.i+1])no(FL.worth(p.i,5)-FL.cost(p.i+1)===FL.PROFIT,`selling the ${p.n} doesn't pay for the next plane`)}
+  {const n=r=>{const m=FL.plan(r,HOME,P);return C.filter(c=>m.has(c.n)).length};no(n(A[0].r)>=195,`a new ${A[0].n} can only get to ${n(A[0].r)} capitals`);no(n(FL.stats(0,['t']).r)===C.length,`long-range tanks don't get a ${A[0].n} to every capital`);const far=FIELDS.filter(f=>!FL.plan(FL.stats(0,['t']).r,HOME,P).has(f[0]));no(!far.length,`fields.json: nobody can get to ${far.map(f=>f[0])}`);
+    for(const f of['Coober Pedy','Birdsville','Darwin','Denver','Miami','Kitty Hawk','Sydney'])no(P.some(p=>p.n===f),`the run stops at ${f}, but it isn't on the map for side trips`)}
   for(const[id]of FL.SPACE){const d=RK[id];no(d?.s.length>4,`rockets.js has no drawing of ${id}`);if(d)no(!d.s.some(([k,x])=>!'abgkmw'.includes(k)||/NaN|undefined|Infinity/.test(x)||[...x.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].some(m=>m[1]<-9||m[1]>150||m[2]<-7||m[2]>63)),`the drawing of ${id} is broken or runs off the edge`)}
   /* specs.json is the rest of the table and her history. What's in fleet.js isn't repeated there, so the two have to add up */
   no(SP.map(s=>s.id).join()===A.map(p=>p.id).join(),'specs.json and fleet.js don\'t have the same planes in the same order');
@@ -123,7 +131,7 @@ const SP=read('specs.json'),FL=require(at('fleet.js')),RK=require(at('rockets.js
 /* the fonts only hold some letters. Anything else shows in the phone's own font, or as a box */
 {const zlib=require('zlib'),has=f=>{const b=fs.readFileSync(at(f)),n=b.readUInt16BE(12);for(let i=0;i<n;i++){const e=44+i*20;if(b.toString('latin1',e,e+4)!=='cmap')continue;const o=b.readUInt32BE(e+4),z=b.readUInt32BE(e+8),len=b.readUInt32BE(e+12),raw=b.subarray(o,o+z),c=z<len?zlib.inflateSync(raw):raw,S=new Set();
     for(let j=0;j<c.readUInt16BE(2);j++){const s=c.readUInt32BE(8+j*8);if(c.readUInt16BE(s)===4){const x=c.readUInt16BE(s+6);for(let k=0;k<x;k+=2){const hi=c.readUInt16BE(s+14+k),lo=c.readUInt16BE(s+16+x+k);for(let q=lo;q<=hi&&q<65535;q++)S.add(q)}}}return S}};
-  const fonts=['barlow-500.woff','barlow-700.woff','barlow-condensed-700.woff'].map(has),where={'lessons.json':L,'glossary.json':G,'stories.json':S,'capitals.json':CAPS,'specs.json':SP};
+  const fonts=['barlow-500.woff','barlow-700.woff','barlow-condensed-700.woff'].map(has),where={'lessons.json':L,'glossary.json':G,'stories.json':S,'capitals.json':CAPS,'fields.json':FIELDS,'specs.json':SP};
   const strings=o=>typeof o==='string'?o:o&&typeof o==='object'?Object.values(o).map(strings).join(' '):'';for(const f of scripts)where[f]=text(f).replace(/\/\*[\s\S]*?\*\//g,'').replace(/\\u([0-9a-f]{4})/gi,'');
   for(const f in where){const odd=[...new Set(strings(where[f]))].filter(c=>c>' '&&!fonts.every(s=>s.has(c.codePointAt(0))));no(!odd.length,`${f}: the fonts don't have ${odd.slice(0,8).join(' ')}. Draw it as an icon in art.js or use words`)}}
 
@@ -133,8 +141,10 @@ const SP=read('specs.json'),FL=require(at('fleet.js')),RK=require(at('rockets.js
     no(b>=a,`CORE in sw.js went down from ${a} to ${b}`);if(b===a)no(!moved.length&&was('sw.js').equals(fs.readFileSync(at('sw.js'))),`${moved.join(', ')||'sw.js'} changed, so it needs a new version number, or phones will never get it. Run: node tools/stamp.js`);
     const old=JSON.parse(was('lessons.json')),nowL=new Set(L.map(l=>l.id)),key=x=>x.k+(x.q||x.t||JSON.stringify(x.m)),byQ=new Map(L.flatMap(l=>l.x.map(x=>[key(x),x.i])));
     for(const l of old){no(nowL.has(l.id)||!L.some(x=>x.t===l.t),`"${l.t}": its lesson id changed from ${l.id}, so people would lose it`);for(const x of l.x)if(x.k!=='t'&&!ids.has(x.i)&&byQ.has(key(x)))no(0,`"${l.t}": question id ${x.i} changed to ${byQ.get(key(x))}, so people would lose their reviews of it`)}
-    /* stamps are saved under a city's name, and parts under a plane's id */
+    /* stamps are saved under a city's name, where she's parked under a place's, and parts under a plane's id */
+    const P0=new Set([...CAPS,...FIELDS].map(c=>c[0]));
     for(const[n,c]of JSON.parse(was('capitals.json')||'[]'))no(CAPS.some(x=>x[0]===n)||!CAPS.some(x=>x[1]===c),`${n} has gone from capitals.json, so people would lose their stamp for it`);
+    for(const[n]of JSON.parse(was('fields.json')||'[]'))no(P0.has(n),`${n} has gone from fields.json, so anyone parked there would find their plane somewhere else`);
     const f=was('fleet.js');if(f){const m={};new Function('module',f)(m);for(const p of m.exports.ALL)no(FL.IDX.has(p.id),`the plane id "${p.id}" has gone from fleet.js, so people would lose that plane and its parts`)}}}
 
 console.log(`${L.length} lessons, ${ex} exercises, ${G.length??Object.keys(G).length} glossary terms, ${Object.keys(D).length} challenges, ${Object.values(S).flat().length} story scenes`);

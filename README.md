@@ -12,7 +12,7 @@ Learn pilot theory by flying valuable cargo around the globe with Brumby, a bush
 - **Deliver the cargo.** Each run ends with 12 questions and two decisions to make on the way. You need 80%. If the cargo's refused, you go over what you missed before you try again. For a gold medal, get 100% and make two good calls in the same delivery.
 - **Review.** Questions come back after 2, 4, 7 and 14 days. They only move up when they're due, so mastering one takes about two weeks.
 - **The globe.** Spin it and find every capital city, 202 of them in 197 countries. Tap **Explore**, zoom in to see more names, and tap a city to see its country and something worth knowing about it.
-- **Side trips.** Pick a capital and your lessons fly you there. You see the part waiting for your plane before you go, and you can search for the one you want.
+- **Side trips.** Pick a capital and your lessons fly you there, one tank of fuel at a time. You see the part waiting for your plane before you go, and you can search for the one you want.
 - **Real planes.** Start in a Cessna 152. Fit five parts, sell her, buy the next one, and work your way through 41 real aircraft to the SR-71. Each one looks like the real thing, in 3D.
 - **Hands-on.** Read an altimeter, load the plane, crack a METAR, fly the circuit and more, with new numbers every time.
 - **On the radio.** Dot runs the tower at Wattle Creek. She talks, you answer out loud, by tapping or by typing, and she tells you exactly what you missed.
@@ -26,14 +26,16 @@ Gold you've earned sets your rank, and spending it never lowers your rank.
 They start once you've flown your first leg. Tap **Pick a side trip** on **Learn**, or any city on the globe.
 
 - **See the loot first.** Every capital has one of five parts for the plane you're flying: engine, propeller, tanks, turbo or floor. The names change with the plane. Tap a part at the top of the globe to light up every city that has one, or search by city, country or part.
-- **What parts do.** Each one lifts speed, range, load or ceiling. A faster plane gets there on less gold, more range means fewer fuel stops, a higher ceiling means less rough weather, and more load pays better.
-- **Getting there.** All the gold you earn moves you along, and you keep it. A short trip takes about a leg of lessons.
-- **Landing.** Find the city on a globe with no names. You get three goes, and a hint after each. Then you get the part, the pay for your load and a stamp in your passport. Find it first go and the stamp's gold.
+- **One tank at a time.** Nobody flies further than a full tank gets them, and the ring on the globe shows how far that is. A Cessna 152 goes 415 nautical miles, so she hops from place to place, and there are over a hundred real airfields to fill up at where the capitals are too far apart. Tap a city that's too far and you'll see the stops on the way. Bigger planes go straight there.
+- **What parts do.** Each one lifts speed, range, load or ceiling. A faster plane gets there on less gold, more range means longer hops, a higher ceiling means less rough weather, and more load pays better.
+- **Getting there.** All the gold you earn moves you along, and you keep it. A short trip takes about a leg of lessons. The plane stays wherever you land her, and any gold left over at a fuel stop counts towards the next hop.
+- **Landing.** Find the city on a globe with no names. You get three goes, and a hint after each. Then you get the part, the pay for your load and a stamp in your passport. Find it first go and the stamp's gold. A fuel stop has nothing to find, and no part.
+- **Marooned?** If a new plane can't fly out of where the last one left you, there's a ship.
 - **Trading up.** With all five parts fitted, she sells for enough to buy the next plane, with 100 gold left over. Then you start fitting that one out.
 
 There are 41 planes in 10 chapters, from trainers and bush planes to airliners and NASA's hangar. Each has its real figures, something she's good at, something she isn't, and a fact worth knowing. Tap **All her figures and history** for the rest: size, weights, engine, stall speed, climb and runway, and how she came about. You can read about any plane from **The long road**, flown or not. The rockets at the end of the road are there to look at, but you can't fly them yet.
 
-The figures come from makers, air forces, flying magazines and Wikipedia, which don't always agree. If there's no figure worth trusting, the app leaves it out. How much a part adds is made up for the game, and so are most of the parts themselves. A few planes' shapes come from a close relative or from published sizes, and the app says which. Nothing here is for real flight planning.
+The figures come from makers, air forces, flying magazines and Wikipedia, which don't always agree. If there's no figure worth trusting, the app leaves it out. How much a part adds is made up for the game, and so are most of the parts themselves. A few planes' shapes come from a close relative or from published sizes, and the app says which. The airfields are real, but whether they'd have fuel for you isn't checked. Nothing here is for real flight planning.
 
 ## On the radio
 
@@ -97,6 +99,7 @@ The handbook is American. The units on history, weather services, airports and a
 | `hangar.js` | Paint, outfits, things for the hangar and prices |
 | `art.js` | Brumby, Dot, the cargo and the icons |
 | `globe.js`, `world.json`, `capitals.json` | The spinning globe, its map and the capital cities |
+| `fields.json` | The airfields where small planes stop for fuel |
 | `lessons.json` | Every lesson and question, one lesson per line |
 | `stories.json` | The decisions you make on each delivery |
 | `glossary.json` | Glossary terms |

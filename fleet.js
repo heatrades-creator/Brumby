@@ -99,14 +99,26 @@ const R=Math.PI/180;
 /* nautical miles between two places, and which way to go */
 function dist(a,b){const p=a.la*R,q=b.la*R,d=(b.lo-a.lo)*R;return Math.round(Math.acos(Math.min(1,Math.sin(p)*Math.sin(q)+Math.cos(p)*Math.cos(q)*Math.cos(d)))/R*60)}
 function way(a,b){const p=a.la*R,q=b.la*R,d=(b.lo-a.lo)*R,t=Math.atan2(Math.sin(d)*Math.cos(q),Math.cos(p)*Math.sin(q)-Math.sin(p)*Math.cos(q)*Math.cos(d))/R;return['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round((t+360)/45)%8]}
-/* what a trip takes, in gold earned while you learn, and what it pays. All four figures count:
-   speed gets you there sooner, range saves fuel stops, ceiling keeps you out of the weather and load is what you're paid for */
-function quote(i,fit,a,b){const s=stats(i,fit),p=ALL[i],d=dist(a,b),stops=Math.max(0,Math.ceil(d/s.r)-1),rough=.5*(1-Math.min(1,s.c/45000));
-  const prep=35+p.g*8,air=d*(1+rough)/(s.v/4+15),pay=(8+d/150)*(1+.35*Math.log10(p.l/250))*s.l/p.l;return{d,stops,need:Math.round(prep+air+stops*5),pay:Math.round(pay)}}
+/* what one hop takes, in gold earned while you learn, and what it pays. Nobody flies further than one full tank, so range decides where she can go at all.
+   Speed gets you there sooner, ceiling keeps you out of the weather and load is what you're paid for. A fuel stop (f on a place) is a quick one: less to do on the ground, and no more than the miles are worth */
+function quote(i,fit,a,b){const s=stats(i,fit),p=ALL[i],d=dist(a,b),rough=.5*(1-Math.min(1,s.c/45000));
+  const prep=b.f?10:35+p.g*8,air=d*(1+rough)/(s.v/4+15),pay=((b.f?0:8)+d/150)*(1+.35*Math.log10(p.l/250))*s.l/p.l;return{d,need:Math.round(prep+air),pay:Math.max(1,Math.round(pay))}}
+/* every place she can get to from a, hopping no further than r nautical miles at a time: {name: [place, the stop before it, miles so far]}.
+   Each stop counts as 100 miles more, so it's the fewest stops that don't go a long way round. A place she can't get to isn't in it */
+const HOP=100,vec=p=>p.v3??=[Math.cos(p.la*R)*Math.cos(p.lo*R),Math.cos(p.la*R)*Math.sin(p.lo*R),Math.sin(p.la*R)];
+function plan(r,a,P){const out=new Map(),to=new Map([[a.n,[a,null,0]]]),near=Math.cos(Math.min(Math.PI,(r+1)/60*R));while(to.size){let u=null;for(const x of to.values())if(!u||x[2]<u[2])u=x;const p=u[0],v=vec(p);to.delete(p.n);out.set(p.n,u);
+  for(const q of P){if(out.has(q.n))continue;const w=vec(q);if(v[0]*w[0]+v[1]*w[1]+v[2]*w[2]<near)continue;const d=dist(p,q),m=u[2]+d+HOP;if(d<=r&&m<(to.get(q.n)?.[2]??1/0))to.set(q.n,[q,p,m])}}return out}
+/* the stops on the way to b, ending with b. Null if she can't get there */
+function path(m,b){const o=[];for(let x=m.get(b.n);x?.[1];x=m.get(x[1].n))o.unshift(x[0]);return o.length?o:null}
+/* where a ship would take her, if she can't fly to every part she still needs from here: the nearest place she can. Null if she doesn't need one */
+function boat(i,fit,a,P){const r=stats(i,fit).r,need=SLOTS.filter(s=>!fit.includes(s)),caps=P.filter(p=>!p.f),ok=m=>need.every(s=>caps.some(c=>m.has(c.n)&&(c.n!==a.n||m.size>1)&&loot(c.n,i)===s)),m=plan(r,a,P);if(ok(m))return null;
+  const seen=new Set(m.keys());for(const p of P.filter(p=>!seen.has(p.n)).sort((x,y)=>dist(a,x)-dist(a,y))){if(seen.has(p.n))continue;const m=plan(r,p,P);if(ok(m))return p;for(const n of m.keys())seen.add(n)}return null}
+/* the gold for the whole way */
+const tour=(i,fit,a,l)=>l.reduce((t,p,k)=>t+quote(i,fit,k?l[k-1]:a,p).need,0);
 /* what she's worth. Selling one with all five parts pays for the next, with a bit left over */
 const cost=i=>500+i*250,PROFIT=100,worth=(i,n)=>Math.round(cost(i)*.7)+Math.round((cost(i+1)+PROFIT-Math.round(cost(i)*.7))*n/5);
 /* where her 3D shape isn't quite hers, so nobody learns a wrong detail from it. LICENSES.txt says where the rest came from */
 const SHAPE={mooney:'Her 3D shape started as a later Mooney, the M20M, so small details may be off.',c185:'Her 3D shape started as a Cessna 180, the plane she grew out of.',seneca:'Her 3D shape started as an older Seneca II, so small details may be off.',an124:'Her 3D shape started as an An-225, her bigger sister, so small details may be off.'};
 for(const id of['airtourer','airvan','bonanza','baron','hondajet','cj4','learjet','g650'])SHAPE[id]='Her 3D shape is built from published sizes, so small details may be off.';
-return{L,ALL,IDX,SHAPE,SPACE,UP,SLOTS,STAT,part,loot,stats,bar,dist,way,quote,cost,worth,PROFIT}})();
+return{L,ALL,IDX,SHAPE,SPACE,UP,SLOTS,STAT,part,loot,stats,bar,dist,way,quote,plan,path,tour,boat,cost,worth,PROFIT}})();
 if(typeof module==='object')module.exports=FLEET;
