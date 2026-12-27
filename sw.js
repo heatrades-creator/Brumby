@@ -1,21 +1,21 @@
 /* Makes the app installable and lets it work without internet.
-   Lessons and pictures are saved when the app is installed. Handbook pages are saved by app.js once it's installed, or as they're opened.
+   Lessons and pictures are saved when the app is installed. Handbook pages are saved by app.js once it's installed, or as they're opened, and models.js saves each plane's 3D model as she's earned.
    Run tools/stamp.js when the app changes, or phones will never see it. It raises the number in CORE and writes SUMS. A new version is saved whole, beside the old one,
    and only takes over once every file is there. So a weak signal can't leave a phone with half an update. */
-const CORE='brumby-core-17', BOOK='brumby-book-1', BELL='brumby-bell';
-const FILES=['./','index.html','app.js','art.js','globe.js','drills.js','planes.js','fleet.js','hangar.js','flight.js','radio.js','tower.js','trips.js','radio.json','radio.bin','lessons.json','stories.json','glossary.json','packs.json','world.json','capitals.json','app.webmanifest',
+const CORE='brumby-core-18', BOOK='brumby-book-1', BELL='brumby-bell', PLANE='brumby-plane-1';
+const FILES=['./','index.html','app.js','art.js','globe.js','drills.js','rockets.js','fleet.js','models.js','sides.bin','three.min.js','hangar.js','flight.js','radio.js','tower.js','trips.js','radio.json','radio.bin','lessons.json','stories.json','glossary.json','packs.json','world.json','capitals.json','app.webmanifest',
 'barlow-500.woff','barlow-700.woff','barlow-condensed-700.woff','saira-stencil.woff','icon-192.png','icon-512.png','badge.png',
 ...[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(n=>`pics-${n}.bin`)];
 /* a fingerprint of each file, from tools/stamp.js */
 const SUMS={
-'index.html':'1881449b30','app.js':'182b21f591','art.js':'b0317e4d08','globe.js':'c24a9e7cad','drills.js':'010df16037','planes.js':'e1665d66bb',
-'fleet.js':'16e28c5fac','hangar.js':'238ddf5b6b','flight.js':'5c3adc7e7c','radio.js':'6c31fe074e','tower.js':'7e8834e54e','trips.js':'41675b6fbb',
-'radio.json':'146924caf8','radio.bin':'285e97d30e','lessons.json':'255c8ee2e4','stories.json':'d2ca92006d','glossary.json':'1f0c93c6e4','packs.json':'64814e241e',
-'world.json':'5334652c06','capitals.json':'42af60f56a','app.webmanifest':'f1ce5d35fe','barlow-500.woff':'26b4e413d7','barlow-700.woff':'7dd3b3f155','barlow-condensed-700.woff':'00e8437777',
-'saira-stencil.woff':'0068594ab0','icon-192.png':'4000d37f02','icon-512.png':'3f76c96983','badge.png':'78cc71c759','pics-1.bin':'64563a396a','pics-2.bin':'287e6296c0',
-'pics-3.bin':'3f962b1703','pics-4.bin':'a33cbc1712','pics-5.bin':'e4de1aec70','pics-6.bin':'7d543abde1','pics-7.bin':'bdc3ec841d','pics-8.bin':'66834d928f',
-'pics-9.bin':'7902eb83d4','pics-10.bin':'e36982c22b','pics-11.bin':'571ec7f508','pics-12.bin':'63d3439354','pics-13.bin':'8366cebd44','pics-14.bin':'f3d2929b55',
-'pics-15.bin':'d1b03dbf55','pics-16.bin':'8a77fb41f1','pics-17.bin':'37bb9f7b1b'};
+'index.html':'e0226694f4','app.js':'786c2cf4fc','art.js':'b0317e4d08','globe.js':'c24a9e7cad','drills.js':'010df16037','rockets.js':'e649023bc8',
+'fleet.js':'7741a3ba0c','models.js':'453b4f1125','sides.bin':'e0ffdf070f','three.min.js':'9274bbcec8','hangar.js':'078281b269','flight.js':'d424b24338',
+'radio.js':'6c31fe074e','tower.js':'7e8834e54e','trips.js':'672dde05ff','radio.json':'146924caf8','radio.bin':'285e97d30e','lessons.json':'255c8ee2e4',
+'stories.json':'d2ca92006d','glossary.json':'1f0c93c6e4','packs.json':'64814e241e','world.json':'5334652c06','capitals.json':'42af60f56a','app.webmanifest':'f1ce5d35fe',
+'barlow-500.woff':'26b4e413d7','barlow-700.woff':'7dd3b3f155','barlow-condensed-700.woff':'00e8437777','saira-stencil.woff':'0068594ab0','icon-192.png':'4000d37f02','icon-512.png':'3f76c96983',
+'badge.png':'78cc71c759','pics-1.bin':'64563a396a','pics-2.bin':'287e6296c0','pics-3.bin':'3f962b1703','pics-4.bin':'a33cbc1712','pics-5.bin':'e4de1aec70',
+'pics-6.bin':'7d543abde1','pics-7.bin':'bdc3ec841d','pics-8.bin':'66834d928f','pics-9.bin':'7902eb83d4','pics-10.bin':'e36982c22b','pics-11.bin':'571ec7f508',
+'pics-12.bin':'63d3439354','pics-13.bin':'8366cebd44','pics-14.bin':'f3d2929b55','pics-15.bin':'d1b03dbf55','pics-16.bin':'8a77fb41f1','pics-17.bin':'37bb9f7b1b'};
 const sum=async r=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer()))].slice(0,5).map(b=>b.toString(16).padStart(2,'0')).join('');
 /* fills this version's own cache. GitHub marks every file as new each time it publishes, so go by the fingerprint: a file the phone already has is copied across, and only the rest are downloaded.
    Just after publishing it can also hand out an old copy of a file, and the fingerprint catches that too. What's saved stays saved, so if this stops part way, the next try carries on from there */
@@ -24,7 +24,7 @@ async function fill(){const c=await caches.open(CORE),was=[c];for(const k of awa
     for(let i=0;;i++)try{const r=await fetch(new Request(f,{cache:'no-cache'}));if(r.status!==200)throw Error(`${f}: ${r.status}`);if(await sum(r.clone())!==want)throw Error(f+' is an old copy');return await c.put(f,r)}catch(x){if(i>1)throw x;await new Promise(ok=>setTimeout(ok,i?2400:800))}}));
   const bad=got.find(g=>g.reason);if(bad)throw bad.reason}
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(fill())});
-self.addEventListener('activate',e=>e.waitUntil((async()=>{const l=await caches.keys();for(const k of l)if(k.startsWith('brumby-')&&![CORE,BOOK,BELL].includes(k))await caches.delete(k);await self.clients.claim();
+self.addEventListener('activate',e=>e.waitUntil((async()=>{const l=await caches.keys();for(const k of l)if(k.startsWith('brumby-')&&![CORE,BOOK,BELL,PLANE].includes(k))await caches.delete(k);await self.clients.claim();
   /* versions 1 to 7 could leave a page running with half its files, so open it again with all of them. Don't wait for it here: it's waiting for this to finish */
   if(l.some(k=>/^brumby-core-[1-7]$/.test(k)))for(const w of await self.clients.matchAll({type:'window'}))w.navigate(w.url).catch(()=>{/* it'll be right next time it's opened */})})()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;

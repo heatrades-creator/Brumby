@@ -15,8 +15,57 @@ Character, cargo and interface art
 Drawn for this app. Brumby and Dot are made-up characters.
 
 Aircraft
-The planes and rockets were drawn for this app. Their names belong to their makers, who haven't made, approved or endorsed it.
-Figures are from makers, air forces, NASA and flying magazines, and aren't for flight planning.
+The planes' names belong to their makers, who haven't made, approved or endorsed this app. Figures are from makers, air forces,
+NASA and flying magazines, and aren't for flight planning. The rockets were drawn for this app.
+
+Most of the planes started as models made by FlightGear's volunteers, https://www.flightgear.org/, and shared under the GNU General
+Public License. They were changed for this app on 26 and 27 December 2026: cut down for phones, repainted and given parts. So
+these files are shared under the same licence, with no warranty: everything in planes/ and planes-src/blend/, sides.bin, and the
+scripts in planes-src/ that make them. It's version 2, planes-src/COPYING-2.txt, except for the Cessna 210, which is version 3,
+planes-src/COPYING-3.txt. The changed models, and how to get the originals, are in
+https://github.com/heatrades-creator/Brumby/tree/main/planes-src. The rest of the app is separate from them.
+
+The originals, from FlightGear's FGAddon collection unless it says otherwise:
+  Cessna 152            Adrian Fernandez, Gilberto Agostinho, Wayne Bragg
+  Piper Warrior II      Bea Wolf (D-ECHO), Josh Davidson, Niels Krenz, Sascha Reissner
+  Cessna 172S           the c172p team, https://github.com/c172p-team/c172p
+  Piper Super Cub       Emmanuel Baranger
+  Cessna 185            a Cessna 180 by Emmanuel Baranger, changed to look like the 185
+  DHC-2 Beaver          Syd Adams, Tom Haigh
+  Cessna 210            TheFGFSEagle, dany93, Ysop
+  Mooney                Emmanuel Baranger
+  Cirrus SR22           Emmanuel Baranger
+  Islander              Bea Wolf, Tobias Dammers
+  Piper Seneca V        a Seneca II by Torsten Dreyer
+  DC-3                  Emmanuel Baranger, PAF Team, Buckaroo
+  Cessna Caravan        Bea Wolf
+  DHC-6 Twin Otter      Syd Adams, Christian Thiriot, Bo Lan, Jonathan Schellhase, Tim Dicus and others
+  Pilatus PC-12         Bea Wolf
+  King Air              Emmanuel Baranger
+  Catalina              Gerard Robin and the grtux hangar team
+  P-51 Mustang          Jim Wilson, Jon Berndt, Hal V. Engel, onox
+  Spitfire              Detlef Faber
+  BAe 146               Emmanuel Baranger
+  C-130 Hercules        Emmanuel Baranger, Didier Fabert, Jettoo
+  Super Guppy           Pierre Duval
+  T-38 Talon            David Culp, Erik Hofman, Innis Cunningham, Capt. Slug
+  Concorde              the FlightGear Concorde's authors
+  ER-2                  a U-2S by Cem Aydin, Emmanuel Baranger, Patrizio Melis
+  SR-71                 Gerard Robin and the grtux hangar team
+  An-124                an An-225 by Lee Elliott, changed to look like the An-124
+  Boeing 737            Innis Cunningham, David Culp, Syd Adams
+  Airbus A320           Josh Davidson, Jonathan Redpath, merspieler, Matthew Maring, Thorsten Herrmann, Semir Gebran
+  Boeing 747            Gijs de Rooy, Jonathan Redpath, Ivan Ngeow, and Flightradar24's copy of the shape
+  Airbus A380           Ampere K., I. Cunningham, F. Dalvi, S. Hamilton and others, and Flightradar24's copy of the shape
+  Boeing 787, A350      Flightradar24, from FlightGear models. The landing gear on both is from the 787 by Joshua W, Omega95,
+                        Redneck, Thomas Albrecht and others
+Flightradar24's models are at https://github.com/Flightradar24/fr24-3d-models, also under version 2.
+The Victa Airtourer, GA8 Airvan, Bonanza, Baron, HondaJet, Citation CJ4, Learjet and Gulfstream G650 were built for this app from
+their makers' published sizes, so small details may be off.
+
+3D drawing
+three.min.js is three.js r128, Copyright (c) 2010-2021 Three.js Authors, https://threejs.org/, under the MIT licence, with the same
+wording as the one below.
 
 Radio voices
 Made by a computer for this app. No real person was recorded for it, and Dot, Wattle Creek, Emu Flat and Banksia are made up.

@@ -2,7 +2,7 @@
    Hearts (here: cargo), combo, streak, Leitner review and sound cues are adapted from LearnPlay (MIT, see LICENSES.txt). */
 
 /* the version this code is. It shows on the opening screen, so a screenshot says what's on a phone. tools/stamp.js raises it */
-const VERSION=17;
+const VERSION=18;
 
 /* ---------- half an old version ----------
    Versions 1 to 7 swapped saved files for newer ones, one at a time. A phone that still has one can end up with an old page running this code, and nothing opens.
@@ -145,7 +145,7 @@ const owes=c=>{const f=S.fail[c];return f&&!f.ok?f.q.filter(item):[]}; /* questi
 
 /* ---------- gold, the hangar and daily jobs ---------- */
 const spent=()=>Object.keys(S.own).reduce((a,k)=>a+HANGAR.price(k),0),gold=()=>Math.max(0,total()-spent());
-const eq=()=>{const o={...HANGAR.FREE};for(const k in o){const v=S.eq[k];if(v&&HANGAR.CAT[k][1][v]&&S.own[k+':'+v])o[k]=v}o.plane=SKY.plane;return o}; /* the plane is whichever one you've got to on side trips */
+const eq=()=>{const o={...HANGAR.FREE};for(const k in o){const v=S.eq[k];if(v&&HANGAR.CAT[k][1][v]&&S.own[k+':'+v])o[k]=v}o.plane=SKY.plane;o.fit=SKY.fit;o.n=SKY.name;return o}; /* the plane is whichever one you've got to on side trips */
 const lookOf=e=>({hat:e.hat,shades:HANGAR.SHADES[e.shades].c,jacket:HANGAR.JACKET[e.jacket].c}),dress=()=>ART.wear(lookOf(eq()));
 const JOB={leg:['Fly a leg',1],clean:['Fly a leg without a mistake',1],right:['Get 25 questions right first time',25],combo:['Get 8 right in a row',8],rev:['Finish a review',1],drill:['Finish a hands-on challenge or a radio flight',1],words:['Practise 10 words',1]};
 function jobs(){const d=dk();if(S.job.d!==d)S.job={d,p:{},paid:{}};let h=7;for(const c of d)h=(h*31+c.charCodeAt(0))%9973;return[['leg','clean'][h%2],['right','combo'][(h>>1)%2],['rev','drill','words'][h%3]]}
@@ -288,7 +288,7 @@ ${IN_CLAUDE?'':`<div class="box"><h2>Challenge a mate</h2><p>Answer 10 questions
 <div class="box"><h2>How review works</h2><p>Get a question right and it comes back after 2 days, then 4, 7 and 14. Get it wrong and you'll see it again tomorrow. Extra quizzes are good practice, but a question only moves up when it's due. That's what makes it last.</p></div></div>`}
 
 function vHangar(){const e=eq(),mine=SKY.TABS.some(t=>t[0]===cat),list=mine?{}:HANGAR.CAT[cat][1];
-  const show=(k,v)=>k==='paint'?HANGAR.plane(e.plane,v):k==='decor'?`<svg class="dc" viewBox="${{swag:'20 172 76 30',esky:'88 156 56 46',sock:'306 86 66 60',dog:'240 136 80 64',jukebox:'0 106 58 94',neon:'136 16 118 48',ute:'288 144 96 60'}[v]}" aria-hidden="true">${HANGAR.DECOR[v].s}</svg>`:runner('idle','b',lookOf({...e,[k]:v}));
+  const show=(k,v)=>k==='paint'?MODELS.side(e.plane,v,e.fit):k==='decor'?`<svg class="dc" viewBox="${{swag:'20 172 76 30',esky:'88 156 56 46',sock:'306 86 66 60',dog:'240 136 80 64',jukebox:'0 106 58 94',neon:'136 16 118 48',ute:'288 144 96 60'}[v]}" aria-hidden="true">${HANGAR.DECOR[v].s}</svg>`:runner('idle','b',lookOf({...e,[k]:v}));
 return `<div class="pg"><h1>Hangar</h1>${HANGAR.scene(e,S.own,runner('happy','hb'))}<div class="purse">${ic('gold')}<b>${gold().toLocaleString()}</b><span>gold to spend. Spending never lowers your rank.</span></div>
 <div class="tabs" role="group" aria-label="What to look at">${[...SKY.TABS,...Object.entries(HANGAR.CAT).map(([k,c])=>[k,c[0]])].map(([k,t])=>`<button data-a="cat" data-k="${k}" aria-pressed="${k===cat}">${t}</button>`).join('')}</div>
 ${mine?SKY.hangar(cat):`<div class="shop">${Object.entries(list).map(([v,x])=>{const id=cat+':'+v,own=!x.p||S.own[id],on=cat==='decor'?own:e[cat]===v;return `<button data-a="buy" data-k="${cat}" data-v="${v}" class="${on?'on':''} ${own?'own':''}">${show(cat,v)}<b>${x.n}</b><small>${on?(cat==='decor'?'In the hangar':'In use'):own?'Yours. Tap to use':ic('gold')+x.p.toLocaleString()}</small></button>`}).join('')}</div>
@@ -330,7 +330,7 @@ async function unsquash(c){c=c.trim();if(!c.startsWith('BR1.'))throw Error('code
 /* ---------- lesson player ---------- */
 function start(kind,items,o={}){if(!items.length)return;
   L={kind,q:items.map(x=>x.id?x:prep(x)),n:items.length,done:0,seen:{},miss:[],dec:[],combo:0,mx:0,xp:0,right:0,graded:0,...o};dress();snd('tap');$('#lesson').classList.add('on');fly();step()}
-const fly=()=>{const e=eq(),h=here();Flight.open({c:+(L.c||LX.get(L.id)?.c||h.u?.c||15),plane:e.plane,paint:e.paint,at:L.done/L.n})};
+const fly=()=>{const e=eq(),h=here();Flight.open({c:+(L.c||LX.get(L.id)?.c||h.u?.c||15),plane:e.plane,paint:e.paint,fit:SKY.aloft,at:L.done/L.n})};
 function prep(x){const y={...x};if(x.k==='q'||x.k==='f')y.o=shuf([x.a,...x.w]);if(x.k==='m'){y.lx=shuf(x.m.map((_,i)=>i));y.rx=shuf(x.m.map((_,i)=>i))}if(x.k==='o'){do y.o=shuf(x.n);while(y.o.join()===x.n.join())}if(x.k==='d')y.o=shuf(x.o);
   if(x.k==='h')return{k:'h',g:x.g,i:x.i,p:DRILLS[x.g].p,...DRILLS[x.g].make()};return y}
 let cur=null,pick=null,mt=null;
@@ -435,7 +435,7 @@ const reviewSet=()=>{const d=due();const a=d.length?d:shuf(Object.keys(S.srs).fi
 
 /* ---------- sheets and handbook pages ---------- */
 let popped=0;function sheet(h){popped=Date.now();$('#sheet').innerHTML='<div class="pop">'+h+'</div>';$('#sheet').classList.add('on');$('#sheet button')?.focus({preventScroll:true})}
-const shut=()=>{$('#sheet').classList.remove('on');if(broke){broke=0;try{L?close():draw(true)}catch{location.reload()}}}; /* after an error, go back to somewhere that works */
+const shut=()=>{$('#sheet').classList.remove('on');MODELS.stage();if(broke){broke=0;try{L?close():draw(true)}catch{location.reload()}}}; /* after an error, go back to somewhere that works */
 let pn=16,pz=1;
 function page(n){pn=Math.max(16,Math.min(476,n));const l=labOf(pn),c=l.split('-')[0],me=pn;$('#page').setAttribute('aria-label','Handbook page');$('#page').classList.add('on');
   $('#page').innerHTML=`<div class="pt"><button data-a="pclose" aria-label="Close page">${ic('x')}</button><b>${/\d/.test(c)?'':'Appendix '}${l}: ${CH[c]}</b><button data-a="pzoom" aria-label="Zoom">${ic('zoom')}</button></div><div id="pscr"><p id="pw">Getting ${/\d/.test(c)?'chapter':'appendix'} ${c} (${mb(PK.book[c].reduce((a,b)=>a+b[1],0))})</p><span style="width:${pz*100}%"><img alt="Handbook page ${l}"></span></div><div class="pb"><button class="btn alt" data-a="pprev" ${pn<=16?'disabled':''}>${ic('l')}Back</button><button class="btn" data-a="pnext" ${pn>=476?'disabled':''}>Next${ic('r')}</button></div>`;
@@ -505,7 +505,7 @@ wipe(){const set=S.set,o=before();if(o)o.s.ep=S.ep;if(!put(OLD,{t:now(),s:o?merg
 /* Dot's radio is in tower.js and side trips are in trips.js. pay() is what a finished flight is worth, the same as for anything else here. also() is anything else that changed, so it counts for patches too */
 function pay(xp,job,also){const p0=patches(),r0=rank();also?.();S.mc=Math.max(S.mc,job.combo||0);addXP(xp);const notes=work(job);earnRest(notes);for(const p of patches().filter(p=>!p0.includes(p)))notes.push('New patch: '+p);save();const r=rank();return{notes,up:r>r0?RANK[r][1]:''}}
 const T=TOWER({get S(){return S},get L(){return L},cur(x){cur=x},begin(l){L=l;$('#lesson').classList.add('on');step()},close(){close()},draw(k){draw(k)},$,$$,esc,ic,shuf,plural,sheet,shut:()=>shut(),snd,note,oops,get,put,dk,now,pack,save,stars,COL,pay});Object.assign(A,T.A);
-const SKY=TRIPS({get S(){return S},$,esc,ic,plural,sheet,shut:()=>shut(),snd,note,now,save,total,trip,eq,pay,party,draw(){draw(true)},learn(){tab='learn';draw()},leave(){if(L)close();if($('#page').classList.contains('on'))A.pclose()}});Object.assign(A,SKY.A);
+const SKY=TRIPS({get S(){return S},$,esc,ic,plural,sheet,shut:()=>shut(),snd,note,now,save,total,trip,eq,pay,party,draw(){draw(true)},learn(){tab='learn';draw()},leave(){if(L)close();if($('#page').classList.contains('on'))A.pclose()}});Object.assign(A,SKY.A);MODELS.use(HANGAR.PAINT,note);
 let rep=[];const repText=()=>[($('#rp')?.value||'').trim()||'(nothing typed)','',...rep].join('\n'),backed=()=>put(BK,{d:dk(),n:legs()});
 document.addEventListener('click',safe(e=>{if(e.detail>1&&Date.now()-popped<400&&e.target.closest('#sheet'))return; /* the second half of a double tap mustn't shut what the first half opened */
   const z=e.target.closest('[data-z]');if(z)return tapZone(z);const b=e.target.closest('button');if(e.target.id==='sheet')return shut();if(!b||b.disabled)return;
@@ -540,13 +540,13 @@ async function boot(h){try{const[a,g,pk,st,cp]=await Promise.all(['lessons.json'
   PK=pk;D=a;ST=st;SKY.use(cp);W=g.sort((x,y)=>x.t.localeCompare(y.t,'en',{sensitivity:'base'}));for(const l of D){let u=uOf(l.c);if(!u)U.push(u={c:l.c,u:l.u,d:l.d,us:l.us,l:[]});u.l.push(l);LX.set(l.id,l);for(const x of l.x)if(x.k!=='t'){IX.set(x.i,x);IXC.set(x.i,l.c);IXL.set(x.i,l.id)}}
   if(!before())put(OLD);if(canSW){O.core=navigator.serviceWorker.controller?1:O.core;await version();await Promise.race([offScan(),new Promise(r=>setTimeout(r,500))])}
   if(h?.tab)tab=h.tab;draw();if(h?.L){L=h.L;L.lock=0;$('#lesson').classList.add('on');fly();if(L.kind==='exam')tick();L.over?finishBack():step()}else hello();
-  offScan().then(offAuto);connect();jot()}
+  offScan().then(offAuto);connect();jot();SKY.stock()}
   catch(e){MEND();if(U.length)return oops(e);note(e);console.error(e);$('#view').innerHTML='<div class="pg"><h1>Couldn\'t load the lessons</h1><p>Check your connection, then try again.</p><button class="btn" id="again">Try again</button><small class="ver">'+verLine()+'</small></div>';$('#again').onclick=()=>boot()}}
 const finishBack=()=>close();
 /* installing, offline use and the phone's back button: only on its own site */
 const canSW=!IN_CLAUDE&&'serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost');
 if(canSW){let had=!!navigator.serviceWorker.controller;coreOn(); /* the very first one to take over isn't an update */
-  addEventListener('online',()=>{offAuto();look()});addEventListener('pointerdown',()=>{touched=now()},{capture:true,passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden){offAuto();look()}});setInterval(look,18e5);
+  addEventListener('online',()=>{offAuto();look();if(U.length)SKY.stock()});addEventListener('pointerdown',()=>{touched=now()},{capture:true,passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden){offAuto();look()}});setInterval(look,18e5);
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)landed();had=true})}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e;if(!L&&D.length&&tab==='learn')draw(true)});
 addEventListener('appinstalled',()=>{askInstall=null;A.noask();offSave();sheet('<h2>Installing</h2><p>Brumby\'s Run will show up with your other apps. That can take a minute. Open it from there.</p><button class="btn" data-a="shut">Got it</button>')});

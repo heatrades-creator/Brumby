@@ -1,8 +1,7 @@
 /* Everything you can buy with gold: paint, outfits for Brumby and things for the hangar. Looks only. Nothing here changes a question or a score. */
 const HANGAR=(()=>{
-const PLANE=PLANES; /* planes.js draws them, and fleet.js says what they are. You earn those on side trips */
 const PAINT={
-classic:{n:'Bush classic',p:0,a:'#fdf1e0',b:'#e0562f'},wattle:{n:'Wattle',p:150,a:'#ffc25a',b:'#2f6b4a'},reef:{n:'Reef',p:150,a:'#5fd0d8',b:'#174f8a'},gum:{n:'Gum leaf',p:250,a:'#a9cf9c',b:'#1f7a70'},galah:{n:'Galah',p:400,a:'#f08ba6',b:'#8c8798'},
+classic:{n:'Her own colours',p:0,a:'#fdf1e0',b:'#e0562f'},wattle:{n:'Wattle',p:150,a:'#ffc25a',b:'#2f6b4a'},reef:{n:'Reef',p:150,a:'#5fd0d8',b:'#174f8a'},gum:{n:'Gum leaf',p:250,a:'#a9cf9c',b:'#1f7a70'},galah:{n:'Galah',p:400,a:'#f08ba6',b:'#8c8798'},
 dusk:{n:'Outback dusk',p:600,a:'#e0562f',b:'#5b2147'},midnight:{n:'Night freight',p:800,a:'#3b4a86',b:'#ffc25a'},opal:{n:'Black opal',p:1500,a:'#2b2f4a',b:'#38e0c8'}};
 const HAT={none:{n:'Just the mullet',p:0},cap:{n:'Trucker cap',p:200},beanie:{n:'Beanie',p:300},akubra:{n:'Bush hat',p:600},flyer:{n:'Leather helmet',p:900},crown:{n:'Birdsville crown',p:3000}};
 const SHADES={sunset:{n:'Sunset',p:0,c:['#2b1b4a','#c2452d','#ffc25a','#3a1716']},ice:{n:'Glacier',p:200,c:['#12305a','#4aa8d8','#dff6ff','#123a5a']},gum:{n:'Gum',p:200,c:['#0f3a2c','#2f9a68','#d9f5a8','#0f3a2c']},galah:{n:'Galah',p:350,c:['#5a1a3a','#e85a8a','#ffd7e2','#4a1430']},gold:{n:'Gold rush',p:1200,c:['#8a5a10','#f0b33c','#fff3c8','#9a6a1a']}};
@@ -20,22 +19,14 @@ const CAT={paint:['Paint',PAINT],hat:['Hats',HAT],shades:['Sunnies',SHADES],jack
 const FREE={paint:'classic',hat:'none',shades:'sunset',jacket:'teal'};
 const col=(k,pt)=>({a:PAINT[pt].a,b:PAINT[pt].b,g:'#7fc4e8',k:'#231a2e',m:'#9aa3b5',w:'rgba(27,14,41,.28)'})[k];
 const open=d=>!/z/i.test(d); /* struts and legs are lines, everything else is filled */
-const props=id=>{const q=PLANE[id].prop;return!q?[]:q[0].length?q:[q]};
-const planeIn=(id,pt)=>PLANE[id].s.map(([k,d])=>open(d)?`<path d="${d}" stroke="${col(k,pt)}" stroke-width="2.500" fill="none"/>`:`<path d="${d}" fill="${col(k,pt)}"/>`).join('')+props(id).map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="2.200" ry="${r}" fill="#231a2e"/><circle cx="${x}" cy="${y}" r="${Math.min(3,r/5)}" fill="${PAINT[pt].b}"/>`).join('');
-const plane=(id,pt='classic')=>`<svg class="pl" viewBox="-7 -5 154 67" aria-hidden="true">${planeIn(id,pt)}</svg>`;
-/* the same drawing for the canvas in flight.js */
-const cache={};
-function paint(cx,id,pt,spin){for(const[k,d]of PLANE[id].s){const p=cache[d]??=new Path2D(d);if(open(d)){cx.strokeStyle=col(k,pt);cx.lineWidth=2.5;cx.stroke(p)}else{cx.fillStyle=col(k,pt);cx.fill(p)}}
-  for(const[x,y,r]of props(id)){cx.fillStyle=spin==null?'#231a2e':'rgba(253,241,224,.38)';cx.beginPath();cx.ellipse(x,y,spin==null?2.2:4,r,0,0,7);cx.fill();if(spin!=null){cx.fillStyle='rgba(35,26,46,.75)';cx.beginPath();cx.ellipse(x,y,1.6,Math.abs(Math.cos(spin))*r+1,0,0,7);cx.fill()}
-  cx.fillStyle=PAINT[pt].b;cx.beginPath();cx.arc(x,y,Math.min(3,r/5),0,7);cx.fill()}}
+const rocket=id=>`<svg class="pl" viewBox="-7 -5 154 67" aria-hidden="true">${ROCKETS[id].s.map(([k,d])=>open(d)?`<path d="${d}" stroke="${col(k,'classic')}" stroke-width="2.500" fill="none"/>`:`<path d="${d}" fill="${col(k,'classic')}"/>`).join('')}</svg>`;
 /* selling up leaves a bit over, so a new plane counts as gold back. The made-up planes the hangar sold at first have no price any more, which hands their gold back too. WAS is what each one cost */
 const WAS={taildragger:400,floaty:800,biplane:1200,duster:1800,twin:2500,warbird:3500,jet:5000};
 const price=k=>{const[c,i]=k.split(':');return c==='air'?-FLEET.PROFIT:CAT[c]?.[1][i]?.p??0};
-function scene(eq,own,brumby){let s='<defs><linearGradient id="hs" x2="0" y2="1"><stop stop-color="#5b2147"/><stop offset=".7" stop-color="#e0562f"/><stop offset="1" stop-color="#ffc25a"/></linearGradient></defs><path d="M0 0h390v220H0z" fill="#2f2040"/>';
+/* the hangar, with your plane in it. She's in front of the big things, and the small ones sit in front of her */
+function scene(eq,own,brumby){const has=(...l)=>l.map(k=>own['decor:'+k]?DECOR[k].s:'').join('');let s='<defs><linearGradient id="hs" x2="0" y2="1"><stop stop-color="#5b2147"/><stop offset=".7" stop-color="#e0562f"/><stop offset="1" stop-color="#ffc25a"/></linearGradient><linearGradient id="hf" x2="0" y2="1"><stop stop-color="#5a4668"/><stop offset="1" stop-color="#3b2c48"/></linearGradient></defs><path d="M0 0h390v262H0z" fill="#2f2040"/>';
   for(let x=0;x<390;x+=13)s+=`<path d="M${x} 0v180" stroke="#382749" stroke-width="5"/>`;
-  s+='<path d="M62 180V66h266v114z" fill="url(#hs)"/><circle cx="270" cy="146" r="22" fill="#ffd98a"/><path d="M62 164q60-14 130-6t136-4v26H62z" fill="#4a1f33"/><path d="M62 66h266M62 66v114M328 66v114" stroke="#1b0e29" stroke-width="6" fill="none"/><path d="M0 180h390v40H0z" fill="#4b3a58"/><path d="M0 180h390" stroke="#5f4b6e" stroke-width="3"/>';
-  for(const k of['neon','jukebox','sock','ute'])if(own['decor:'+k])s+=DECOR[k].s;
-  s+=`<ellipse cx="196" cy="200" rx="96" ry="9" fill="#1b0e29" opacity=".45"/><g transform="translate(96 108) scale(1.44)">${planeIn(eq.plane,eq.paint)}</g>`;
-  for(const k of['swag','esky','dog'])if(own['decor:'+k])s+=DECOR[k].s;
-  return `<div class="hgr"><svg viewBox="0 0 390 220" role="img" aria-label="Your hangar">${s}</svg>${brumby}</div>`}
-return{WAS,PAINT,HAT,SHADES,JACKET,DECOR,CAT,FREE,plane,paint,price,scene}})();
+  s+='<path d="M62 180V66h266v114z" fill="url(#hs)"/><circle cx="270" cy="146" r="22" fill="#ffd98a"/><path d="M62 164q60-14 130-6t136-4v26H62z" fill="#4a1f33"/><path d="M62 66h266M62 66v114M328 66v114" stroke="#1b0e29" stroke-width="6" fill="none"/><path d="M0 180h390v82H0z" fill="url(#hf)"/><path d="M0 180h390" stroke="#6d5780" stroke-width="3"/><path d="M62 183h266l46 79H16z" fill="#ffb765" opacity=".09"/>';
+  const box=x=>`<svg viewBox="0 0 390 262" aria-hidden="true">${x}</svg>`;
+  return `<div class="hgr" id="hgr">${box(s+has('neon','jukebox','sock','ute'))}${MODELS.place(eq.plane,eq.paint,eq.fit,eq.n)}${box(`<g transform="translate(0 56)">${has('swag','esky','dog')}</g>`)}${brumby}</div>`}
+return{WAS,PAINT,HAT,SHADES,JACKET,DECOR,CAT,FREE,rocket,price,scene}})();

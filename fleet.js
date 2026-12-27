@@ -67,10 +67,25 @@ const STAT={v:['Speed','kt'],r:['Range','NM'],l:['Load','kg'],c:['Ceiling','ft']
 const PART={
 e:{p:['Engine','Bigger engine','More power to push against the drag.'],t:['Engine','Stronger turbine','More power to push against the drag.'],j:['Engines','Bigger fans','A big fan moves more air for the same fuel.'],s:['Engines','Hotter engines','More thrust to push against the drag.']},
 p:{p:['Propeller','New propeller','Better blades turn more of the engine\'s power into pull.'],t:['Propeller','Five-blade propeller','More blades use the power without the tips going too fast.'],j:['Winglets','Winglets','They stop some of the air spilling around the wingtips, so there\'s less drag.'],s:['Skin','Smoother skin','At this speed, every rough edge is drag.']},
-t:{p:['Tanks','Long-range tanks','More fuel, so fewer stops.'],t:['Tanks','Long-range tanks','More fuel, so fewer stops.'],j:['Tanks','Extra tanks','More fuel, so fewer stops.'],s:['Tanks','Extra tanks','More fuel, so fewer stops.']},
+t:{p:['Tanks','Long-range tanks','More fuel, so fewer stops.'],t:['Tanks','Long-range tanks','More fuel, so fewer stops.'],j:['Tanks','Extra tanks','More fuel, so fewer stops. They\'re inside her, so tap to see them.'],s:['Tanks','Extra tanks','More fuel, so fewer stops. They\'re inside her, so tap to see them.']},
 c:{p:['Turbo','Turbocharger','It squeezes thin air thick again, so the engine keeps its power up high.'],x:['Cooler','Intercooler','It cools the air after the turbo. Cool air is thicker, so the engine breathes better.'],t:['Wing','Lighter wing','Less weight to hold up, so she can climb higher.'],j:['Wing','Lighter wing','Less weight to hold up, so she can climb higher.'],s:['Wing','Lighter wing','Less weight to hold up, so she can climb higher.']},
-h:{p:['Hold','Stronger floor','She can take more weight without bending anything.'],t:['Hold','Big cargo door','Bigger things fit, and they go in faster.'],j:['Hold','Big cargo door','Bigger things fit, and they go in faster.'],s:['Hold','Payload bay','Room for the gear she was built to carry.']}};
-const part=(i,s)=>{const k=ALL[i].k,p=PART[s][k]||PART[s].p;return{s,short:p[0],n:p[1],d:p[2],up:UP[s]}};
+h:{p:['Hold','Cargo pod','It hangs under her belly, so there\'s room for more and the weight stays low.'],t:['Hold','Big cargo door','Bigger things fit, and they go in faster.'],j:['Hold','Big cargo door','Bigger things fit, and they go in faster.'],s:['Hold','Payload bay','Room for the gear she was built to carry.']}};
+/* some planes have a part of their own, because of how the real one's built or what really was bolted on. The first word in each is the letter of the part */
+const OWN={};for(const[l,s,...p]of[
+['c152 c172 cub c185 beaver airvan c210 islander caravan otter','h','Pod','Cargo pod','It hangs under her belly, so there\'s room for more and the weight stays low.'],
+['airtourer warrior bonanza mooney sr22 seneca baron mustang','h','Legs','Stronger legs','Tougher legs and bigger tyres, so she can take off heavier.'],
+['spitfire','h','Kegs','Beer kegs','In 1944, Spitfires really did carry beer to Normandy like this.'],
+['dc3 catalina','h','Hold','Big cargo door','Bigger things fit, and they go in faster.'],
+['c130','h','Ramp','Wider ramp','Bigger things fit, and they drive straight in.'],
+['guppy an124','h','Nose','Quicker nose','It opens right up, so whatever she\'s carrying goes straight in.'],
+['t38','h','Pod','Travel pod','It hangs under her belly. There\'s nowhere else to put a bag.'],
+['er2','h','Pods','Super pods','They sit under the wings, with room for more instruments.'],
+['sr71','h','Pod','Pod on her back','NASA really did fly a rocket engine test up there, in the 1990s.'],
+['dc3','t','Tanks','Long-range tanks','More fuel, so fewer stops. They\'re inside her, so tap to see them.'],
+['a320 b737 a350 b747 a380 g650 hondajet','p','Winglets','Taller winglets','They stop some of the air spilling around the wingtips, so there\'s less drag.'],
+['pc12','p','Propeller','Seven-blade propeller','More blades use the power without the tips going too fast.'],
+['c130','p','Propeller','Eight-blade propeller','More blades use the power without the tips going too fast.']])for(const i of l.split(' '))OWN[i+s]=p;
+const part=(i,s)=>{const k=ALL[i].k,p=OWN[ALL[i].id+s]||PART[s][k]||PART[s].p;return{s,short:p[0],n:p[1],d:p[2],up:UP[s]}};
 /* which part a city has. It depends on the plane as well, so a city's worth a second visit */
 function loot(city,i){let h=2166136261;for(const c of city+ALL[i].id)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;h^=h>>>13;h=Math.imul(h,1540483477)>>>0;return SLOTS[((h^h>>>15)>>>0)%5]}
 /* the figures with some parts fitted. One that no part touches stays exactly the real one */
@@ -90,5 +105,8 @@ function quote(i,fit,a,b){const s=stats(i,fit),p=ALL[i],d=dist(a,b),stops=Math.m
   const prep=35+p.g*8,air=d*(1+rough)/(s.v/4+15),pay=(8+d/150)*(1+.35*Math.log10(p.l/250))*s.l/p.l;return{d,stops,need:Math.round(prep+air+stops*5),pay:Math.round(pay)}}
 /* what she's worth. Selling one with all five parts pays for the next, with a bit left over */
 const cost=i=>500+i*250,PROFIT=100,worth=(i,n)=>Math.round(cost(i)*.7)+Math.round((cost(i+1)+PROFIT-Math.round(cost(i)*.7))*n/5);
-return{L,ALL,IDX,SPACE,UP,SLOTS,STAT,part,loot,stats,bar,dist,way,quote,cost,worth,PROFIT}})();
+/* where her 3D shape isn't quite hers, so nobody learns a wrong detail from it. LICENSES.txt says where the rest came from */
+const SHAPE={mooney:'Her 3D shape started as a later Mooney, the M20M, so small details may be off.',c185:'Her 3D shape started as a Cessna 180, the plane she grew out of.',seneca:'Her 3D shape started as an older Seneca II, so small details may be off.',an124:'Her 3D shape started as an An-225, her bigger sister, so small details may be off.'};
+for(const id of['airtourer','airvan','bonanza','baron','hondajet','cj4','learjet','g650'])SHAPE[id]='Her 3D shape is built from published sizes, so small details may be off.';
+return{L,ALL,IDX,SHAPE,SPACE,UP,SLOTS,STAT,part,loot,stats,bar,dist,way,quote,cost,worth,PROFIT}})();
 if(typeof module==='object')module.exports=FLEET;

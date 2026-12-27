@@ -13,11 +13,11 @@ Learn pilot theory by flying valuable cargo around the globe with Brumby, a bush
 - **Review.** Questions come back after 2, 4, 7 and 14 days. They only move up when they're due, so mastering one takes about two weeks.
 - **The globe.** Spin it and find every capital city, 202 of them in 197 countries. Tap **Explore**, zoom in to see more names, and tap a city to see its country and something worth knowing about it.
 - **Side trips.** Pick a capital and your lessons fly you there. You see the part waiting for your plane before you go, and you can search for the one you want.
-- **Real planes.** Start in a Cessna 152. Fit five parts, sell her, buy the next one, and work your way through 41 real aircraft to the SR-71.
+- **Real planes.** Start in a Cessna 152. Fit five parts, sell her, buy the next one, and work your way through 41 real aircraft to the SR-71. Each one looks like the real thing, in 3D.
 - **Hands-on.** Read an altimeter, load the plane, crack a METAR, fly the circuit and more, with new numbers every time.
 - **On the radio.** Dot runs the tower at Wattle Creek. She talks, you answer out loud, by tapping or by typing, and she tells you exactly what you missed.
 - **Practice exam.** 20 or 50 questions against the clock, with results by topic.
-- **The hangar.** See your plane, the road ahead and your passport. Spend your gold on paint, outfits and things for the hangar, which are all for looks.
+- **The hangar.** Turn your plane around in 3D, tap a part to see it on her, and look over the road ahead and your passport. Spend your gold on paint, outfits and things for the hangar, which are all for looks.
 
 Gold you've earned sets your rank, and spending it never lowers your rank.
 
@@ -33,7 +33,7 @@ They start once you've flown your first leg. Tap **Pick a side trip** on **Learn
 
 There are 41 planes in 10 chapters, from trainers and bush planes to airliners and NASA's hangar. Each has its real figures, something she's good at, something she isn't, and a fact worth knowing. The rockets at the end of the road are there to look at, but you can't fly them yet.
 
-The figures come from makers, air forces and flying magazines, which don't always agree. How much a part adds is made up for the game. Nothing here is for real flight planning.
+The figures come from makers, air forces and flying magazines, which don't always agree. How much a part adds is made up for the game, and so are most of the parts themselves. A few planes' shapes come from a close relative or from published sizes, and the app says which. Nothing here is for real flight planning.
 
 ## On the radio
 
@@ -53,7 +53,7 @@ The calls follow CASA's Visual Flight Rules Guide, with the page number under ea
 2. Wait a few minutes, then open `https://heatrades-creator.github.io/Brumby/` in Chrome on your phone.
 3. Tap **Install app** on the first screen. If it isn't there, tap the three dots, scroll down and tap **Install and create shortcut** (or **Add to Home screen**), then **Install**. On an iPhone, use Safari: **Share**, then **Add to Home Screen**.
 
-Once installed, the app saves every lesson and handbook page by itself on Wi-Fi (about 44 MB). The home screen says **Ready for flight mode** when it's done.
+Once installed, the app saves every lesson and handbook page by itself on Wi-Fi (about 46 MB). The home screen says **Ready for flight mode** when it's done. Your plane's 3D model comes down too, up to half a megabyte each, and so does the next one's once you've nearly fitted out the one you have. Until then you see her side on.
 
 The top right of the opening screen says which version you have. While a newer one's downloading it says so, and it switches by itself when it's ready, or asks first if you're in the middle of something. If the connection drops, it says that too, and carries on from where it stopped. **Me** has a button to check for a newer one.
 
@@ -90,7 +90,9 @@ The handbook is American. The units on history, weather services, airports and a
 | `radio.bin`, `radio.json` | Everything said on the radio, recorded, and where each line starts |
 | `trips.js` | Side trips: the big globe, search, landing, selling up and the passport |
 | `fleet.js` | The real planes, what each part does, and the sums for a trip |
-| `planes.js` | The drawings of the planes |
+| `models.js`, `three.min.js` | Draws the planes, side on and in 3D |
+| `sides.bin`, `planes/` | Every plane side on, and a 3D model of each with her parts |
+| `rockets.js` | The drawings of the rockets |
 | `hangar.js` | Paint, outfits, things for the hangar and prices |
 | `art.js` | Brumby, Dot, the cargo and the icons |
 | `globe.js`, `world.json`, `capitals.json` | The spinning globe, its map and the capital cities |
@@ -99,6 +101,7 @@ The handbook is American. The units on history, weather services, airports and a
 | `glossary.json` | Glossary terms |
 | `book-*.bin`, `pics-*.bin`, `packs.json` | Handbook pages and diagrams, one file per chapter |
 | `sw.js`, `app.webmanifest`, `icon-*.png`, `badge.png` | Installing, offline use, updates and reminders |
+| `planes-src/` | Makes the plane models. The app doesn't use it |
 | `reference/` | The FAA handbook and CASA's guide, for checking facts. The app doesn't use them |
 | `tools/check.js` | Checks the questions, saved progress, offline files, fonts and version number |
 | `tools/play.js` | Plays the game in a real browser at two phone sizes |
@@ -116,4 +119,4 @@ GitHub runs the checks after every push too. A red cross beside a change means s
 
 ## Credits
 
-See [LICENSES.txt](LICENSES.txt). Game rules adapted from [LearnPlay](https://github.com/fxrg/LearnPlay) (MIT).
+See [LICENSES.txt](LICENSES.txt). Most of the planes are changed from models by [FlightGear](https://www.flightgear.org/)'s volunteers and shared under the GPL, like the originals. Game rules adapted from [LearnPlay](https://github.com/fxrg/LearnPlay) (MIT).

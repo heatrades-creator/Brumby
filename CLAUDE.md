@@ -46,7 +46,7 @@ Check facts in these before writing or changing a question. Don't rely on memory
 - Search the text for one or two words, then open that page of the PDF. Both books are far too long to read whole.
 - To open the CASA PDF, add the `heatrades-creator/Brumby---reference` repository to the chat first (three hyphens). The text is usually enough.
 - Never put the CASA PDF or its pictures in this repository. It's public, and CASA only licenses the words.
-- The app doesn't load this folder, so keep it out of `FILES` in `sw.js`.
+- The app doesn't load this folder or `planes-src`, so keep them out of `FILES` in `sw.js`.
 
 ## Writing questions
 
@@ -93,14 +93,18 @@ Check facts in these before writing or changing a question. Don't rely on memory
 
 ## Side trips and planes
 
-`fleet.js` has the planes and the sums, `planes.js` the drawings and `trips.js` the screens.
+`fleet.js` has the planes and the sums, `models.js` draws them and `trips.js` has the screens. `rockets.js` has the drawings of the rockets.
 
 - **Never rename a plane's id or a part's letter.** They're saved as `air:id` and `fit:id.letter`. You can add planes anywhere in the list, but the furthest one someone owns is the one they fly.
 - **Real planes, real figures.** Look up every figure, good point, bad point and fact before adding or changing one, and never guess. The top of `fleet.js` says what each number means. Say plainly in the app what's made up, which is what the parts add.
 - **Loot shows before you go.** People choose a trip for its part, so what a city has must never change by chance. It comes from the city's name and the plane's id.
 - **Gold is counted, never spent,** to fly. A plane takes about 5 trips and 5 or 6 legs of lessons to fit out. `check.js` fits out all of them and says if one's too quick or too slow.
 - **Landing teaches.** The globe never shows a name before they've found the city, a wrong go says which way to go, and nobody's ever stuck.
-- **A new plane needs a drawing** in `planes.js`, with the same id. Look at it in the hangar at both sizes.
+- **They have to look like the real plane.** People learn from them, so check photos for the wing, tail, engines, wheels and number of blades. If a shape isn't quite hers, `SHAPE` in `fleet.js` says so in the app.
+- **A new plane needs a model,** with the same id. `planes-src/README.md` says how. It makes `planes/ID.bin` and her side view in `sides.bin`. The two go together, so never change one by hand. Look at her in the hangar at both sizes.
+- **Credit every model** in `LICENSES.txt`, and only use ones whose licence allows it. Most are GPL, so anything made from them is too. Never copy one into the rest of the app.
+- **Keep `planes/` out of `FILES`.** All 41 are 12 MB, so a phone only fetches the ones it's earned, and `models.js` keeps them in the `brumby-plane-1` cache. Never delete that cache in an update.
+- **The side view always works.** It's in the app from the start, and 3D goes on top once it's ready. If 3D can't start or a model doesn't download, she's still there side on and it says why. `three.min.js` only loads when 3D is about to show.
 - Rockets are in `SPACE`. They're only to look at for now, and say so.
 
 ## Style

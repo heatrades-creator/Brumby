@@ -1,2 +1,7 @@
 node_modules/
 shots/
+planes-src/get/
+planes-src/work/
+planes-src/out/
+planes-src/tmp/
+__pycache__/
