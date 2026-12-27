@@ -85,7 +85,7 @@ if ID=='b737':
     im=Image.new('RGB',(64,64))
     for y in range(64):
         for x in range(64):u,v=x//8,y//8;up=((u-v)%4)<2;t=(x%8 if up else y%8)/7;k=int((46 if up else 30)+16*math.sin(t*math.pi));im.putpixel((x,y),(k,k+2,k+7))
-    im.save(S+'tx/carbon.png');carbon=mat('carbon','#ffffff',.3,0,1,1,S+'tx/carbon.png')
+    im.save(S+'tx/carbon.png');carbon=mat('carbon','#ffffff',.7,0,0,1,S+'tx/carbon.png');carbon.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=.12 # satin, or it only shows the sky
     for w in wing:
         c=w.copy();c.data=w.data.copy();SC.collection.objects.link(c);recolour([c],carbon);tag([c],'c')
         for l in c.data.loops:q=c.data.vertices[l.vertex_index].co;c.data.uv_layers[0].data[l.index].uv=(q.x*1.6,q.y*1.6)

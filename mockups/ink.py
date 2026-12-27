@@ -90,7 +90,7 @@ for look in LOOKS:
         im=get(s);base=base or im;save(im,f'{look}-{s}',80)
     for s in SETS[1]:patch(base,get(s),f'{look}-{s}')
     if ID=='b737': # the tanks inside show through
-        if look=='photo':x=Image.open(f'{S}out/b737_photo_x.png').convert('RGBA').crop(crop);a=np.asarray(x).astype(np.float32);al=a[...,3]/255*.72
+        if look=='photo':x=Image.open(f'{S}out/b737_photo_x.png').convert('RGBA').crop(crop);a=np.asarray(x).astype(np.float32);al=a[...,3]/255*.8;a[...,:3]=np.clip(rgb('#ff9a1f')*255*(.62+.5*lum(a[...,:3])[...,None]/255),0,255)
         else:q=parts(cam,'x');x=small(q['a']);al=np.asarray(x).astype(np.float32)/255*.62;a=np.zeros((*al.shape,4),np.float32);a[...,:3]=rgb('#ffb648' if look!='plan' else '#ffcf7a')*255
         e=np.clip(N.gaussian_gradient_magnitude(al,1.1)*3.2,0,1);A=np.clip(al+e*.5,0,1);a[...,:3]=a[...,:3]*(1-e[...,None])+255*np.array([1,.93,.75])*e[...,None];ys,xs=np.where(A>.02);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1;Image.fromarray(np.dstack([a[...,:3],A*255]).astype('uint8')[y0:y1,x0:x1],'RGBA').save(f'{O}{ID}-{look}-t.webp',quality=82);H,W=A.shape;meta[look+'-t']=[round(v,5) for v in(x0/W,y0/H,(x1-x0)/W,(y1-y0)/H)]
     meta[look]=list(base.size);cur=json.load(open(O+ID+".json")) if os.path.exists(O+ID+".json") else {};cur.update(meta);json.dump(cur,open(O+ID+".json","w"));print(ID,look,base.size)

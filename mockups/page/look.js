@@ -2,8 +2,8 @@
 const LOOKS=[
  ['model','3D model','Drag to spin her','A real 3D model, live on the phone. You can walk right around her, and each part flies in and bolts on where you can see it.',
   ['You can see her from any side, which is the best way to learn a shape','One file covers every part and every paint job','New parts and paint are cheap to add later'],['All 41 planes would be about 11 MB, and the whole app is 4 MB now. I\'d have each plane download when it\'s earned, not all at once','Old phones will work harder and get warmer']],
- ['photo','Photo',0,'The same model, photographed in late sun on a red dirt strip. It\'s the closest to standing beside her.',
-  ['The most real, with proper shadows and shine','Feels like a reward when you unlock one'],['One angle only','Every mix of parts and paint needs its own picture, so paint jobs would have to be cut back','Goes a bit muddy when it\'s small']],
+ ['photo','Photo',0,'A computer-made photo of the same model, in late sun on a red dirt strip. It\'s the closest to standing beside her.',
+  ['The most real, with proper shadows and shine','Feels like a reward when you unlock one'],['One angle only','Every mix of parts and paint needs its own picture, so paint jobs would have to be cut back. All 41 planes would be about 11 MB in one colour','Goes a bit muddy when it\'s small']],
  ['plate','Side view','','Drawn side-on with inked edges, like a page from an aircraft recognition book.',
   ['The clearest shape, and the way pilots learn to tell planes apart','Still easy to read when it\'s small','Quick on any phone, however old'],['You only ever see one side','Every part is another picture, and so is every paint colour. All 41 planes would be about 9 MB in one colour','From the side, the Cessna\'s wingtip tanks look like they\'re on her roof']],
  ['poster','Travel poster','','Flat colour and a big outback sun, like an old airline poster.',
