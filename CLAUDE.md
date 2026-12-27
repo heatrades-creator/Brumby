@@ -82,10 +82,11 @@ Check facts in these before writing or changing a question. Don't rely on memory
 
 ## The capitals
 
-`capitals.json` has one capital per line: city, country, latitude, longitude and sometimes a note. The names people look for first are at the top, and win when two won't both fit.
+`capitals.json` has one capital per line: city, country, latitude, longitude and a note. The names people look for first are at the top, and win when two won't both fit.
 
 - **Never rename a city** once it's live. Passport stamps are saved under its name. `check.js` says if one's gone.
 - It covers the 193 countries in the UN, with Kosovo, Palestine, Taiwan and Vatican City. A country with more than one capital has them all, each with a note saying why.
+- **Every city has a note,** one or two short lines worth knowing. Something about flying is best. Look up every fact, and pick ones that won't go out of date. Keep it to 85 letters, so it fits on two lines on most phones. If a country has more than one capital, or the capital is odd in some way, that's what the note is for.
 - **Capitals change, so look them up** before editing. Indonesia's stays Jakarta until its president signs the decree for Nusantara.
 - Where a capital's disputed, the note says so plainly and doesn't take a side.
 - Every name has to show once you zoom right in on it. `play.js` tries all of them.

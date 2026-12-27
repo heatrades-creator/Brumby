@@ -2,16 +2,16 @@
    Lessons and pictures are saved when the app is installed. Handbook pages are saved by app.js once it's installed, or as they're opened.
    Run tools/stamp.js when the app changes, or phones will never see it. It raises the number in CORE and writes SUMS. A new version is saved whole, beside the old one,
    and only takes over once every file is there. So a weak signal can't leave a phone with half an update. */
-const CORE='brumby-core-16', BOOK='brumby-book-1', BELL='brumby-bell';
+const CORE='brumby-core-17', BOOK='brumby-book-1', BELL='brumby-bell';
 const FILES=['./','index.html','app.js','art.js','globe.js','drills.js','planes.js','fleet.js','hangar.js','flight.js','radio.js','tower.js','trips.js','radio.json','radio.bin','lessons.json','stories.json','glossary.json','packs.json','world.json','capitals.json','app.webmanifest',
 'barlow-500.woff','barlow-700.woff','barlow-condensed-700.woff','saira-stencil.woff','icon-192.png','icon-512.png','badge.png',
 ...[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(n=>`pics-${n}.bin`)];
 /* a fingerprint of each file, from tools/stamp.js */
 const SUMS={
-'index.html':'1881449b30','app.js':'9b7815243f','art.js':'b0317e4d08','globe.js':'c24a9e7cad','drills.js':'010df16037','planes.js':'e1665d66bb',
+'index.html':'1881449b30','app.js':'182b21f591','art.js':'b0317e4d08','globe.js':'c24a9e7cad','drills.js':'010df16037','planes.js':'e1665d66bb',
 'fleet.js':'16e28c5fac','hangar.js':'238ddf5b6b','flight.js':'5c3adc7e7c','radio.js':'6c31fe074e','tower.js':'7e8834e54e','trips.js':'41675b6fbb',
 'radio.json':'146924caf8','radio.bin':'285e97d30e','lessons.json':'255c8ee2e4','stories.json':'d2ca92006d','glossary.json':'1f0c93c6e4','packs.json':'64814e241e',
-'world.json':'5334652c06','capitals.json':'95ab6a0765','app.webmanifest':'f1ce5d35fe','barlow-500.woff':'26b4e413d7','barlow-700.woff':'7dd3b3f155','barlow-condensed-700.woff':'00e8437777',
+'world.json':'5334652c06','capitals.json':'42af60f56a','app.webmanifest':'f1ce5d35fe','barlow-500.woff':'26b4e413d7','barlow-700.woff':'7dd3b3f155','barlow-condensed-700.woff':'00e8437777',
 'saira-stencil.woff':'0068594ab0','icon-192.png':'4000d37f02','icon-512.png':'3f76c96983','badge.png':'78cc71c759','pics-1.bin':'64563a396a','pics-2.bin':'287e6296c0',
 'pics-3.bin':'3f962b1703','pics-4.bin':'a33cbc1712','pics-5.bin':'e4de1aec70','pics-6.bin':'7d543abde1','pics-7.bin':'bdc3ec841d','pics-8.bin':'66834d928f',
 'pics-9.bin':'7902eb83d4','pics-10.bin':'e36982c22b','pics-11.bin':'571ec7f508','pics-12.bin':'63d3439354','pics-13.bin':'8366cebd44','pics-14.bin':'f3d2929b55',

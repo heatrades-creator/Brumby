@@ -11,7 +11,7 @@ Learn pilot theory by flying valuable cargo around the globe with Brumby, a bush
 - **Fly the legs.** There are 17 runs. Each leg teaches a few things, then checks them. Your plane flies along the top as you answer.
 - **Deliver the cargo.** Each run ends with 12 questions and two decisions to make on the way. You need 80%. If the cargo's refused, you go over what you missed before you try again. For a gold medal, get 100% and make two good calls in the same delivery.
 - **Review.** Questions come back after 2, 4, 7 and 14 days. They only move up when they're due, so mastering one takes about two weeks.
-- **The globe.** Spin it and find every capital city, 202 of them in 197 countries. Tap **Explore**, zoom in to see more names, and tap a city to see its country.
+- **The globe.** Spin it and find every capital city, 202 of them in 197 countries. Tap **Explore**, zoom in to see more names, and tap a city to see its country and something worth knowing about it.
 - **Side trips.** Pick a capital and your lessons fly you there. You see the part waiting for your plane before you go, and you can search for the one you want.
 - **Real planes.** Start in a Cessna 152. Fit five parts, sell her, buy the next one, and work your way through 41 real aircraft to the SR-71.
 - **Hands-on.** Read an altimeter, load the plane, crack a METAR, fly the circuit and more, with new numbers every time.

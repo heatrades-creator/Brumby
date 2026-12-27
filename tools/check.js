@@ -58,7 +58,7 @@ for(const k in D){const seen=new Set(),er=m=>seen.add(`Challenge "${k}": ${m}`);
 
 /* capital cities: [city, country, latitude, longitude, note]. The 193 countries in the UN, with Kosovo, Palestine, Taiwan and Vatican City. A few have more than one */
 const CAPS=read('capitals.json');{const on=new Set(CAPS.map(c=>c[1]));no(new Set(CAPS.map(c=>c[0])).size===CAPS.length,'capitals.json names a city twice');no(on.size===197,`capitals.json has ${on.size} countries, not 197`);
-  for(const[n,c,la,lo,note]of CAPS)no(n&&c&&Math.abs(la)<=90&&Math.abs(lo)<=180&&(la||lo)&&(!note||/\.$/.test(note)),`capitals.json: something's wrong with ${n}`);
+  for(const[n,c,la,lo,note]of CAPS)no(n&&c&&Math.abs(la)<=90&&Math.abs(lo)<=180&&(la||lo)&&/\.$/.test(note||'')&&note.length<=85,`capitals.json: something's wrong with ${n}. Each one needs a note, 85 letters at most, that ends in a full stop`);
   for(const c of on)no(CAPS.filter(x=>x[1]===c).length===1||CAPS.filter(x=>x[1]===c).every(x=>x[4]),`${c} has more than one capital, so each needs a note saying why`)}
 
 /* ---------- the app's own files ---------- */
