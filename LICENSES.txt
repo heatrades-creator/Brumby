@@ -21,7 +21,7 @@ mostly in Wikipedia, https://en.wikipedia.org/. The rockets were drawn for this 
 
 Most of the planes started as models made by FlightGear's volunteers, https://www.flightgear.org/, and shared under the GNU General
 Public License. They were changed for this app on 26 and 27 December 2026: cut down for phones, repainted and given parts. So
-these files are shared under the same licence, with no warranty: everything in planes/ and planes-src/blend/, sides.bin, and the
+these files are shared under the same licence, with no warranty: everything in planes/ and planes-src/blend/, sides.bin, tops.bin, and the
 scripts in planes-src/ that make them. It's version 2, planes-src/COPYING-2.txt, except for the Cessna 210, which is version 3,
 planes-src/COPYING-3.txt. The changed models, and how to get the originals, are in
 https://github.com/heatrades-creator/Brumby/tree/main/planes-src. The rest of the app is separate from them.

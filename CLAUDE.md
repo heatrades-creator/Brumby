@@ -108,7 +108,7 @@ Check facts in these before writing or changing a question. Don't rely on memory
 - **Gold is counted, never spent,** to fly. Most planes take 5 to 9 legs of lessons to fit out from Coober Pedy, and the two with the shortest legs take about 12. `check.js` fits out all of them and says if one's too quick or too slow.
 - **Landing teaches.** The globe never shows a name before they've found the city, a wrong go says which way to go, and nobody's ever stuck.
 - **They have to look like the real plane.** People learn from them, so check photos for the wing, tail, engines, wheels and number of blades. If a shape isn't quite hers, `SHAPE` in `fleet.js` says so in the app.
-- **A new plane needs a model,** with the same id. `planes-src/README.md` says how. It makes `planes/ID.bin` and her side view in `sides.bin`. The two go together, so never change one by hand. Look at her in the hangar at both sizes.
+- **A new plane needs a model,** with the same id. `planes-src/README.md` says how. It makes `planes/ID.bin`, her side view in `sides.bin` and the view from above in `tops.bin`. They all go together, so never change one by hand. Look at her in the hangar at both sizes.
 - **Credit every model** in `LICENSES.txt`, and only use ones whose licence allows it. Most are GPL, so anything made from them is too. Never copy one into the rest of the app.
 - **Keep `planes/` out of `FILES`.** All 41 are 12 MB, so a phone only fetches the ones it's earned, and `models.js` keeps them in the `brumby-plane-1` cache. Never delete that cache in an update.
 - **The side view always works.** It's in the app from the start, and 3D goes on top once it's ready. If 3D can't start or a model doesn't download, she's still there side on and it says why. `three.min.js` only loads when 3D is about to show.
@@ -136,6 +136,18 @@ Check facts in these before writing or changing a question. Don't rely on memory
 - **Look up every runway,** in the country's own airport guide if you can. Leave a city out if the sources don't agree. Then the runway just never comes into it.
 - **What she burns is worked out** from her tanks and range, so it's close, not exact. The hangar says so.
 - **Keep the numbers on screen.** A wrong answer takes the question's place, so anything they need for the sum has to be in the tiles, the bar or the answer itself.
+
+## Which way
+
+`wind.js` has the sums: the wind, how far to turn and the questions. `trips.js` has the screens (look for "which way"), and `flat()` in `globe.js` draws the map.
+
+- **New players see none of it.** It turns up after the lesson on wind (`1073801`), or one go at the `crab` challenge, and only on a hop to a capital of 40 to 1,500 nautical miles. The three fastest planes never ask, because no wind bothers them. `mv.way` in the save counts them. `snag()` still picks one question a trip, the one they've done least.
+- **The map's turned so the way there is straight up.** Left on the slider is left on the map and left out of her window. Keep it that way.
+- **The picture tells it first.** The dotted line is the way there. The solid one is where she'd really go, and it swings as she turns: onto the flag with a tick, or past it with a cross and how many miles off. A wrong answer moves her too, so people see what it would do. `mapClear()` in `play.js` checks the line, the nose and the marks say the same as the numbers.
+- **The map's real,** so the coast has to be where it really is. `play.js` compares it with `world.json`.
+- **The wind's never by chance.** It comes from the two cities, the plane and how many they've done, and it's always worth 5 to 14 degrees. It never stops her getting there on one tank. `check.js` tries every plane.
+- **The sums are the wind triangle** (handbook, pages 16-13 to 16-15), and `check.js` tests them against the handbook's own example. The one people do in their heads is a mile off in 60 is about one degree. That isn't in either book, so don't say CASA or the FAA teaches it. `check.js` makes sure it always gets her there.
+- **Headings are true.** Magnetic north is left out, and the hangar says so.
 
 ## Style
 

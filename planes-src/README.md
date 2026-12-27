@@ -4,6 +4,7 @@ This folder makes every plane in the hangar. The app never loads it. `build.sh` 
 
 - `../planes/ID.bin`: her 3D model, her paint and her five parts. Phones download one as they earn the plane.
 - `../sides.bin`: every plane side on, for the small pictures. It comes with the app.
+- `../tops.bin`: every plane from above, for the map on the Which way screen. `tops.js` makes it from the models, and it comes with the app too.
 - `blend/ID.blend`: the finished plane with her parts, to open in Blender.
 
 Most of the planes started as free models from [FlightGear](https://www.flightgear.org/). `../LICENSES.txt` says who made each one, and `COPYING-2.txt` and `COPYING-3.txt` are the licences. Anything made from them has to be shared on the same terms, so only use a model whose licence allows that, and add its makers to `../LICENSES.txt`.

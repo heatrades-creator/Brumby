@@ -1,5 +1,6 @@
 /* The planes themselves: the small side views everywhere, and the 3D model in the hangar.
    sides.bin has every plane side on, and comes with the app. planes/ has one file for each plane, with her model, her paint and her five parts. A phone only gets the ones people fly, and keeps them in BOX.
+   tops.bin has every plane from above, for the map on the Which way screen.
    Every picture comes in two halves. N is the plane with her paint left plain. m says where the paint goes: 0 is nowhere, half is the first colour and 1 is the second. dye() puts them together, so one picture does for every paint.
    planes-src has the tools that make both kinds of file, and its README says how to add a plane. */
 const MODELS=(()=>{
@@ -42,7 +43,13 @@ const span=s=>{const R=s.props.map(([x,y,r])=>[x-r*.08,y-r,x+r*.08,y+r]);return[
 /* in flight. The middle of her wheels sits at 70, 60 in flight.js's box, and one that sits on her tail levels out as she leaves the ground */
 function paint(cx,s,spin,up,D){const[a,b,c]=span(s),z=Math.min(134/(c-a),58/-b),k=Math.max(.05,Math.round(z*D*200)/200);if(s.k!==k){s.k=k;const m=s.im=document.createElement('canvas');m.width=Math.ceil(s.w*k);m.height=Math.ceil(s.h*k);const x=m.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(s.cv,0,0,m.width,m.height)}
   cx.save();cx.translate(70,60);cx.scale(z,z);const x=(a+c)/2;cx.translate(0,b/2);cx.rotate(s.pitch*Math.PI/180*(up||0));cx.translate(-x,-b/2);cx.drawImage(s.im,s.x,s.y,s.w,s.h);blades(cx,s,spin);cx.restore()}
-async function fill(el){const{id,pt,fit,see}=el.dataset,k=id+pt+fit+see;let s;try{s=await sprite(id,pt,fit,see)}catch(e){note(e);return}if(!el.isConnected||k!==el.dataset.id+el.dataset.pt+el.dataset.fit+el.dataset.see)return;
+/* from straight above, with her nose at the top. tops.bin has them all, and comes with the app. If it won't open, any plane's better than none */
+let roof=null;const tops=()=>roof??=fetch('tops.bin').then(r=>{if(!r.ok)throw Error('tops.bin '+r.status);return r.arrayBuffer()}).then(open).catch(e=>{roof=null;throw e});
+async function above(el){const{id,pt}=el.dataset,cx=el.getContext('2d');try{const[S,Q]=await Promise.all([tops(),sides()]),q=S.p[id];if(!q)throw Error('no '+id+' from above');const z=S.size,[n,m]=await Promise.all([dots(S.at(q.n)),dots(S.at(q.m))]),im=cx.createImageData(z,z),d=im.data,[A,B]=pair(Q.p[id],pt).map(rgb);
+  for(let k=0;k<d.length;k+=4){const v=m[k]/255,b=Math.max(0,Math.min(1,v*2-1)),a=Math.min(1,v*2)-b,l=(n[k]+n[k+1]+n[k+2])/765;for(let c=0;c<3;c++)d[k+c]=n[k+c]*(1-a-b)+l*(a*A[c]+b*B[c]);d[k+3]=n[k+3]}
+  el.width=el.height=z;cx.putImageData(im,0,0);cx.fillStyle='rgba(253,241,224,.6)';for(const[x,y,r]of q.props)cx.fillRect(x-r,y-1.3,r*2,2.6)}catch(e){note(e);el.width=el.height=208;cx.scale(208/24,208/24);cx.fillStyle='#fff';cx.fill(new Path2D('M21 15v-2l-8-5V3.500a1.500 1.500 0 0 0-3 0V8l-8 5v2l8-2.500V18l-2 1.500V21l3.500-1 3.500 1v-1.500L13 18v-5.500z'))}}
+const top=(id,pt='classic')=>`<canvas class="ovh" data-id="${id}" data-pt="${pt}" width="208" height="208" aria-hidden="true"></canvas>`;
+async function fill(el){if(el.matches('.ovh'))return above(el);const{id,pt,fit,see}=el.dataset,k=id+pt+fit+see;let s;try{s=await sprite(id,pt,fit,see)}catch(e){note(e);return}if(!el.isConnected||k!==el.dataset.id+el.dataset.pt+el.dataset.fit+el.dataset.see)return;
   const w=Math.round((el.clientWidth||150)*Math.min(3,devicePixelRatio||1)),h=Math.round(w*67/154),[a,b,c]=span(s),z=Math.min(w*.96/(c-a),h*.93/-b),cx=el.getContext('2d');el.width=w;el.height=h;cx.imageSmoothingQuality='high';cx.translate(w/2-(a+c)/2*z,h*.97);cx.scale(z,z);cx.drawImage(s.cv,s.x,s.y);blades(cx,s)}
 const near=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){near.unobserve(e.target);fill(e.target)}},{rootMargin:'250px'});
 const again=id=>{for(const e of document.querySelectorAll(`canvas.pl[data-id="${id}"]`))if(e.dataset.fit&&e.isConnected)near.observe(e)};
@@ -126,6 +133,6 @@ cv.addEventListener('keydown',e=>{const d={ArrowLeft:-.2,ArrowRight:.2}[e.key];i
 const place=(id,pt,fit,n,add='')=>`<div class="v3" data-id="${id}" data-pt="${pt}" data-fit="${fit}" data-n="${n}" data-add="${add}" data-see="${add}">${side(id,pt,fit,add)}</div>`;
 
 /* finds new side views and 3D places as pages are drawn */
-new MutationObserver(l=>{let v=0;for(const m of l){for(const e of m.addedNodes)if(e.nodeType===1){for(const c of e.matches('canvas.pl')?[e]:e.querySelectorAll('canvas.pl'))near.observe(c);if(e.matches('.v3')||e.querySelector('.v3'))v=1}for(const e of m.removedNodes)if(e.nodeType===1&&(e.matches('.v3')||e.querySelector('.v3')))v=1}if(v)stage()}).observe(document.documentElement,{childList:true,subtree:true});
+new MutationObserver(l=>{let v=0;for(const m of l){for(const e of m.addedNodes)if(e.nodeType===1){for(const c of e.matches('canvas.pl,canvas.ovh')?[e]:e.querySelectorAll('canvas.pl,canvas.ovh'))near.observe(c);if(e.matches('.v3')||e.querySelector('.v3'))v=1}for(const e of m.removedNodes)if(e.nodeType===1&&(e.matches('.v3')||e.querySelector('.v3')))v=1}if(v)stage()}).observe(document.documentElement,{childList:true,subtree:true});
 addEventListener('resize',()=>{if(cur&&live?.contains(cv)&&size())kick()});addEventListener('online',()=>{if(live&&!live.classList.contains('on'))stage()});
-return{side,place,sprite,paint,look,get,have,sides,stage,warn,use(p,n){paints=p;note=n},get state(){return{on:!!live?.classList.contains('on'),id:cur?.id,moving:!!raf||!!goal,yaw,zoom,shown:cur?Object.values(cur.part).filter(q=>q.g.visible&&q.s).map(q=>q.s).filter((s,i,a)=>a.indexOf(s)===i).join(''):'',dead}}}})();
+return{side,top,place,sprite,paint,look,get,have,sides,stage,warn,use(p,n){paints=p;note=n},get state(){return{on:!!live?.classList.contains('on'),id:cur?.id,moving:!!raf||!!goal,yaw,zoom,shown:cur?Object.values(cur.part).filter(q=>q.g.visible&&q.s).map(q=>q.s).filter((s,i,a)=>a.indexOf(s)===i).join(''):'',dead}}}})();
