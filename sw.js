@@ -8,9 +8,9 @@ const FILES=['./','index.html','app.js','art.js','globe.js','drills.js','rockets
 ...[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(n=>`pics-${n}.bin`)];
 /* a fingerprint of each file, from tools/stamp.js */
 const SUMS={
-'index.html':'bc5f853d00','app.js':'4180552640','art.js':'a7b7a48095','globe.js':'f65e892568','drills.js':'bf7d87dbe7','rockets.js':'e649023bc8',
+'index.html':'b8455eca77','app.js':'4180552640','art.js':'a7b7a48095','globe.js':'f65e892568','drills.js':'bf7d87dbe7','rockets.js':'e649023bc8',
 'fleet.js':'6604ea8896','when.js':'ac040c11e5','load.js':'c9506e4a3f','models.js':'e0ece09240','sides.bin':'e0ffdf070f','three.min.js':'9274bbcec8',
-'hangar.js':'078281b269','flight.js':'d424b24338','radio.js':'6c31fe074e','tower.js':'7e8834e54e','trips.js':'e79d1294cc','radio.json':'146924caf8',
+'hangar.js':'078281b269','flight.js':'d424b24338','radio.js':'6c31fe074e','tower.js':'7e8834e54e','trips.js':'0062ed8686','radio.json':'146924caf8',
 'radio.bin':'285e97d30e','lessons.json':'4b2bc6207c','stories.json':'d2ca92006d','glossary.json':'1f0c93c6e4','packs.json':'64814e241e','world.json':'5334652c06',
 'capitals.json':'f8c1d1b318','fields.json':'caae5f239e','specs.json':'5146dc3552','app.webmanifest':'f1ce5d35fe','barlow-500.woff':'26b4e413d7','barlow-700.woff':'7dd3b3f155',
 'barlow-condensed-700.woff':'00e8437777','saira-stencil.woff':'0068594ab0','icon-192.png':'4000d37f02','icon-512.png':'3f76c96983','badge.png':'78cc71c759','pics-1.bin':'64563a396a',
