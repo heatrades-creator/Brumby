@@ -2,13 +2,13 @@
    Lessons and pictures are saved when the app is installed. Handbook pages are saved by app.js once it's installed, or as they're opened, and models.js saves each plane's 3D model as she's earned.
    Run tools/stamp.js when the app changes, or phones will never see it. It raises the number in CORE and writes SUMS. A new version is saved whole, beside the old one,
    and only takes over once every file is there. So a weak signal can't leave a phone with half an update. */
-const CORE='brumby-core-20', BOOK='brumby-book-1', BELL='brumby-bell', PLANE='brumby-plane-1';
+const CORE='brumby-core-21', BOOK='brumby-book-1', BELL='brumby-bell', PLANE='brumby-plane-1';
 const FILES=['./','index.html','app.js','art.js','globe.js','drills.js','rockets.js','fleet.js','models.js','sides.bin','three.min.js','hangar.js','flight.js','radio.js','tower.js','trips.js','radio.json','radio.bin','lessons.json','stories.json','glossary.json','packs.json','world.json','capitals.json','fields.json','specs.json','app.webmanifest',
 'barlow-500.woff','barlow-700.woff','barlow-condensed-700.woff','saira-stencil.woff','icon-192.png','icon-512.png','badge.png',
 ...[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(n=>`pics-${n}.bin`)];
 /* a fingerprint of each file, from tools/stamp.js */
 const SUMS={
-'index.html':'bdc3115e62','app.js':'a4610c9a91','art.js':'b0317e4d08','globe.js':'415966fb37','drills.js':'010df16037','rockets.js':'e649023bc8',
+'index.html':'bdc3115e62','app.js':'7d12e146ca','art.js':'b0317e4d08','globe.js':'415966fb37','drills.js':'010df16037','rockets.js':'e649023bc8',
 'fleet.js':'6604ea8896','models.js':'e0ece09240','sides.bin':'e0ffdf070f','three.min.js':'9274bbcec8','hangar.js':'078281b269','flight.js':'d424b24338',
 'radio.js':'6c31fe074e','tower.js':'7e8834e54e','trips.js':'b2abdcf8b0','radio.json':'146924caf8','radio.bin':'285e97d30e','lessons.json':'255c8ee2e4',
 'stories.json':'d2ca92006d','glossary.json':'1f0c93c6e4','packs.json':'64814e241e','world.json':'5334652c06','capitals.json':'42af60f56a','fields.json':'a16edb175e',

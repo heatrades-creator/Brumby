@@ -2,7 +2,7 @@
    Hearts (here: cargo), combo, streak, Leitner review and sound cues are adapted from LearnPlay (MIT, see LICENSES.txt). */
 
 /* the version this code is. It shows on the opening screen, so a screenshot says what's on a phone. tools/stamp.js raises it */
-const VERSION=20;
+const VERSION=21;
 
 /* ---------- half an old version ----------
    Versions 1 to 7 swapped saved files for newer ones, one at a time. A phone that still has one can end up with an old page running this code, and nothing opens.
@@ -434,7 +434,8 @@ function close(){clearInterval(clk);T.stop();Flight.close();L=null;cur=null;jot(
 const reviewSet=()=>{const d=due();const a=d.length?d:shuf(Object.keys(S.srs).filter(item));return a.slice(0,12).map(item)};
 
 /* ---------- sheets and handbook pages ---------- */
-let popped=0;function sheet(h){popped=Date.now();$('#sheet').innerHTML='<div class="pop">'+h+'</div>';$('#sheet').classList.add('on');$('#sheet button')?.focus({preventScroll:true})}
+let tap=0,popped=-1;document.addEventListener('click',e=>{if(e.detail<2)tap++},true); /* a double tap counts as one */
+function sheet(h){popped=tap;$('#sheet').innerHTML='<div class="pop">'+h+'</div>';$('#sheet').classList.add('on');$('#sheet button')?.focus({preventScroll:true})}
 const shut=()=>{$('#sheet').classList.remove('on');MODELS.stage();if(broke){broke=0;try{L?close():draw(true)}catch{location.reload()}}}; /* after an error, go back to somewhere that works */
 let pn=16,pz=1;
 function page(n){pn=Math.max(16,Math.min(476,n));const l=labOf(pn),c=l.split('-')[0],me=pn;$('#page').setAttribute('aria-label','Handbook page');$('#page').classList.add('on');
@@ -507,7 +508,7 @@ function pay(xp,job,also){const p0=patches(),r0=rank();also?.();S.mc=Math.max(S.
 const T=TOWER({get S(){return S},get L(){return L},cur(x){cur=x},begin(l){L=l;$('#lesson').classList.add('on');step()},close(){close()},draw(k){draw(k)},$,$$,esc,ic,shuf,plural,sheet,shut:()=>shut(),snd,note,oops,get,put,dk,now,pack,save,stars,COL,pay});Object.assign(A,T.A);
 const SKY=TRIPS({get S(){return S},$,esc,ic,plural,sheet,shut:()=>shut(),snd,note,now,save,total,trip,stops(){return Array.from({length:here().k+1},(_,k)=>from(k)[0]).reverse()},eq,pay,party,draw(){draw(true)},learn(){tab='learn';draw()},leave(){if(L)close();if($('#page').classList.contains('on'))A.pclose()}});Object.assign(A,SKY.A);MODELS.use(HANGAR.PAINT,note);
 let rep=[];const repText=()=>[($('#rp')?.value||'').trim()||'(nothing typed)','',...rep].join('\n'),backed=()=>put(BK,{d:dk(),n:legs()});
-document.addEventListener('click',safe(e=>{if(e.detail>1&&Date.now()-popped<400&&e.target.closest('#sheet'))return; /* the second half of a double tap mustn't shut what the first half opened */
+document.addEventListener('click',safe(e=>{if(e.detail>1&&popped===tap&&e.target.closest('#sheet'))return; /* the second half of a double tap mustn't shut what the first half opened, however slow the phone is */
   const z=e.target.closest('[data-z]');if(z)return tapZone(z);const b=e.target.closest('button');if(e.target.id==='sheet')return shut();if(!b||b.disabled)return;
   if(b.dataset.l!=null&&b.dataset.b!=null)return putCrate(b);
   if(b.dataset.go){tab=b.dataset.go;return draw()}if(b.dataset.a)return void A[b.dataset.a](b)?.catch?.(oops);if(b.classList.contains('op'))choose(b)}));
