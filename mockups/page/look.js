@@ -1,15 +1,15 @@
 /* The words on the page, and which pictures there are. */
 const LOOKS=[
  ['model','3D model','Drag to spin her','A real 3D model, live on the phone. You can walk right around her, and each part flies in and bolts on where you can see it.',
-  ['You can see her from any side, which is the best way to learn a shape','One file covers every part and every paint job','New parts and paint are cheap to add later'],['The biggest download of the five. All 41 planes would be about 11 MB, and the whole app is 4 MB now','Old phones will work harder and get warmer']],
+  ['You can see her from any side, which is the best way to learn a shape','One file covers every part and every paint job','New parts and paint are cheap to add later'],['All 41 planes would be about 11 MB, and the whole app is 4 MB now. I\'d have each plane download when it\'s earned, not all at once','Old phones will work harder and get warmer']],
  ['photo','Photo',0,'The same model, photographed in late sun on a red dirt strip. It\'s the closest to standing beside her.',
   ['The most real, with proper shadows and shine','Feels like a reward when you unlock one'],['One angle only','Every mix of parts and paint needs its own picture, so paint jobs would have to be cut back','Goes a bit muddy when it\'s small']],
  ['plate','Side view','','Drawn side-on with inked edges, like a page from an aircraft recognition book.',
-  ['The clearest shape, and the way pilots learn to tell planes apart','Still easy to read when it\'s small','Light files, and quick on any phone'],['You only ever see one side','Some parts hide from the side. The Cessna\'s wingtip tanks are easier to spot in 3D']],
+  ['The clearest shape, and the way pilots learn to tell planes apart','Still easy to read when it\'s small','Quick on any phone, however old'],['You only ever see one side','Every part is another picture, and so is every paint colour. All 41 planes would be about 9 MB in one colour','From the side, the Cessna\'s wingtip tanks look like they\'re on her roof']],
  ['poster','Travel poster','','Flat colour and a big outback sun, like an old airline poster.',
-  ['Closest to the colours the game already has','Would look great on the hangar wall'],['Rivets, panels and small parts mostly disappear','You\'d learn the least from this one']],
+  ['Closest to the colours the game already has','Would look great on the hangar wall','Small files. All 41 would be about 6 MB in one colour'],['Rivets, panels and small parts mostly disappear','You\'d learn the least from this one']],
  ['plan','Blueprint','','A workshop drawing. The plane stays white and whatever you\'ve added is amber, with its name.',
-  ['The clearest way to see what each part is and where it goes','Good for teaching the names of things'],['No paint, so the paint you\'ve bought wouldn\'t show','More like a manual than a prize']]];
+  ['The clearest way to see what each part is and where it goes','Good for teaching the names of things','Small files, about 6 MB for all 41'],['No paint, so the paint you\'ve bought wouldn\'t show','More like a manual than a prize']]];
 const SLOT=['e','p','t','c','h'];
 /* each part: its name in the app, what you can see, and what's true */
 const PLANES={
@@ -34,8 +34,8 @@ const PLANES={
 /* which mixes were drawn whole. Anything else goes over the top as a see-through patch */
 const WHOLE={c172:'epc',spitfire:'ep',b737:'epc'};
 /* where each name sits on the blueprint, across and down, in hundredths */
-const LAB={c172:{},spitfire:{},b737:{}};
+const LAB={c172:{e:[20,88],p:[11,64],c:[33,22],t:[86,80],h:[52,88]},spitfire:{e:[36,24],p:[13,84],t:[35,94],c:[57,89],h:[79,83]},b737:{e:[47,84],p:[89,87],t:[27,94],c:[70,77],h:[14,40]}};
 const PAINTS=[['','Factory blue'],['classic','Outback'],['reef','Reef']];
-const COV=[['28','ready to use','Airliners like the A320, A350, A380, 747 and 787. Classics like the DC-3, Catalina, Mustang and Concorde. Bush planes like the Beaver, Cub, Islander and Twin Otter. Plus the Hercules, Blackbird, T-38 and Super Guppy.'],
- ['1','close cousin','The Cessna 185. There\'s a good 180, and it only needs small changes.'],
+const COV=[['28','found','Airliners like the A320, A350, A380, 747 and 787. Classics like the DC-3, Catalina, Mustang and Concorde. Bush planes like the Beaver, Cub, Islander and Twin Otter. Plus the Hercules, Blackbird, T-38 and Super Guppy.'],
+ ['1','close cousin','The Cessna 185. I found a 180, which is nearly the same shape and would need small changes.'],
  ['9','to be made','The Airtourer, Airvan, Bonanza, Baron, HondaJet, CJ4, Learjet, G650 and An-124. I haven\'t found free ones yet, so I\'d build them in Blender from drawings.']];

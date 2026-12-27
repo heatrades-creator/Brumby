@@ -25,7 +25,7 @@ def pick(g,*names):
 def parts(look,s):
     g=load(look,s);c=pick(g,'Combined');idx=np.round(pick(g,'Object Index','IndexOB')).astype(int);idx=idx[...,0] if idx.ndim==3 else idx;z=pick(g,'Depth');z=z[...,0] if z.ndim==3 else z
     n=pick(g,'Normal')[...,:3];alb=pick(g,'Diffuse Color','DiffCol')[...,:3];dd=pick(g,'Diffuse Direct','DiffDir')[...,:3];di=pick(g,'Diffuse Indirect','DiffInd')[...,:3];gd=pick(g,'Glossy Direct','GlossDir')[...,:3];gi=pick(g,'Glossy Indirect','GlossInd')[...,:3];gc=pick(g,'Glossy Color','GlossCol')[...,:3]
-    return dict(a=c[...,3],idx=idx,z=np.where(idx>0,z,1e4),n=n,alb=alb,dd=lum(dd),di=lum(di),gl=lum((gd+gi)*gc),metal=(lum(alb)<.02)&(lum(gc)>.2)&(idx>0),gc=gc)
+    return dict(a=c[...,3],idx=idx,z=np.where(idx>0,z,1e4),n=n,alb=alb,dd=lum(dd),di=lum(di),gl=lum((gd+gi)*gc),metal=(lum(alb)<np.where((ID=='b737')&(idx>200),.004,.02))&(lum(gc)>.2)&(idx>0),gc=gc)
 def edges(p,scale):
     """where one thing stops and another starts: 1 for the outline, less for folds and joins"""
     def d(a):return np.maximum(np.abs(a-np.roll(a,1,0)),np.abs(a-np.roll(a,1,1)))
@@ -55,7 +55,9 @@ def sky(h,w,hor):
 def poster(p):
     """an old travel poster: flat paint, three tones and one big sun"""
     h,w=p['idx'].shape;hor={'c172':.40,'spitfire':.36,'b737':.42}[ID];b=sky(h,w,hor);on=p['idx']>0;sha=np.clip(p['a'],0,1)*(~on);b=over(b,rgb('#5b1f2c'),(N.gaussian_filter((sha>.33).astype(np.float32),1.0))*(np.arange(h)[:,None]>hor*h)*.85)
-    al=srgb(np.clip(N.median_filter(p['alb'],size=(5,5,1)),0,1));al=np.where(p['metal'][...,None],np.array([.80,.79,.82],np.float32),al);g=lum(al)[...,None];al=np.clip(g+(al-g)*1.22,0,1);l=N.gaussian_filter(np.where(on,np.clip(p['dd'],0,3),0),1.4)/np.maximum(N.gaussian_filter(on.astype(np.float32),1.4),1e-3)
+    al=srgb(np.clip(N.median_filter(p['alb'],size=(5,5,1)),0,1));
+    if ID=='b737':wv=N.binary_closing((p['idx']>200)&(np.ptp(p['alb'],axis=-1)<.03)&(lum(p['alb'])<.2)&~p['metal'],iterations=2)&(p['idx']>200);al=np.where(wv[...,None],rgb('#4a4d57'),al);p['gl']=np.where(wv,0,p['gl']) # carbon weave is too fine to print
+    al=np.where(p['metal'][...,None],np.array([.80,.79,.82],np.float32),al);g=lum(al)[...,None];al=np.clip(g+(al-g)*1.22,0,1);l=N.gaussian_filter(np.where(on,np.clip(p['dd'],0,3),0),1.4)/np.maximum(N.gaussian_filter(on.astype(np.float32),1.4),1e-3)
     lit=np.clip((l-.62)*14,0,1)[...,None];mid=np.clip((l-.10)*14,0,1)[...,None];dark=al*np.array([.40,.30,.50])+rgb('#3a1440')*.16;half=al*np.array([.80,.62,.66])+rgb('#8c2f4b')*.06;full=np.clip(al*np.array([1.06,.985,.86])+.015,0,1);c=dark*(1-mid)+half*mid;c=c*(1-lit)+full*lit
     c=over(c,rgb('#fff6dc'),np.clip((p['gl']-.55)*5,0,1));o,j,f=edges(p,SC['hero']);b=over(b,c,on.astype(np.float32));b=over(b,rgb('#3a1440'),thick(j,2)*.55);return b
 def plan(p):
@@ -69,7 +71,7 @@ FN={'plate':(plate,'side'),'poster':(poster,'hero'),'plan':(plan,'hero')};os.mak
 def save(im,n,q=82):im.save(f'{O}{ID}-{n}.webp',quality=q,method=6)
 def patch(a,b,name):
     """only what a part changes, as a see-through patch to lay over any other picture"""
-    A,B=np.asarray(a.convert('RGB')).astype(np.float32),np.asarray(b.convert('RGB')).astype(np.float32);d=np.abs(N.gaussian_filter(B-A,(1,1,0))).max(-1);m=N.gaussian_filter(N.binary_dilation(N.binary_opening(d>9,iterations=1),iterations=4).astype(np.float32),1.6);ys,xs=np.where(m>.02)
+    A,B=np.asarray(a.convert('RGB')).astype(np.float32),np.asarray(b.convert('RGB')).astype(np.float32);d=np.abs(N.gaussian_filter(B-A,(1,1,0))).max(-1);m=N.gaussian_filter(N.binary_dilation(N.binary_opening(d>9,iterations=1),iterations=2).astype(np.float32),1.0);ys,xs=np.where(m>.02)
     if len(ys)==0:print('nothing changes in',name);return
     x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1;Image.fromarray(np.dstack([B,m*255]).astype('uint8')[y0:y1,x0:x1],'RGBA').save(f'{O}{ID}-{name}.webp',quality=82,method=6);H,W=m.shape;meta[name]=[round(v,5) for v in(x0/W,y0/H,(x1-x0)/W,(y1-y0)/H)]
 for look in LOOKS:
@@ -91,4 +93,4 @@ for look in LOOKS:
         if look=='photo':x=Image.open(f'{S}out/b737_photo_x.png').convert('RGBA').crop(crop);a=np.asarray(x).astype(np.float32);al=a[...,3]/255*.72
         else:q=parts(cam,'x');x=small(q['a']);al=np.asarray(x).astype(np.float32)/255*.62;a=np.zeros((*al.shape,4),np.float32);a[...,:3]=rgb('#ffb648' if look!='plan' else '#ffcf7a')*255
         e=np.clip(N.gaussian_gradient_magnitude(al,1.1)*3.2,0,1);A=np.clip(al+e*.5,0,1);a[...,:3]=a[...,:3]*(1-e[...,None])+255*np.array([1,.93,.75])*e[...,None];ys,xs=np.where(A>.02);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1;Image.fromarray(np.dstack([a[...,:3],A*255]).astype('uint8')[y0:y1,x0:x1],'RGBA').save(f'{O}{ID}-{look}-t.webp',quality=82);H,W=A.shape;meta[look+'-t']=[round(v,5) for v in(x0/W,y0/H,(x1-x0)/W,(y1-y0)/H)]
-    meta[look]=list(base.size);json.dump(meta,open(O+ID+'.json','w'));print(ID,look,base.size)
+    meta[look]=list(base.size);cur=json.load(open(O+ID+".json")) if os.path.exists(O+ID+".json") else {};cur.update(meta);json.dump(cur,open(O+ID+".json","w"));print(ID,look,base.size)

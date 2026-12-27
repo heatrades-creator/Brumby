@@ -33,7 +33,7 @@ if LOOK=='photo':
         me=bpy.data.meshes.new('h');me.from_pydata(v,[],fc);me.materials.append(hm);SC.collection.objects.link(bpy.data.objects.new('h',me))
     c=cam(*CAM);c.data.dof.use_dof=True;c.data.dof.focus_distance=CAM[3]-2*BIG;c.data.dof.aperture_fstop=5.6/BIG
 else:
-    SC.render.film_transparent=True;cy.samples=20;SC.view_settings.view_transform='Raw';bg.inputs[0].default_value=(.75,.85,1,1);bg.inputs[1].default_value=.75;vl=SC.view_layers[0]
+    SC.render.film_transparent=True;cy.samples=int(os.environ.get("SPP",20));SC.view_settings.view_transform='Raw';bg.inputs[0].default_value=(.75,.85,1,1);bg.inputs[1].default_value=.75;vl=SC.view_layers[0]
     for k in('use_pass_normal','use_pass_z','use_pass_diffuse_color','use_pass_diffuse_direct','use_pass_glossy_color','use_pass_object_index','use_pass_glossy_direct','use_pass_glossy_indirect','use_pass_diffuse_indirect'):setattr(vl,k,True)
     for i,o in enumerate(OB):o.pass_index=i+1+(200 if o['part'] else 0)
     im=SC.render.image_settings

@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),st={look:'model',id:'c172',set:'',pt:''};t
 if(!LOOKS.some(l=>l[0]===st.look))st.look='model';if(!PLANES[st.id])st.id='c172';st.set=SLOT.filter(s=>String(st.set).includes(s)).join('');if(!PAINTS.some(p=>p[0]===st.pt))st.pt='';
 const meta={};let old={},turn=0;
 /* one picture: the plane, then a patch for each part that isn't already in it */
-function layers(look,id,set){const w=[...WHOLE[id]].filter(s=>set.includes(s)).join('')||'_',o=[[`${id}-${look}-${w}.webp`]];for(const s of'chtep')if(set.includes(s)&&!WHOLE[id].includes(s)){const m=meta[id]?.[look+'-'+s];if(m)o.push([`${id}-${look}-${s}.webp`,m])}return o}
+function layers(look,id,set){const w=[...WHOLE[id]].filter(s=>set.includes(s)).join('')||'_',o=[[`${id}-${look}-${w}.webp`]];for(const s of id==='spitfire'?'cth':'chtep')if(set.includes(s)&&!WHOLE[id].includes(s)){const m=meta[id]?.[look+'-'+s];if(m)o.push([`${id}-${look}-${s}.webp`,m])}return o}
 async function draw(box,look,id,set,pt){const n=box.dataset.n=++turn;let L;if(look==='model'){const u=await VIEW.snap(id,set,pt).catch(e=>(console.warn(e),''));L=u?[[u]]:layers('photo',id,set)}else L=layers(look,id,set);
  const im=await Promise.all(L.map(async([f,m])=>{const i=new Image;i.alt='';i.src=f;if(m)i.style.cssText=`left:${m[0]*100}%;top:${m[1]*100}%;width:${m[2]*100}%;height:${m[3]*100}%`;try{await i.decode()}catch(e){console.warn('missing picture',f)}return i}));if(+box.dataset.n!==n)return;im[0].alt=say(look,id,set);box.replaceChildren(...im)}
 const say=(look,id,set)=>`${PLANES[id].n}, ${LOOKS.find(l=>l[0]===look)[1].toLowerCase()}${set?', with '+[...set].map(s=>PLANES[id].p[s][0].toLowerCase()).join(', '):''}`;
