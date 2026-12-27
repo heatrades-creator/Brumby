@@ -2,7 +2,7 @@
    Hearts (here: cargo), combo, streak, Leitner review and sound cues are adapted from LearnPlay (MIT, see LICENSES.txt). */
 
 /* the version this code is. It shows on the opening screen, so a screenshot says what's on a phone. tools/stamp.js raises it */
-const VERSION=18;
+const VERSION=19;
 
 /* ---------- half an old version ----------
    Versions 1 to 7 swapped saved files for newer ones, one at a time. A phone that still has one can end up with an old page running this code, and nothing opens.
@@ -536,8 +536,8 @@ function linked(){if(!location.hash)return 0;const m=mateLink();history.replaceS
 function hello(){if(duel){duel.q=[...new Set(duel.q)].filter(i=>IX.has(i));if(duel.q.length===10)return sheet(`<div style="width:130px;margin:auto">${runner('happy')}</div><h2>You've been challenged</h2><p>A mate got ${duel.s} out of 10. You'll get the same 10 questions. Reckon you can beat that?</p><button class="btn" data-a="gomate">Bring it on</button><button class="btn alt" data-a="shut">Not now</button>`);duel=null}
   if(!S.hi&&!Object.keys(S.les).length)return sheet(`<div style="width:130px;margin:auto">${runner('happy')}</div><h2>G'day. I'm Brumby.</h2><p>I fly valuable cargo around the world, and I need a co-pilot who knows their stuff. Fly the legs, learn as you go, then deliver the cargo. 17 runs and we're home.</p><p><b>How much do you want to do each day?</b></p><button class="btn" data-a="hello" data-g="100">A quick leg or two</button><button class="btn alt" data-a="hello" data-g="200">Two or three legs</button><button class="btn alt" data-a="hello" data-g="400">I'm in a hurry</button><small class="ver">${verLine()}</small>`);
   const r=useRest();if(r){draw(true);sheet(`<h2>Your streak's safe</h2><p>You missed ${r===1?'a day':'two days'}, so I used ${plural(r,'rest day')}. ${streak()} days and counting.</p><button class="btn" data-a="shut">Good on you</button>`)}else SKY.refund()}
-async function boot(h){try{const[a,g,pk,st,cp]=await Promise.all(['lessons.json','glossary.json','packs.json','stories.json','capitals.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()})).concat(T.load()));
-  PK=pk;D=a;ST=st;SKY.use(cp);W=g.sort((x,y)=>x.t.localeCompare(y.t,'en',{sensitivity:'base'}));for(const l of D){let u=uOf(l.c);if(!u)U.push(u={c:l.c,u:l.u,d:l.d,us:l.us,l:[]});u.l.push(l);LX.set(l.id,l);for(const x of l.x)if(x.k!=='t'){IX.set(x.i,x);IXC.set(x.i,l.c);IXL.set(x.i,l.id)}}
+async function boot(h){try{const[a,g,pk,st,cp,sp]=await Promise.all(['lessons.json','glossary.json','packs.json','stories.json','capitals.json','specs.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()})).concat(T.load()));
+  PK=pk;D=a;ST=st;SKY.use(cp,sp);W=g.sort((x,y)=>x.t.localeCompare(y.t,'en',{sensitivity:'base'}));for(const l of D){let u=uOf(l.c);if(!u)U.push(u={c:l.c,u:l.u,d:l.d,us:l.us,l:[]});u.l.push(l);LX.set(l.id,l);for(const x of l.x)if(x.k!=='t'){IX.set(x.i,x);IXC.set(x.i,l.c);IXL.set(x.i,l.id)}}
   if(!before())put(OLD);if(canSW){O.core=navigator.serviceWorker.controller?1:O.core;await version();await Promise.race([offScan(),new Promise(r=>setTimeout(r,500))])}
   if(h?.tab)tab=h.tab;draw();if(h?.L){L=h.L;L.lock=0;$('#lesson').classList.add('on');fly();if(L.kind==='exam')tick();L.over?finishBack():step()}else hello();
   offScan().then(offAuto);connect();jot();SKY.stock()}

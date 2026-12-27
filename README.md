@@ -17,7 +17,7 @@ Learn pilot theory by flying valuable cargo around the globe with Brumby, a bush
 - **Hands-on.** Read an altimeter, load the plane, crack a METAR, fly the circuit and more, with new numbers every time.
 - **On the radio.** Dot runs the tower at Wattle Creek. She talks, you answer out loud, by tapping or by typing, and she tells you exactly what you missed.
 - **Practice exam.** 20 or 50 questions against the clock, with results by topic.
-- **The hangar.** Turn your plane around in 3D, tap a part to see it on her, and look over the road ahead and your passport. Spend your gold on paint, outfits and things for the hangar, which are all for looks.
+- **The hangar.** Turn your plane around in 3D, tap a part to see it on her, study her figures and history, and look over the road ahead and your passport. Spend your gold on paint, outfits and things for the hangar, which are all for looks.
 
 Gold you've earned sets your rank, and spending it never lowers your rank.
 
@@ -31,9 +31,9 @@ They start once you've flown your first leg. Tap **Pick a side trip** on **Learn
 - **Landing.** Find the city on a globe with no names. You get three goes, and a hint after each. Then you get the part, the pay for your load and a stamp in your passport. Find it first go and the stamp's gold.
 - **Trading up.** With all five parts fitted, she sells for enough to buy the next plane, with 100 gold left over. Then you start fitting that one out.
 
-There are 41 planes in 10 chapters, from trainers and bush planes to airliners and NASA's hangar. Each has its real figures, something she's good at, something she isn't, and a fact worth knowing. The rockets at the end of the road are there to look at, but you can't fly them yet.
+There are 41 planes in 10 chapters, from trainers and bush planes to airliners and NASA's hangar. Each has its real figures, something she's good at, something she isn't, and a fact worth knowing. Tap **All her figures and history** for the rest: size, weights, engine, stall speed, climb and runway, and how she came about. You can read about any plane from **The long road**, flown or not. The rockets at the end of the road are there to look at, but you can't fly them yet.
 
-The figures come from makers, air forces and flying magazines, which don't always agree. How much a part adds is made up for the game, and so are most of the parts themselves. A few planes' shapes come from a close relative or from published sizes, and the app says which. Nothing here is for real flight planning.
+The figures come from makers, air forces, flying magazines and Wikipedia, which don't always agree. If there's no figure worth trusting, the app leaves it out. How much a part adds is made up for the game, and so are most of the parts themselves. A few planes' shapes come from a close relative or from published sizes, and the app says which. Nothing here is for real flight planning.
 
 ## On the radio
 
@@ -90,6 +90,7 @@ The handbook is American. The units on history, weather services, airports and a
 | `radio.bin`, `radio.json` | Everything said on the radio, recorded, and where each line starts |
 | `trips.js` | Side trips: the big globe, search, landing, selling up and the passport |
 | `fleet.js` | The real planes, what each part does, and the sums for a trip |
+| `specs.json` | The rest of each plane's figures, and her history |
 | `models.js`, `three.min.js` | Draws the planes, side on and in 3D |
 | `sides.bin`, `planes/` | Every plane side on, and a 3D model of each with her parts |
 | `rockets.js` | The drawings of the rockets |

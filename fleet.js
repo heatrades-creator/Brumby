@@ -46,7 +46,7 @@ const L=[
 ['b787','Boeing 787-9',2009,'j',488,7565,52587,43100,0,'Mostly carbon fibre, so she\'s light and goes a long way.','Too much aeroplane for a short hop.','Since 2018, Qantas has flown them from Perth to London without stopping. It takes about 17 hours.'],
 ['a350','Airbus A350-900',2013,'j',488,8500,53300,43100,0,'53 tonnes in the hold, and enough range for half the world.','She needs a big airport and a long runway.','One version can go 9,700 nautical miles.']]],
 ['Heavy haulers',[
-['c130','C-130J Hercules',1954,'t',362,2160,19958,28000,0,'Uses dirt strips, and the tail opens into a ramp.','Loud, and hardly any windows.','The first one flew in 1954, and they\'re still making them.'],
+['c130','C-130J Hercules',1954,'t',348,1800,19051,28000,0,'Uses dirt strips, and the tail opens into a ramp.','Loud, and hardly any windows.','The first one flew in 1954, and they\'re still making them.'],
 ['b747','Boeing 747-400',1969,'j',488,7260,71500,45100,0,'Lots of everything: seats, freight and range.','Four engines to feed. Newer jets do it with two.','In 1989 Qantas flew one from London to Sydney without stopping. It took 20 hours and 9 minutes.'],
 ['an124','Antonov An-124',1982,'j',450,2430,150000,39370,0,'The nose lifts up, and you can drive 150 tonnes straight in.','Full up, she only goes 2,430 nautical miles.','She can kneel down at the front to make loading easier.'],
 ['a380','Airbus A380',2005,'j',488,8000,84000,43000,0,'Two full decks. She usually has about 545 seats, and could have 853.','Too big for a lot of airports.','Airbus built about 250, then stopped.']]],

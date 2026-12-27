@@ -16,7 +16,8 @@ Drawn for this app. Brumby and Dot are made-up characters.
 
 Aircraft
 The planes' names belong to their makers, who haven't made, approved or endorsed this app. Figures are from makers, air forces,
-NASA and flying magazines, and aren't for flight planning. The rockets were drawn for this app.
+NASA, flying magazines and Wikipedia, and aren't for flight planning. Their histories were written for this app, with facts checked
+mostly in Wikipedia, https://en.wikipedia.org/. The rockets were drawn for this app.
 
 Most of the planes started as models made by FlightGear's volunteers, https://www.flightgear.org/, and shared under the GNU General
 Public License. They were changed for this app on 26 and 27 December 2026: cut down for phones, repainted and given parts. So
