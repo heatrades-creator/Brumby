@@ -2,7 +2,7 @@
 
 Learn pilot theory by flying valuable cargo around the globe with Brumby, a bush pilot with a mullet and a gum leaf.
 
-125 short lessons, 764 exercises, 17 hands-on challenges and 881 glossary terms, built from the FAA *Pilot's Handbook of Aeronautical Knowledge* (FAA-H-8083-25C). It installs on a phone like an app and works without internet.
+125 short lessons, 766 exercises, 18 hands-on challenges and 881 glossary terms, built from the FAA *Pilot's Handbook of Aeronautical Knowledge* (FAA-H-8083-25C). It installs on a phone like an app and works without internet.
 
 <img src="screenshot-1.png" width="16%" alt="Your route around the globe"> <img src="screenshot-6.png" width="16%" alt="A side trip to a capital city, with the part you'll get"> <img src="screenshot-2.png" width="16%" alt="A lesson with a handbook diagram"> <img src="screenshot-3.png" width="16%" alt="A hands-on challenge"> <img src="screenshot-5.png" width="16%" alt="On the radio with Dot"> <img src="screenshot-4.png" width="16%" alt="The hangar">
 
@@ -30,6 +30,7 @@ They start once you've flown your first leg. Tap **Pick a side trip** on **Learn
 - **What parts do.** Each one lifts speed, range, load or ceiling. A faster plane gets there on less gold, more range means longer hops, a higher ceiling means less rough weather, and more load pays better.
 - **Getting there.** All the gold you earn moves you along, and you keep it. A short trip takes about a leg of lessons. The plane stays wherever you land her, and any gold left over at a fuel stop counts towards the next hop.
 - **When to leave.** Small planes are flown by eye, so they have to be down before last light. Once you've had the lesson on time, or tried **What time is it there?** on **Practise**, you pick when to go on each hop to a capital. First you slide the clock and watch the night move. Then you hop across the hour lines, work it out through Zulu, and in the end do it on your own. It uses today's date and each place's real clocks. Jets don't ask, and nor do fuel stops.
+- **How heavy.** Full tanks are often too heavy, and too little fuel won't get you there. Once you've had the last lesson on weight, or tried **How much fuel?** on **Practise**, you pick how much to take. First you slide the fuel and watch the scales and the flight path. Then you work out the time, the least and the most, and in the end do it on your own. Big jets have short and high runways to beat as well. A trip only ever asks one thing, so this takes turns with when to leave.
 - **Landing.** Find the city on a globe with no names. You get three goes, and a hint after each. Then you get the part, the pay for your load and a stamp in your passport. Find it first go and the stamp's gold. A fuel stop has nothing to find, and no part.
 - **Marooned?** If a new plane can't fly out of where the last one left you, there's a ship.
 - **Trading up.** With all five parts fitted, she sells for enough to buy the next plane, with 100 gold left over. Then you start fitting that one out.
@@ -94,6 +95,7 @@ The handbook is American. The units on history, weather services, airports and a
 | `trips.js` | Side trips: the big globe, search, when to leave, landing, selling up and the passport |
 | `fleet.js` | The real planes, what each part does, and the sums for a trip |
 | `when.js` | Clocks, daylight and the sums for when to leave |
+| `load.js` | Fuel, weight and runways, and the sums for how much to take |
 | `specs.json` | The rest of each plane's figures, and her history |
 | `models.js`, `three.min.js` | Draws the planes, side on and in 3D |
 | `sides.bin`, `planes/` | Every plane side on, and a 3D model of each with her parts |

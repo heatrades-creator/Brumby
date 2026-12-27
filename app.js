@@ -2,7 +2,7 @@
    Hearts (here: cargo), combo, streak, Leitner review and sound cues are adapted from LearnPlay (MIT, see LICENSES.txt). */
 
 /* the version this code is. It shows on the opening screen, so a screenshot says what's on a phone. tools/stamp.js raises it */
-const VERSION=23;
+const VERSION=24;
 
 /* ---------- half an old version ----------
    Versions 1 to 7 swapped saved files for newer ones, one at a time. A phone that still has one can end up with an old page running this code, and nothing opens.
@@ -412,7 +412,7 @@ function finish(){if(L.kind==='exam')return examEnd();
   if(k==='duel'){title=L.beat==null?`${L.right} out of ${L.n}`:L.right>L.beat?'You win':L.right===L.beat?'Dead heat':'Pipped';mood=L.beat==null||L.right>=L.beat?'happy':'sad';msg=L.beat==null?'Now send it to a mate and see how they go.':`You got ${L.right}. Your mate got ${L.beat}.`;next=`<button class="btn" data-a="send">${ic('share')}${L.beat==null?'Send the challenge':'Send it back'}</button>`}
   if(k==='review'||k==='vocab'){title='Review done';msg='Those will stay put for a while.';job[k==='vocab'?'words':'rev']=1;if(S.set.hearts&&hearts()<G.HEARTS){S.h.n++;msg='You earned a crate back.'}}
   S.mc=Math.max(S.mc,L.mx);addXP(xp);const notes=work(job),st=earnRest(notes);
-  const r1=rank(),np=patches().filter(p=>!p0.includes(p));for(const p of np)notes.push(`New patch: ${p}`);if(!asked&&SKY.asks)notes.push('New on side trips: pick when to leave, and beat the dark');save();snd(mood==='sad'?'no':'win');
+  const r1=rank(),np=patches().filter(p=>!p0.includes(p));for(const p of np)notes.push(`New patch: ${p}`);for(const a of SKY.asks)if(!asked.includes(a))notes.push('New on side trips: '+a);save();snd(mood==='sad'?'no':'win');
   if(!next&&SKY.ready())next=`<button class="btn" data-a="sland">${ic('plane')}Land your side trip</button>`;
   $('#lesson').innerHTML=`<div class="lt"><canvas class="fly"></canvas></div><div class="lb end pop">${runner(mood)}${art}<h1>${title}</h1><p>${esc(msg)}</p>${L.dec.length?`<p class="k">Good calls: ${L.dec.filter(r=>r===2).length} of ${L.dec.length}</p>`:''}<div class="big" style="width:100%"><div><b>+${xp}</b><small>gold</small></div><div><b>${acc}%</b><small>first try</small></div><div><b>${st}</b><small>day streak</small></div></div>${r1>r0?`<p class="pro"><b>Promoted to ${RANK[r1][1]}</b></p>`:''}${notes.length?`<ul class="notes">${notes.map(n=>`<li>${ic('tick')}${esc(n)}</li>`).join('')}</ul>`:''}${!had&&st>was?`<p><b>${st===1?'You started a streak. Come back tomorrow to keep it.':`Streak extended to ${st} days.`}</b></p>`:had<S.set.goal&&today()>=S.set.goal?'<p><b>Daily goal reached.</b></p>':''}</div><div class="lf">${next}<button class="btn ${next?'alt':''}" data-a="close">${next?'Done for now':'Continue'}</button></div>`;
   Flight.mount($('#lesson .fly'));if(mood!=='sad')Flight.go(1);
@@ -474,7 +474,7 @@ due(){start('review',reviewSet())},weak(){start('review',shuf(Object.keys(S.srs)
 vocab(){const q=W.filter(w=>w.q),d=q.filter(w=>S.srs[w.i]&&S.srs[w.i][1]<=now()),cs=new Set(D.filter(l=>doneL(l.id)).map(l=>l.c)),nw=q.filter(w=>!S.srs[w.i]),near=shuf(nw.filter(w=>cs.has(w.c)));
   start('vocab',[...d.slice(0,5),...near,...shuf(nw),...shuf(q)].filter((w,i,a)=>a.indexOf(w)===i).slice(0,10).map(w=>vocab(w.i)))},
 read(e){pz=1;page(START[e.dataset.c])},page(e){page(pdfOf(e.dataset.p))},fig(e){page(pdfOf(e.dataset.p))},
-pclose(){const a=$('#atlas');$('#page').classList.remove('on');$('#page').innerHTML='';if(a&&tab==='learn')globe()},atlas(){SKY.atlas()},zin(){Globe.zoom(1.8)},zout(){Globe.zoom(1/1.8)},pprev(){page(pn-1)},pnext(){page(pn+1)},pzoom(){pz=pz===1?1.7:pz===1.7?2.500:1;const s=$('#pscr'),i=s.querySelector('span');const f=s.scrollTop/s.scrollHeight;i.style.width=pz*100+'%';s.scrollTop=f*s.scrollHeight},
+pclose(){const a=$('#atlas,.hv');$('#page').classList.remove('on');$('#page').innerHTML='';if(a&&tab==='learn')globe()},atlas(){SKY.atlas()},zin(){Globe.zoom(1.8)},zout(){Globe.zoom(1/1.8)},pprev(){page(pn-1)},pnext(){page(pn+1)},pzoom(){pz=pz===1?1.7:pz===1.7?2.500:1;const s=$('#pscr'),i=s.querySelector('span');const f=s.scrollTop/s.scrollHeight;i.style.width=pz*100+'%';s.scrollTop=f*s.scrollHeight},
 check(){check()},cont(){cont()},close(){close()},shut(){shut()},
 quit(){if(L&&!L.over&&L.done)sheet('<h2>Turn back now?</h2><p>'+(/^(drill|duel|exam|radio)$/.test(L.kind)?'This one':'Your answers are saved for review, but this one')+' won\'t count.</p><button class="btn" data-a="shut">Keep going</button><button class="btn alt" data-a="leave">Leave</button>');else close()},leave(){shut();close()},
 earn(){const r=reviewSet().slice(0,6);if(r.length)start('review',r);else close()},nohearts(){S.set.hearts=0;S.set.t=now();save();step()},
@@ -517,7 +517,7 @@ document.addEventListener('click',safe(e=>{if(e.detail>1&&popped===tap&&e.target
 document.addEventListener('change',e=>{const q=e.target.dataset.q;if(q&&e.target.value){put(BELL,{...bell(),[q]:e.target.value});return void jot()}const f=e.target.id==='pfile'&&e.target.files[0];if(f)f.text().then(t=>{$('#pcode').value=t.trim();return A.doload()}).catch(oops)});
 document.addEventListener('input',safe(e=>{const t=e.target;if(t.id==='wq')words(t.value);if(t.id==='fq')SKY.list(t.value);if(t.id==='wk')SKY.slide(+t.value);if(t.id==='num')$('#chk').disabled=typed()===null;if(t.id==='sld'&&!L.lock){pick=+t.value;const d=DRILLS[cur.g];$('#dgw').innerHTML=d.draw(cur,pick);$('#slo').textContent=d.label(pick)}}));
 document.addEventListener('keydown',safe(e=>{const z=e.target.closest?.('[data-z]');if(z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return tapZone(z)}if(e.key==='Escape'){if($('#sheet').classList.contains('on'))shut();else if($('#page').classList.contains('on'))A.pclose()}
-  if(e.target.id==='wk')return; /* the arrows move the clock, not the globe */
+  if(e.target.id==='wk'||$('.hv'))return; /* the arrows move the clock or the fuel, not the globe or a handbook page */
   if($('#atlas')&&!$('#sheet').classList.contains('on')){const t={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]}[e.key];if(t){e.preventDefault();Globe.turn(...t)}if(e.key==='+'||e.key==='=')A.zin();if(e.key==='-')A.zout();return}
   if($('#page').classList.contains('on')){if(e.key==='ArrowRight')page(pn+1);if(e.key==='ArrowLeft')page(pn-1);return}
   if(L&&!$('#sheet').classList.contains('on')&&/^[1-6]$/.test(e.key)&&e.target.tagName!=='INPUT')$$('.lb .op')[e.key-1]?.click();if(L&&e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!$('#sheet').classList.contains('on')){e.preventDefault();$('#lesson .lf .btn:not(:disabled)')?.click()}}));

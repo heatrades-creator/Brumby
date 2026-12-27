@@ -124,6 +124,18 @@ Check facts in these before writing or changing a question. Don't rely on memory
 - **Last light is when the sun's 6 degrees below the horizon,** not sunset (CASA guide, page 112). `check.js` tests it against the guide's own example. Hills and cloud make it dark sooner, and Brumby says so when it's close.
 - **Every place needs a real time zone name,** like `Asia/Dili`. The phone looks up the clocks, daylight saving and all, so never write an offset by hand. Use the older name if there are two, because old phones don't know the new one.
 
+## How heavy
+
+`load.js` has the sums: fuel, weight, runways and the questions. `trips.js` has the screens (look for "how heavy").
+
+- **New players see none of it.** It turns up after the last lesson on weight (`5c60ec8`), or one go at the `fuel` challenge, and only on a hop to a capital. `mv.heavy` in the save counts them. It shares the trip with when to leave: `snag()` picks the one they've done least, and never both.
+- **Too little or too much.** She needs enough to get there with the spare still in the tanks, and has to be light enough to go. Small planes run out of weight, so they get the scales. Big jets can run out of runway first, so they get that.
+- **The load's never by chance.** It comes from the two cities and the plane, and it's picked so full tanks are too heavy but there's always a gap to aim for. If there isn't one, or a figure's missing, she just goes. `check.js` tries every plane, bare and fitted out.
+- **The spare is CASA's final reserve** (guide, page 98): 30 minutes for a small plane by day, and more for big ones. Check it there before changing it.
+- **Look up every runway,** in the country's own airport guide if you can. Leave a city out if the sources don't agree. Then the runway just never comes into it.
+- **What she burns is worked out** from her tanks and range, so it's close, not exact. The hangar says so.
+- **Keep the numbers on screen.** A wrong answer takes the question's place, so anything they need for the sum has to be in the tiles, the bar or the answer itself.
+
 ## Style
 
 - Australian spelling and plain, friendly words. Brumby is dry, kind and never talks down to anyone.
