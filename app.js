@@ -2,7 +2,7 @@
    Hearts (here: cargo), combo, streak, Leitner review and sound cues are adapted from LearnPlay (MIT, see LICENSES.txt). */
 
 /* the version this code is. It shows on the opening screen, so a screenshot says what's on a phone. tools/stamp.js raises it */
-const VERSION=22;
+const VERSION=23;
 
 /* ---------- half an old version ----------
    Versions 1 to 7 swapped saved files for newer ones, one at a time. A phone that still has one can end up with an old page running this code, and nothing opens.
@@ -197,7 +197,7 @@ function offHTML(){if(!canSW||!PK)return'';const got=saved(),left=PK.size-got,al
 const offBox=st=>canSW?`<div data-off style="${st||''}">${offHTML()}</div>`:'';
 const offPaint=()=>{for(const d of $$('[data-off]'))d.innerHTML=offHTML()};
 async function offScan(){if(!canSW)return;try{const k=(await(await caches.open(BOOKS)).keys()).map(r=>new URL(r.url)).filter(u=>!u.search).map(u=>u.pathname.split('/').pop());O.have=CK.filter(c=>k.includes(`book-${c}.bin`))}catch{}offPaint()}
-function coreOn(){return navigator.serviceWorker.register('sw.js').then(r=>{reg=r;r.addEventListener('updatefound',()=>follow(r.installing));follow(r.installing);look();navigator.serviceWorker.ready.then(()=>{if(!O.core){O.core=1;offPaint()}if(ALONE&&r.periodicSync)waking().then(hush,e=>{asleep=1;note(e)})})}).catch(e=>console.warn('offline off',e))}
+function coreOn(){return navigator.serviceWorker.register('sw.js').then(r=>{reg=r;r.addEventListener('updatefound',()=>follow(r.installing));follow(r.installing);swap(r.waiting);look();navigator.serviceWorker.ready.then(()=>{if(!O.core){O.core=1;offPaint()}if(ALONE&&r.periodicSync)waking().then(hush,e=>{asleep=1;note(e)})})}).catch(e=>console.warn('offline off',e))}
 async function offSave(){if(!canSW||!PK||O.run)return;O.run=1;O.err='';O.part=0;offPaint();
   try{navigator.storage?.persist?.().catch(()=>{})}catch{}
   if(!O.core)coreOn();
@@ -227,7 +227,9 @@ const look=()=>{if(!reg||!navigator.serviceWorker.controller||!navigator.onLine|
 const verLine=()=>{const n=coming.at(-1);return `version: ${VERSION}${{get:`, getting ${n||'a new one'}`,ready:`, ${n||'a new one'} ready`,fail:`, ${n||'update'} failed`}[getting]||''}`},verPaint=()=>{for(const e of $$('.ver'))e.textContent=verLine()};
 async function version(){try{const l=(await caches.keys()).map(k=>+/^brumby-core-(\d+)$/.exec(k)?.[1]).filter(Boolean).sort((a,b)=>a-b);ver=l[0]||'';coming=l.filter(n=>n>VERSION)}catch{}verPaint()}
 /* follows a new version while it downloads. If it doesn't finish, what's saved is kept, and it tries again by itself */
-function follow(w){if(!w||!navigator.serviceWorker.controller)return;getting='get';version();setTimeout(version,600);w.addEventListener('statechange',()=>{if(w.state!=='redundant'||newer||reg.installing)return;getting='fail';version().then(()=>{if(tab==='me'&&!L)draw(true)});setTimeout(look,3e4)})}
+/* now and then the phone has the new version ready and doesn't swap it in until the old one nods off, which takes half a minute. Asking again does it */
+const swap=(w,n=9)=>{if(w?.state==='installed'&&n){w.postMessage('swap');setTimeout(swap,2e3,w,n-1)}};
+function follow(w){if(!w||!navigator.serviceWorker.controller)return;getting='get';version();setTimeout(version,600);w.addEventListener('statechange',()=>{if(w.state==='installed')setTimeout(swap,1e3,w);if(w.state!=='redundant'||newer||reg.installing)return;getting='fail';version().then(()=>{if(tab==='me'&&!L)draw(true)});setTimeout(look,3e4)})}
 const strip=on=>{$('#new').innerHTML=on?`<button data-a="restart">New version ready. <u>Restart</u></button><button data-a="later" aria-label="Later">${ic('x')}</button>`:'';$('#new').classList.toggle('on',!!on)};
 function landed(){newer=1;getting='ready';version();const idle=tab==='learn'&&now()-touched>5e3&&$('#view').scrollTop<40;if((now()-opened<15e3||idle)&&!L&&!$('#sheet').classList.contains('on')&&!$('#page').classList.contains('on'))location.reload();else strip(1)}
 
@@ -550,6 +552,7 @@ const canSW=!IN_CLAUDE&&'serviceWorker'in navigator&&(location.protocol==='https
 if(canSW){let had=!!navigator.serviceWorker.controller;coreOn(); /* the very first one to take over isn't an update */
   addEventListener('online',()=>{offAuto();look();if(U.length)SKY.stock()});addEventListener('pointerdown',()=>{touched=now()},{capture:true,passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden){offAuto();look()}});setInterval(look,18e5);
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)landed();had=true})}
+window.UP=1;try{window.MISS||delete sessionStorage.again}catch{/* it was never set */} /* the script at the top of index.html keeps watch until now */
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e;if(!L&&D.length&&tab==='learn')draw(true)});
 addEventListener('appinstalled',()=>{askInstall=null;A.noask();offSave();sheet('<h2>Installing</h2><p>Brumby\'s Run will show up with your other apps. That can take a minute. Open it from there.</p><button class="btn" data-a="shut">Got it</button>')});
 if(!IN_CLAUDE){history.replaceState({b:0},'',location.pathname+location.search);history.pushState({b:1},'');addEventListener('hashchange',linked);addEventListener('popstate',()=>{if(linked())return;let stay=1;

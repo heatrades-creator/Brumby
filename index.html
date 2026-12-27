@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Brumby's Run</title>
-<meta name="claude:search" content="A phone game for learning pilot theory in short lessons, in the style of Duolingo. The learner flies valuable cargo around a spinning globe with Brumby, an Australian bush pilot with a mullet and mirrored sunglasses. It has 125 lessons and 16 hands-on challenges from the FAA Pilot's Handbook of Aeronautical Knowledge, streaks, ranks, a vault of cargo, spaced review, a glossary and the handbook pages. Dark outback dusk colours.">
+<script>/* first, before any other file: if a new version takes over while the app's still opening, start again, so it never runs on some old files and some new. Once app.js is up it does the listening. The same goes if one of the files won't load, but only once, so it can't go round and round */
+navigator.serviceWorker?.controller&&navigator.serviceWorker.addEventListener('controllerchange',()=>{window.UP||location.reload()});
+addEventListener('error',e=>{if(e.target.tagName==='SCRIPT'&&!window.UP)try{window.MISS=1;if(!sessionStorage.again){sessionStorage.again=1;location.reload()}}catch{/* nowhere to count, so leave it */}},true)</script>
+<meta name="claude:search" content="A phone game for learning pilot theory in short lessons, in the style of Duolingo. The learner flies valuable cargo around a spinning globe with Brumby, an Australian bush pilot with a mullet and mirrored sunglasses. It has 125 lessons and 17 hands-on challenges from the FAA Pilot's Handbook of Aeronautical Knowledge, streaks, ranks, a vault of cargo, spaced review, a glossary and the handbook pages. Dark outback dusk colours.">
 <meta name="description" content="Learn pilot theory by flying valuable cargo around the globe with Brumby. 125 short lessons from the FAA Pilot's Handbook.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b0e29">

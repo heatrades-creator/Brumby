@@ -2,13 +2,13 @@
    Lessons and pictures are saved when the app is installed. Handbook pages are saved by app.js once it's installed, or as they're opened, and models.js saves each plane's 3D model as she's earned.
    Run tools/stamp.js when the app changes, or phones will never see it. It raises the number in CORE and writes SUMS. A new version is saved whole, beside the old one,
    and only takes over once every file is there. So a weak signal can't leave a phone with half an update. */
-const CORE='brumby-core-22', BOOK='brumby-book-1', BELL='brumby-bell', PLANE='brumby-plane-1';
+const CORE='brumby-core-23', BOOK='brumby-book-1', BELL='brumby-bell', PLANE='brumby-plane-1';
 const FILES=['./','index.html','app.js','art.js','globe.js','drills.js','rockets.js','fleet.js','when.js','models.js','sides.bin','three.min.js','hangar.js','flight.js','radio.js','tower.js','trips.js','radio.json','radio.bin','lessons.json','stories.json','glossary.json','packs.json','world.json','capitals.json','fields.json','specs.json','app.webmanifest',
 'barlow-500.woff','barlow-700.woff','barlow-condensed-700.woff','saira-stencil.woff','icon-192.png','icon-512.png','badge.png',
 ...[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(n=>`pics-${n}.bin`)];
 /* a fingerprint of each file, from tools/stamp.js */
 const SUMS={
-'index.html':'e768d2e7df','app.js':'80a4aa58ac','art.js':'a7b7a48095','globe.js':'f65e892568','drills.js':'8f43bd0206','rockets.js':'e649023bc8',
+'index.html':'a32f6da692','app.js':'899e9c73d6','art.js':'a7b7a48095','globe.js':'f65e892568','drills.js':'8f43bd0206','rockets.js':'e649023bc8',
 'fleet.js':'6604ea8896','when.js':'ac040c11e5','models.js':'e0ece09240','sides.bin':'e0ffdf070f','three.min.js':'9274bbcec8','hangar.js':'078281b269',
 'flight.js':'d424b24338','radio.js':'6c31fe074e','tower.js':'7e8834e54e','trips.js':'24fb842bc7','radio.json':'146924caf8','radio.bin':'285e97d30e',
 'lessons.json':'82c19e369d','stories.json':'d2ca92006d','glossary.json':'1f0c93c6e4','packs.json':'64814e241e','world.json':'5334652c06','capitals.json':'f8c1d1b318',
@@ -51,5 +51,5 @@ async function remind(test){const c=await caches.open(BELL),n=await(await c.matc
   const w=test?words(n,t):nudge(n,said,t);if(!w)return;
   await self.registration.showNotification(w.title,{body:w.body,icon:'icon-192.png',badge:'badge.png',tag:'leg',renotify:true});if(!test)await c.put('said',new Response(day(t)))}
 self.addEventListener('periodicsync',e=>e.waitUntil(Promise.all([remind(),navigator.connection?.saveData?0:self.registration.update().catch(()=>{/* no signal. It'll look again next time */})])));
-self.addEventListener('message',e=>{if(e.data==='test')e.waitUntil(remind(1).then(()=>'',x=>String(x?.message||x)).then(r=>e.ports[0].postMessage(r)))});
+self.addEventListener('message',e=>{if(e.data==='swap')e.waitUntil(self.skipWaiting());if(e.data==='test')e.waitUntil(remind(1).then(()=>'',x=>String(x?.message||x)).then(r=>e.ports[0].postMessage(r)))});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{const w=l.find(w=>w.url.startsWith(self.registration.scope));return w?w.focus():self.clients.openWindow('./')}))});
